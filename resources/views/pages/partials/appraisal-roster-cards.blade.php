@@ -1,0 +1,134 @@
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" x-show="rosterViewMode === 'card'">
+    @foreach($apps as $app)
+        @php
+            $emp = $app->employee;
+            $empUser = $emp?->user;
+            $fullName = $empUser?->name ?? 'Staff Employee';
+            $initials = strtoupper(substr($fullName, 0, 2));
+            $deptName = $emp?->department?->name ?? 'General';
+            $desigName = $emp?->designation?->name ?? 'Staff';
+            $empIdNum = $emp?->employee_id_number ?? 'EMP-00';
+            $searchTarget = strtolower($fullName . ' ' . $empIdNum . ' ' . $desigName . ' ' . $deptName);
+        @endphp
+        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-slate-300 dark:hover:border-slate-700/80 transition-all flex flex-col justify-between space-y-4"
+             x-show="(!searchFilter || '{{ $searchTarget }}'.includes(searchFilter.toLowerCase().trim())) && (!statusFilter || '{{ $app->status }}' === statusFilter) && (!deptFilter || '{{ $deptName }}' === deptFilter)">
+            
+            <!-- Card Header: Avatar, Name, Designation & Department Pill -->
+            <div class="space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-full bg-slate-700 dark:bg-slate-700 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-xs">
+                            {{ $initials }}
+                        </div>
+                        <div class="min-w-0">
+                            <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-sm text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block truncate transition-colors">
+                                {{ $fullName }}
+                            </a>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
+                                {{ $desigName }} &bull; {{ $empIdNum }}
+                            </div>
+                        </div>
+                    </div>
+                    <span class="inline-block px-2 py-0.5 rounded-md font-semibold text-[10px] bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 shrink-0">
+                        {{ $deptName }}
+                    </span>
+                </div>
+
+                <!-- Status & Workflow Sub-row -->
+                <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                        @if($app->status === 'completed')
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#10b981] shrink-0"></span>
+                                <span>Finalized</span>
+                            </span>
+                        @elseif($app->status === 'pending_self_eval')
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-[#d97706] shrink-0"></span>
+                                <span>Pending Self-Eval</span>
+                            </span>
+                        @elseif($app->status === 'pending_manager_eval' || $app->status === 'submitted_self_eval')
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60">
+                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-400 shrink-0"></span>
+                                <span>Manager Review</span>
+                            </span>
+                        @elseif($app->status === 'pending_hod_eval' || $app->status === 'submitted_manager_eval')
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60">
+                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400 shrink-0"></span>
+                                <span>HOD Review</span>
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
+                                <span>In Review</span>
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate text-right">
+                        @if($app->reportingManager)
+                            <span>Mgr: {{ $app->reportingManager->user->name ?? 'Manager' }}</span>
+                        @elseif($app->hod)
+                            <span>HOD: {{ $app->hod->user->name ?? 'HOD' }}</span>
+                        @else
+                            <span>Direct HOD</span>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Score & Review Focus / Increment -->
+                <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Score &amp; Band</span>
+                        @if($app->total_weighted_score > 0)
+                            <div class="flex items-baseline gap-1">
+                                <span class="font-bold text-slate-900 dark:text-slate-100 text-xs">{{ number_format($app->total_weighted_score, 2) }}</span>
+                                <span class="text-[10px] text-slate-400 dark:text-slate-500">/ 5.00</span>
+                            </div>
+                            @if($app->performance_band)
+                                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 mt-0.5 truncate max-w-full">
+                                    {{ $app->performance_band }}
+                                </span>
+                            @endif
+                        @else
+                            <span class="text-slate-400 dark:text-slate-500 text-xs font-normal">—</span>
+                        @endif
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">
+                            {{ $category === 'biannual' ? 'Increment / Promo' : 'Review Focus' }}
+                        </span>
+                        @if($category === 'biannual')
+                            @if($app->increment_percentage > 0)
+                                <span class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 text-xs">
+                                    <i class="ph ph-trend-up"></i>
+                                    <span>+{{ number_format($app->increment_percentage, 1) }}% Inc</span>
+                                </span>
+                            @elseif($app->is_promoted)
+                                <span class="font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1 text-xs">
+                                    <i class="ph ph-crown"></i>
+                                    <span>Promoted</span>
+                                </span>
+                            @else
+                                <span class="text-slate-400 text-xs">—</span>
+                            @endif
+                        @else
+                            <span class="inline-flex items-center gap-1 text-[10px] font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-white/[0.04] px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700/60">
+                                <i class="ph ph-prohibit text-xs text-slate-400"></i> No Inc (Mid-Year)
+                            </span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Action Footer -->
+            <div class="pt-2">
+                <a href="{{ route('appraisal.show', $app->id) }}" class="w-full py-2 rounded-xl text-xs font-bold text-center bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>Review Evaluation</span>
+                    <i class="ph ph-arrow-right text-xs"></i>
+                </a>
+            </div>
+        </div>
+    @endforeach
+</div>

@@ -376,24 +376,46 @@
             </div>
 
             @if($role !== 'Employee')
-            <!-- Filter bar (Roster only) -->
-            <div x-show="activeTab === 'roster'" class="hidden md:flex items-center gap-2 pb-2">
-                <input type="text" x-model="searchFilter" placeholder="Search employee..." class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200">
-                
-                <select x-model="deptFilter" class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200 font-bold">
-                    <option value="">All Departments</option>
-                    @foreach($departments as $d)
-                        <option value="{{ $d->name }}">{{ $d->name }}</option>
-                    @endforeach
-                </select>
+            <!-- Filter bar with View Mode Switcher (Roster only) -->
+            <div x-show="activeTab === 'roster'" class="flex flex-wrap items-center justify-between sm:justify-end gap-2 pb-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <input type="text" x-model="searchFilter" placeholder="Search employee..." class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200">
+                    
+                    <select x-model="deptFilter" class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200 font-bold">
+                        <option value="">All Departments</option>
+                        @foreach($departments as $d)
+                            <option value="{{ $d->name }}">{{ $d->name }}</option>
+                        @endforeach
+                    </select>
 
-                <select x-model="statusFilter" class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200 font-bold">
-                    <option value="">All Statuses</option>
-                    <option value="pending_self_eval">Pending Self-Evaluation</option>
-                    <option value="pending_manager_eval">Pending Manager Review</option>
-                    <option value="pending_hod_eval">Pending HOD Review</option>
-                    <option value="completed">Completed</option>
-                </select>
+                    <select x-model="statusFilter" class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200 font-bold">
+                        <option value="">All Statuses</option>
+                        <option value="pending_self_eval">Pending Self-Evaluation</option>
+                        <option value="pending_manager_eval">Pending Manager Review</option>
+                        <option value="pending_hod_eval">Pending HOD Review</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+
+                <!-- View Switcher (Table / Card) -->
+                <div class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700/60 shrink-0">
+                    <button type="button" 
+                            @click="setRosterViewMode('table')" 
+                            :class="rosterViewMode === 'table' ? 'bg-white dark:bg-[#111927] text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'" 
+                            class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                            title="Table View">
+                        <i class="ph ph-table text-sm"></i>
+                        <span class="hidden sm:inline">Table</span>
+                    </button>
+                    <button type="button" 
+                            @click="setRosterViewMode('card')" 
+                            :class="rosterViewMode === 'card' ? 'bg-white dark:bg-[#111927] text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'" 
+                            class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                            title="Cards View">
+                        <i class="ph ph-squares-four text-sm"></i>
+                        <span class="hidden sm:inline">Cards</span>
+                    </button>
+                </div>
             </div>
             @endif
         </div>
@@ -472,13 +494,13 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- TAB CONTENT: APPRAISALS ROSTER (For Management / HR)       -->
+        <!-- TAB CONTENT: APPRAISALS ROSTER (Table & Card Views)       -->
         <!-- ========================================================= -->
         @if($role !== 'Employee')
         <div x-show="activeTab === 'roster'" class="space-y-4">
-            <!-- 1. Quarterly Roster Table -->
+            <!-- 1. Quarterly Roster Table & Cards -->
             <template x-if="selectedCategory === 'quarterly'">
-                <div>
+                <div class="space-y-4">
                     @if($quarterlyAppraisals->isEmpty())
                         <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3">
                             <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center text-2xl">
@@ -488,7 +510,8 @@
                             <p class="text-xs text-slate-400 max-w-sm mx-auto">No staff performance evaluations found in the quarterly review track.</p>
                         </div>
                     @else
-                        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                        <!-- View 1: Table -->
+                        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm" x-show="rosterViewMode === 'table'">
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left text-xs">
                                     <thead class="bg-slate-50 dark:bg-slate-800/50 text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
@@ -504,28 +527,35 @@
                                     </thead>
                                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
                                         @foreach($quarterlyAppraisals as $app)
-                                             @php $empUser = $app->employee?->user; @endphp
+                                            @php
+                                                $empUser = $app->employee?->user;
+                                                $fullName = $empUser?->name ?? 'Staff Employee';
+                                                $desigName = $app->employee?->designation?->name ?? 'Staff';
+                                                $deptName = $app->employee?->department?->name ?? 'General';
+                                                $empIdNum = $app->employee?->employee_id_number ?? 'EMP-00';
+                                                $searchTarget = strtolower($fullName . ' ' . $empIdNum . ' ' . $desigName . ' ' . $deptName);
+                                            @endphp
                                             <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
-                                                x-show="(!statusFilter || '{{ $app->status }}' === statusFilter) && (!deptFilter || '{{ $app->employee?->department?->name }}' === deptFilter)">
+                                                x-show="(!searchFilter || '{{ $searchTarget }}'.includes(searchFilter.toLowerCase().trim())) && (!statusFilter || '{{ $app->status }}' === statusFilter) && (!deptFilter || '{{ $deptName }}' === deptFilter)">
                                                 <td class="p-3.5 pl-5">
                                                     <div class="flex items-center gap-3">
                                                         <div class="w-9 h-9 rounded-full bg-slate-700 dark:bg-slate-700 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-sm">
-                                                            {{ strtoupper(substr($empUser?->name ?? 'E', 0, 2)) }}
+                                                            {{ strtoupper(substr($fullName, 0, 2)) }}
                                                         </div>
                                                         <div>
                                                             <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block transition-colors">
-                                                                {{ $empUser?->name ?? 'Staff Employee' }}
+                                                                {{ $fullName }}
                                                             </a>
                                                             <div class="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5 mt-0.5">
-                                                                <span>{{ $app->employee?->designation?->name ?? 'Staff' }}</span>
+                                                                <span>{{ $desigName }}</span>
                                                                 <span>&bull;</span>
-                                                                <span>{{ $app->employee?->employee_id_number ?? 'EMP-00' }}</span>
+                                                                <span>{{ $empIdNum }}</span>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td class="p-3.5 font-bold text-slate-700 dark:text-slate-300">
-                                                    {{ $app->employee?->department?->name ?? 'General' }}
+                                                    {{ $deptName }}
                                                 </td>
                                                 <td class="p-3.5">
                                                     <div class="space-y-1">
@@ -590,13 +620,16 @@
                                 </table>
                             </div>
                         </div>
+
+                        <!-- View 2: Cards Grid -->
+                        @include('pages.partials.appraisal-roster-cards', ['apps' => $quarterlyAppraisals, 'category' => 'quarterly'])
                     @endif
                 </div>
             </template>
 
-            <!-- 2. Bi-Annual Roster Table -->
+            <!-- 2. Bi-Annual Roster Table & Cards -->
             <template x-if="selectedCategory === 'biannual'">
-                <div>
+                <div class="space-y-4">
                     @if($biAnnualAppraisals->isEmpty())
                         <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3">
                             <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center text-2xl">
@@ -606,7 +639,8 @@
                             <p class="text-xs text-slate-400 max-w-sm mx-auto">No staff performance evaluations found in the bi-annual / year-end review track.</p>
                         </div>
                     @else
-                        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                        <!-- View 1: Table -->
+                        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm" x-show="rosterViewMode === 'table'">
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left text-xs">
                                     <thead class="bg-slate-50 dark:bg-slate-800/50 text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
@@ -622,28 +656,35 @@
                                     </thead>
                                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
                                         @foreach($biAnnualAppraisals as $app)
-                                            @php $empUser = $app->employee?->user; @endphp
+                                            @php
+                                                $empUser = $app->employee?->user;
+                                                $fullName = $empUser?->name ?? 'Staff Employee';
+                                                $desigName = $app->employee?->designation?->name ?? 'Staff';
+                                                $deptName = $app->employee?->department?->name ?? 'General';
+                                                $empIdNum = $app->employee?->employee_id_number ?? 'EMP-00';
+                                                $searchTarget = strtolower($fullName . ' ' . $empIdNum . ' ' . $desigName . ' ' . $deptName);
+                                            @endphp
                                             <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
-                                                x-show="(!statusFilter || '{{ $app->status }}' === statusFilter) && (!deptFilter || '{{ $app->employee?->department?->name }}' === deptFilter)">
+                                                x-show="(!searchFilter || '{{ $searchTarget }}'.includes(searchFilter.toLowerCase().trim())) && (!statusFilter || '{{ $app->status }}' === statusFilter) && (!deptFilter || '{{ $deptName }}' === deptFilter)">
                                                 <td class="p-3.5 pl-5">
                                                     <div class="flex items-center gap-3">
                                                         <div class="w-9 h-9 rounded-full bg-slate-700 dark:bg-slate-700 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-sm">
-                                                            {{ strtoupper(substr($empUser?->name ?? 'E', 0, 2)) }}
+                                                            {{ strtoupper(substr($fullName, 0, 2)) }}
                                                         </div>
                                                         <div>
                                                             <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block transition-colors">
-                                                                {{ $empUser?->name ?? 'Staff Employee' }}
+                                                                {{ $fullName }}
                                                             </a>
                                                             <div class="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5 mt-0.5">
-                                                                <span>{{ $app->employee?->designation?->name ?? 'Staff' }}</span>
+                                                                <span>{{ $desigName }}</span>
                                                                 <span>&bull;</span>
-                                                                <span>{{ $app->employee?->employee_id_number ?? 'EMP-00' }}</span>
+                                                                <span>{{ $empIdNum }}</span>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td class="p-3.5 font-bold text-slate-700 dark:text-slate-300">
-                                                    {{ $app->employee?->department?->name ?? 'General' }}
+                                                    {{ $deptName }}
                                                 </td>
                                                 <td class="p-3.5">
                                                     <div class="space-y-1">
@@ -718,6 +759,9 @@
                                 </table>
                             </div>
                         </div>
+
+                        <!-- View 2: Cards Grid -->
+                        @include('pages.partials.appraisal-roster-cards', ['apps' => $biAnnualAppraisals, 'category' => 'biannual'])
                     @endif
                 </div>
             </template>
@@ -1156,6 +1200,12 @@ function appraisalPageData(config) {
         statusFilter: config.statusFilter || '',
         deptFilter: config.deptFilter || '',
         searchFilter: '',
+        rosterViewMode: localStorage.getItem('rosterViewMode') || 'table',
+
+        setRosterViewMode(mode) {
+            this.rosterViewMode = mode;
+            try { localStorage.setItem('rosterViewMode', mode); } catch(e) {}
+        },
 
         // Individual Self-Evaluation Dynamic Filters
         selfApps: selfAppsData,
