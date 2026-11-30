@@ -75,7 +75,29 @@
                         @endif
                     </div>
 
-                    @if(($category ?? '') !== 'quarterly')
+                    @php
+                        $dueBadge = null;
+                        if ($app->status !== 'completed' && $app->cycle) {
+                            $targetDue = $app->status === 'pending_self_eval'
+                                ? $app->cycle->self_eval_deadline
+                                : ($app->cycle->manager_eval_deadline ?? $app->cycle->end_date);
+                            if ($targetDue) {
+                                $daysLeft = (int) now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($targetDue)->startOfDay(), false);
+                                if ($daysLeft < 0) {
+                                    $dueBadge = ['label' => 'Overdue', 'cls' => 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/60'];
+                                } elseif ($daysLeft === 0) {
+                                    $dueBadge = ['label' => 'Due Today', 'cls' => 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/60'];
+                                } elseif ($daysLeft <= 5) {
+                                    $dueBadge = ['label' => "Due in {$daysLeft}d", 'cls' => 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/60'];
+                                }
+                            }
+                        }
+                    @endphp
+                    @if($dueBadge)
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $dueBadge['cls'] }} shrink-0">
+                            {{ $dueBadge['label'] }}
+                        </span>
+                    @elseif(($category ?? '') !== 'quarterly')
                     <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate text-right">
                         @if($app->reportingManager)
                             <span>Mgr: {{ $app->reportingManager->user->name ?? 'Manager' }}</span>
