@@ -941,22 +941,22 @@
 
         <!-- Notification Banner -->
         @if(session('success'))
-            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-6 py-2.5 text-xs font-extrabold flex items-center justify-between shrink-0 shadow-sm">
+            <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4000)" x-show="show" x-transition.opacity.duration.300ms class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-6 py-2.5 text-xs font-extrabold flex items-center justify-between shrink-0 shadow-sm">
                 <div class="flex items-center gap-2">
                     <i data-lucide="check-circle" class="w-5 h-5"></i>
                     <span>{{ session('success') }}</span>
                 </div>
-                <button onclick="this.parentElement.remove()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button @click="show = false" class="text-white/80 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
         @endif
 
         @if(session('error'))
-            <div class="bg-gradient-to-r from-rose-500 to-red-600 text-white px-6 py-2.5 text-xs font-extrabold flex items-center justify-between shrink-0 shadow-sm">
+            <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.opacity.duration.300ms class="bg-gradient-to-r from-rose-500 to-red-600 text-white px-6 py-2.5 text-xs font-extrabold flex items-center justify-between shrink-0 shadow-sm">
                 <div class="flex items-center gap-2">
                     <i data-lucide="alert-circle" class="w-5 h-5"></i>
                     <span>{{ session('error') }}</span>
                 </div>
-                <button onclick="this.parentElement.remove()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button @click="show = false" class="text-white/80 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
         @endif
 
