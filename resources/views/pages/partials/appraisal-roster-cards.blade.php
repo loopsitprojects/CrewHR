@@ -18,9 +18,11 @@
             <div class="space-y-3">
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
+                        @if(empty($isSelfView))
                         <div class="w-10 h-10 rounded-full bg-slate-700 dark:bg-slate-700 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-xs">
                             {{ $initials }}
                         </div>
+                        @endif
                         <div class="min-w-0">
                             <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-sm text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block truncate transition-colors" title="{{ !empty($isSelfView) ? ($app->cycle?->name ?? 'Performance Appraisal') : $fullName }}">
                                 {{ !empty($isSelfView) ? ($app->cycle?->name ?? 'Performance Appraisal') : $fullName }}
