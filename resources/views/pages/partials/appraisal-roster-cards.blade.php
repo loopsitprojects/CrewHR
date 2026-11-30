@@ -126,18 +126,14 @@
                 <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs">
                     <div>
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Score &amp; Band</span>
-                        @if($app->total_weighted_score > 0)
-                            <div class="flex items-baseline gap-1">
-                                <span class="font-black text-blue-600 dark:text-blue-400 text-lg leading-none">{{ number_format($app->total_weighted_score, 2) }}</span>
-                                <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500">/ 5.00</span>
-                            </div>
-                            @if($app->performance_band)
-                                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 mt-0.5 truncate max-w-full">
-                                    {{ $app->performance_band }}
-                                </span>
-                            @endif
-                        @else
-                            <span class="text-slate-400 dark:text-slate-500 text-xs font-normal">—</span>
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-black {{ $app->total_weighted_score > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500' }} text-lg leading-none">{{ number_format($app->total_weighted_score ?? 0, 2) }}</span>
+                            <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500">/ 5.00</span>
+                        </div>
+                        @if($app->total_weighted_score > 0 && $app->performance_band)
+                            <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 mt-0.5 truncate max-w-full">
+                                {{ $app->performance_band }}
+                            </span>
                         @endif
                     </div>
 
