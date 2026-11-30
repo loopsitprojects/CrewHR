@@ -9,8 +9,9 @@
             $desigName = $emp?->designation?->name ?? 'Staff';
             $empIdNum = $emp?->employee_id_number ?? 'EMP-00';
             $searchTarget = strtolower($fullName . ' ' . $empIdNum . ' ' . $desigName . ' ' . $deptName);
+            $isActiveAppraisal = ($app->cycle?->status === 'Active' && $app->status !== 'completed');
         @endphp
-        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-slate-300 dark:hover:border-slate-700/80 transition-all flex flex-col justify-between space-y-4"
+        <div class="bg-white dark:bg-[#111927] rounded-2xl p-4 sm:p-5 transition-all flex flex-col justify-between space-y-4 {{ $isActiveAppraisal ? 'border-2 border-blue-500/80 dark:border-blue-400/80 ring-2 ring-blue-500/15 shadow-md' : 'border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700/80' }}"
              x-show="(!searchFilter || '{{ $searchTarget }}'.includes(searchFilter.toLowerCase().trim())) && (!statusFilter || '{{ $app->status }}' === statusFilter) && (!deptFilter || '{{ $deptName }}' === deptFilter)">
             
             <!-- Card Header: Avatar, Name, Designation & Department Pill -->
