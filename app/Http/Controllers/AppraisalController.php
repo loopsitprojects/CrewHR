@@ -337,7 +337,7 @@ class AppraisalController extends Controller
         $isEmployeeHimself = ($employee && $appraisal->employee_id == $employee->id);
         $isReportingManager = ($employee && $appraisal->reporting_manager_id == $employee->id);
         $isHod = ($employee && ($appraisal->hod_id == $employee->id || ($employee->department_id == $appraisal->employee?->department_id && in_array($role, ['Manager', 'HR Lead', 'Super Admin']))));
-        $isAdminOrHr = in_array($role, ['Super Admin', 'HR Lead']);
+        $isAdminOrHr = in_array($role, ['Super Admin', 'Super (Admin)', 'HR Lead', 'HR Manager']);
         $isEmployeeOnly = ($role === 'Employee') || (!$isAdminOrHr && !$isReportingManager && !$isHod);
 
         // Authorization check
@@ -406,7 +406,7 @@ class AppraisalController extends Controller
     {
         [$user, $employee, $role] = $this->getActorContext();
         $appraisal = Appraisal::with('criteriaScores')->findOrFail($id);
-        $isAdminOrHr = in_array($role, ['Super Admin', 'HR Lead']);
+        $isAdminOrHr = in_array($role, ['Super Admin', 'Super (Admin)', 'HR Lead', 'HR Manager']);
         $isEmployeeHimself = ($employee && $appraisal->employee_id == $employee->id);
         $isReportingManager = ($employee && $appraisal->reporting_manager_id == $employee->id);
 
@@ -469,7 +469,7 @@ class AppraisalController extends Controller
     {
         [$user, $employee, $role] = $this->getActorContext();
         $appraisal = Appraisal::with(['criteriaScores', 'employee.user', 'reportingManager.user', 'hod.user', 'cycle'])->findOrFail($id);
-        $isAdminOrHr = in_array($role, ['Super Admin', 'HR Lead']);
+        $isAdminOrHr = in_array($role, ['Super Admin', 'Super (Admin)', 'HR Lead', 'HR Manager']);
 
         if ($appraisal->cycle && $appraisal->cycle->status !== 'Active' && !$isAdminOrHr) {
             return back()->with('error', 'This review cycle has not been activated by HR yet.');
@@ -527,7 +527,7 @@ class AppraisalController extends Controller
     {
         [$user, $employee, $role] = $this->getActorContext();
         $appraisal = Appraisal::with(['criteriaScores', 'employee.user', 'hod.user', 'cycle'])->findOrFail($id);
-        $isAdminOrHr = in_array($role, ['Super Admin', 'HR Lead']);
+        $isAdminOrHr = in_array($role, ['Super Admin', 'Super (Admin)', 'HR Lead', 'HR Manager']);
 
         if ($appraisal->cycle && $appraisal->cycle->status !== 'Active' && !$isAdminOrHr) {
             return back()->with('error', 'This review cycle has not been activated by HR yet.');
@@ -576,7 +576,7 @@ class AppraisalController extends Controller
     {
         [$user, $employee, $role] = $this->getActorContext();
         $appraisal = Appraisal::with(['criteriaScores', 'employee.user', 'cycle'])->findOrFail($id);
-        $isAdminOrHr = in_array($role, ['Super Admin', 'HR Lead']);
+        $isAdminOrHr = in_array($role, ['Super Admin', 'Super (Admin)', 'HR Lead', 'HR Manager']);
 
         if ($appraisal->cycle && $appraisal->cycle->status !== 'Active' && !$isAdminOrHr) {
             return back()->with('error', 'This review cycle has not been activated by HR yet.');
