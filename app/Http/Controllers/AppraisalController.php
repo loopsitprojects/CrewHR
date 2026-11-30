@@ -717,13 +717,26 @@ class AppraisalController extends Controller
         }
         $unlockedUntil = now()->addDays($extensionDays)->endOfDay();
 
-        $appraisal->update([
+        $unlockData = [
             'is_locked' => false,
             'status' => $targetStage,
             'is_override_unlocked' => true,
             'unlocked_until' => $unlockedUntil,
             'unlocked_by_user_id' => $user->id,
-        ]);
+        ];
+
+        if ($targetStage === 'pending_self_eval') {
+            $unlockData['self_submitted_at'] = null;
+            $unlockData['manager_submitted_at'] = null;
+            $unlockData['hod_submitted_at'] = null;
+        } elseif ($targetStage === 'pending_manager_eval') {
+            $unlockData['manager_submitted_at'] = null;
+            $unlockData['hod_submitted_at'] = null;
+        } elseif ($targetStage === 'pending_hod_eval') {
+            $unlockData['hod_submitted_at'] = null;
+        }
+
+        $appraisal->update($unlockData);
 
         // Resolve any open change requests
         AppraisalChangeRequest::where('appraisal_id', $appraisal->id)
