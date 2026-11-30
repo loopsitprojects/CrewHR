@@ -535,7 +535,7 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
                             @foreach($appraisal->criteriaScores as $idx => $criterion)
-                                <tr class="hover:bg-slate-50/40 dark:hover:bg-[#161f30]/40 transition-colors">
+                                <tr>
                                     <!-- Criteria info -->
                                     <td class="p-4 pl-6 align-top">
                                         <div class="font-extrabold text-slate-900 dark:text-white text-xs">
