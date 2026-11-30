@@ -170,8 +170,21 @@
                 </div>
             </div>
 
-            <!-- Actions (Cleanly Aligned on Horizontal Plane) -->
+            <!-- Score Summary & Actions (Cleanly Aligned on Horizontal Plane) -->
             <div class="flex flex-wrap items-center gap-2.5 shrink-0 justify-end">
+                <!-- Score Pill -->
+                <div class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200/80 dark:border-slate-700/60 text-right flex items-center gap-2">
+                    <div class="text-sm font-black text-slate-900 dark:text-white flex items-baseline justify-end gap-1 leading-none">
+                        <span x-text="calculatedScore.toFixed(2)">{{ number_format($appraisal->total_weighted_score, 2) }}</span>
+                        <span class="text-[11px] text-slate-400">/ 5.00</span>
+                    </div>
+                    <template x-if="calculatedScore > 0">
+                        <span :class="calculatedBand.color" class="px-1.5 py-0.5 rounded text-[9px] font-bold border" x-text="calculatedBand.badge">
+                            {{ $appraisal->performance_band }}
+                        </span>
+                    </template>
+                </div>
+
                 <!-- Action buttons: Muted Outlined/Ghost Buttons -->
                 @if($canRequestChange)
                     <button type="button" @click="showChangeRequestModal = true" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:border-slate-400 dark:border-slate-700 dark:hover:border-slate-600 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/60 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
