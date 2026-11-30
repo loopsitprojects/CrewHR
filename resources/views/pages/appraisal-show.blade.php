@@ -170,21 +170,8 @@
                 </div>
             </div>
 
-            <!-- Score Summary & Actions (Cleanly Aligned on Horizontal Plane) -->
+            <!-- Actions (Cleanly Aligned on Horizontal Plane) -->
             <div class="flex flex-wrap items-center gap-2.5 shrink-0 justify-end">
-                <!-- Score Pill (Without Duplicate 'Pending Evaluation' badge) -->
-                <div class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200/80 dark:border-slate-700/60 text-right flex items-center gap-2">
-                    <div class="text-sm font-black text-slate-900 dark:text-white flex items-baseline justify-end gap-1 leading-none">
-                        <span x-text="calculatedScore.toFixed(2)">{{ number_format($appraisal->total_weighted_score, 2) }}</span>
-                        <span class="text-[11px] text-slate-400">/ 5.00</span>
-                    </div>
-                    <template x-if="calculatedScore > 0">
-                        <span :class="calculatedBand.color" class="px-1.5 py-0.5 rounded text-[9px] font-bold border" x-text="calculatedBand.badge">
-                            {{ $appraisal->performance_band }}
-                        </span>
-                    </template>
-                </div>
-
                 <!-- Action buttons: Muted Outlined/Ghost Buttons -->
                 @if($canRequestChange)
                     <button type="button" @click="showChangeRequestModal = true" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:border-slate-400 dark:border-slate-700 dark:hover:border-slate-600 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/60 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
@@ -199,12 +186,6 @@
                         <span>Unlock</span>
                     </button>
                 @endif
-
-                <!-- Back to Roster button -->
-                <a href="{{ route('appraisal.index') }}" onclick="handleModuleBack(event, '{{ route('appraisal.index') }}')" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:border-slate-400 dark:border-slate-700 dark:hover:border-slate-600 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/60 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
-                    <i class="ph ph-arrow-left text-xs text-slate-400"></i>
-                    <span>Roster</span>
-                </a>
             </div>
         </div>
 
@@ -625,11 +606,7 @@
                                                           class="auto-expand w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-80 read-only:bg-slate-50/50 resize-none overflow-hidden leading-relaxed min-h-[38px]">{{ $criterion->manager_comments }}</textarea>
                                             </div>
                                         @else
-                                            <div class="p-3.5 rounded-xl bg-slate-50/60 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700/80 text-center space-y-1">
-                                                <i class="ph ph-lock-simple text-slate-400 text-base"></i>
-                                                <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Pending Manager Review</p>
-                                                <p class="text-[10px] text-slate-400 dark:text-slate-500">Rating &amp; comments will appear once submitted.</p>
-                                            </div>
+                                            <span class="text-[11px] text-slate-400 dark:text-slate-500 italic">Pending review</span>
                                         @endif
                                     </td>
                                 </tr>
