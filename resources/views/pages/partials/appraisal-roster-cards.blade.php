@@ -18,10 +18,22 @@
             <div class="space-y-3">
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        @if(empty($isSelfView))
-                        <div class="w-10 h-10 rounded-full bg-slate-700 dark:bg-slate-700 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-xs">
-                            {{ $initials }}
-                        </div>
+                        @if(($category ?? '') === 'quarterly')
+                            @php
+                                $quarterLabel = 'Q1';
+                                if ($app->cycle && preg_match('/\b(Q[1-4])\b/i', $app->cycle->name ?? '', $qm)) {
+                                    $quarterLabel = strtoupper($qm[1]);
+                                } elseif ($app->cycle && !$app->cycle->isMidYear()) {
+                                    $quarterLabel = 'Q2';
+                                }
+                            @endphp
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-800/60 font-black flex items-center justify-center text-xs shrink-0">
+                                {{ $quarterLabel }}
+                            </div>
+                        @elseif(empty($isSelfView))
+                            <div class="w-10 h-10 rounded-full bg-slate-700 dark:bg-slate-700 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-xs">
+                                {{ $initials }}
+                            </div>
                         @endif
                         <div class="min-w-0">
                             <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-sm text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block truncate transition-colors" title="{{ !empty($isSelfView) ? ($app->cycle?->name ?? 'Performance Appraisal') : $fullName }}">
