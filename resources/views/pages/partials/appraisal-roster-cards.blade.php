@@ -22,11 +22,11 @@
                             {{ $initials }}
                         </div>
                         <div class="min-w-0">
-                            <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-sm text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block truncate transition-colors">
-                                {{ $fullName }}
+                            <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-sm text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block truncate transition-colors" title="{{ !empty($isSelfView) ? ($app->cycle?->name ?? 'Performance Appraisal') : $fullName }}">
+                                {{ !empty($isSelfView) ? ($app->cycle?->name ?? 'Performance Appraisal') : $fullName }}
                             </a>
                             <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
-                                {{ $desigName }} &bull; {{ $empIdNum }}
+                                {{ !empty($isSelfView) ? ($app->template?->title ?? 'Evaluation') : ($desigName . ' • ' . $empIdNum) }}
                             </div>
                         </div>
                     </div>
@@ -83,8 +83,8 @@
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Score &amp; Band</span>
                         @if($app->total_weighted_score > 0)
                             <div class="flex items-baseline gap-1">
-                                <span class="font-bold text-slate-900 dark:text-slate-100 text-xs">{{ number_format($app->total_weighted_score, 2) }}</span>
-                                <span class="text-[10px] text-slate-400 dark:text-slate-500">/ 5.00</span>
+                                <span class="font-black text-blue-600 dark:text-blue-400 text-lg leading-none">{{ number_format($app->total_weighted_score, 2) }}</span>
+                                <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500">/ 5.00</span>
                             </div>
                             @if($app->performance_band)
                                 <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 mt-0.5 truncate max-w-full">

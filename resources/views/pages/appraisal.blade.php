@@ -445,7 +445,7 @@
 
                         <!-- View 2: Cards View (Same as Appraisal Roster) -->
                         <div x-show="viewMode === 'card' || rosterViewMode === 'card'">
-                            @include('pages.partials.appraisal-roster-cards', ['apps' => $quarterlySelf, 'category' => 'quarterly'])
+                            @include('pages.partials.appraisal-roster-cards', ['apps' => $quarterlySelf, 'category' => 'quarterly', 'isSelfView' => true])
                         </div>
                     @endif
                 </div>
@@ -475,7 +475,7 @@
 
                         <!-- View 2: Cards View (Same as Appraisal Roster) -->
                         <div x-show="viewMode === 'card' || rosterViewMode === 'card'">
-                            @include('pages.partials.appraisal-roster-cards', ['apps' => $biAnnualSelf, 'category' => 'biannual'])
+                            @include('pages.partials.appraisal-roster-cards', ['apps' => $biAnnualSelf, 'category' => 'biannual', 'isSelfView' => true])
                         </div>
                     @endif
                 </div>
