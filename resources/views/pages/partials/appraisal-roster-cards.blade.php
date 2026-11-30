@@ -30,9 +30,14 @@
                             <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
                                 {{ !empty($isSelfView) ? ($app->template?->title ?? 'Evaluation') : ($desigName . ' • ' . $empIdNum) }}
                             </div>
+                            @if(empty($isSelfView) && ($category ?? '') === 'quarterly')
+                                <div class="text-[10px] font-bold text-blue-600 dark:text-blue-400 truncate mt-0.5">
+                                    {{ $app->cycle?->name ?? 'Quarterly Review' }}
+                                </div>
+                            @endif
                         </div>
                     </div>
-                    @if(!(!empty($isSelfView) && ($category ?? '') === 'quarterly'))
+                    @if(($category ?? '') !== 'quarterly')
                     <span class="inline-block px-2 py-0.5 rounded-md font-semibold text-[10px] bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 shrink-0">
                         {{ $deptName }}
                     </span>
@@ -70,7 +75,7 @@
                         @endif
                     </div>
 
-                    @if(!(!empty($isSelfView) && ($category ?? '') === 'quarterly'))
+                    @if(($category ?? '') !== 'quarterly')
                     <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate text-right">
                         @if($app->reportingManager)
                             <span>Mgr: {{ $app->reportingManager->user->name ?? 'Manager' }}</span>
@@ -84,7 +89,7 @@
                 </div>
 
                 <!-- Score & Review Focus / Increment -->
-                <div class="grid {{ (!empty($isSelfView) && ($category ?? '') === 'quarterly') ? 'grid-cols-1' : 'grid-cols-2' }} gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+                <div class="grid {{ ($category ?? '') === 'quarterly' ? 'grid-cols-1' : 'grid-cols-2' }} gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs">
                     <div>
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Score &amp; Band</span>
                         @if($app->total_weighted_score > 0)
@@ -102,7 +107,7 @@
                         @endif
                     </div>
 
-                    @if(!(!empty($isSelfView) && ($category ?? '') === 'quarterly'))
+                    @if(($category ?? '') !== 'quarterly')
                     <div>
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">
                             {{ $category === 'biannual' ? 'Increment / Promo' : 'Review Focus' }}
