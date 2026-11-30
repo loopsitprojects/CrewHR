@@ -81,7 +81,11 @@ class AppraisalController extends Controller
         if ($cycles->isEmpty()) {
             $cycles = AppraisalCycle::orderBy('id', 'desc')->get();
         }
-        $departments = Department::orderBy('name')->get();
+        $departmentsQuery = Department::orderBy('name');
+        if ($role === 'Manager') {
+            $departmentsQuery->where('id', $employee?->department_id);
+        }
+        $departments = $departmentsQuery->get();
         $templates = AppraisalTemplate::with('criteria')->orderBy('title')->get();
 
         // Selected cycle resolution
@@ -107,15 +111,9 @@ class AppraisalController extends Controller
             if ($role === 'Employee') {
                 $cQuery->where('employee_id', $employee?->id);
             } elseif ($role === 'Manager') {
-                $empId = $employee?->id;
                 $deptId = $employee?->department_id;
-                $cQuery->where(function ($q) use ($empId, $deptId) {
-                    $q->where('reporting_manager_id', $empId)
-                      ->orWhere('hod_id', $empId)
-                      ->orWhere('employee_id', $empId)
-                      ->orWhereHas('employee', function ($eq) use ($deptId) {
-                          $eq->where('department_id', $deptId);
-                      });
+                $cQuery->whereHas('employee', function ($eq) use ($deptId) {
+                    $eq->where('department_id', $deptId);
                 });
             }
 
@@ -172,26 +170,19 @@ class AppraisalController extends Controller
             // Employee only sees their own appraisals
             $query->where('employee_id', $employee?->id);
         } elseif ($role === 'Manager') {
-            // Manager / HOD:
-            // Sees appraisals where they are reporting manager OR where they are HOD OR direct subordinates
-            $empId = $employee?->id;
+            // Managers will only see their department employee appraisals in appraisal roster
             $deptId = $employee?->department_id;
-
-            $query->where(function ($q) use ($empId, $deptId) {
-                $q->where('reporting_manager_id', $empId)
-                  ->orWhere('hod_id', $empId)
-                  ->orWhere('employee_id', $empId)
-                  ->orWhereHas('employee', function ($eq) use ($deptId) {
-                      $eq->where('department_id', $deptId);
-                  });
+            $query->whereHas('employee', function ($eq) use ($deptId) {
+                $eq->where('department_id', $deptId);
             });
         }
         // Super Admin & HR Lead have full company access
 
         // Optional UI Filters
         if ($request->filled('department_id')) {
-            $query->whereHas('employee', function ($q) use ($request) {
-                $q->where('department_id', $request->department_id);
+            $deptFilterId = ($role === 'Manager') ? $employee?->department_id : $request->department_id;
+            $query->whereHas('employee', function ($q) use ($deptFilterId) {
+                $q->where('department_id', $deptFilterId);
             });
         }
 
@@ -343,6 +334,11 @@ class AppraisalController extends Controller
         // Authorization check
         if (!$isAdminOrHr && !$isHod && !$isReportingManager && !$isEmployeeHimself) {
             abort(403, 'Unauthorized access to this appraisal record.');
+        }
+
+        // Managers are restricted to their own department's employees
+        if ($role === 'Manager' && $appraisal->employee?->department_id !== $employee?->department_id && !$isEmployeeHimself) {
+            abort(403, 'Unauthorized access to appraisals outside your department.');
         }
 
         // Security check: only HR or Admin can view an appraisal from an unactivated/upcoming cycle (completed/closed cycles remain viewable)
@@ -1524,7 +1520,11 @@ class AppraisalController extends Controller
         if ($cycles->isEmpty()) {
             $cycles = AppraisalCycle::orderBy('id', 'desc')->get();
         }
-        $departments = Department::orderBy('name')->get();
+        $departmentsQuery = Department::orderBy('name');
+        if ($role === 'Manager') {
+            $departmentsQuery->where('id', $employee?->department_id);
+        }
+        $departments = $departmentsQuery->get();
         $employees = Employee::with('user')->get();
 
         $selectedCycleId = $request->get('cycle_id', AppraisalCycle::where('status', 'Active')->first()?->id);

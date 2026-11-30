@@ -377,12 +377,19 @@
                 <div x-show="activeTab === 'roster'" class="flex items-center gap-2 flex-wrap">
                     <input type="text" x-model="searchFilter" placeholder="Search employee..." class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200">
                     
-                    <select x-model="deptFilter" class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200 font-bold">
-                        <option value="">All Departments</option>
-                        @foreach($departments as $d)
-                            <option value="{{ $d->name }}">{{ $d->name }}</option>
-                        @endforeach
-                    </select>
+                    @if($role === 'Manager')
+                        <div class="text-xs bg-slate-100 dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-800 dark:text-slate-200 font-bold flex items-center gap-1.5 shrink-0" title="Department Roster">
+                            <i class="ph ph-buildings text-slate-400"></i>
+                            <span>{{ $employee?->department?->name ?? 'My Department' }}</span>
+                        </div>
+                    @else
+                        <select x-model="deptFilter" class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200 font-bold">
+                            <option value="">All Departments</option>
+                            @foreach($departments as $d)
+                                <option value="{{ $d->name }}">{{ $d->name }}</option>
+                            @endforeach
+                        </select>
+                    @endif
 
                     <select x-model="statusFilter" class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200 font-bold">
                         <option value="">All Statuses</option>
