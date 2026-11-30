@@ -122,8 +122,8 @@
                     @endif
                 </div>
 
-                <!-- Score & Review Focus / Increment -->
-                <div class="grid {{ ($category ?? '') === 'quarterly' ? 'grid-cols-1' : 'grid-cols-2' }} gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+                <!-- Score & Review Focus / Increment / Month Range -->
+                <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs">
                     <div>
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Score &amp; Band</span>
                         @if($app->total_weighted_score > 0)
@@ -141,7 +141,20 @@
                         @endif
                     </div>
 
-                    @if(($category ?? '') !== 'quarterly')
+                    @if(($category ?? '') === 'quarterly')
+                        @php
+                            $monthRange = $app->cycle?->performance_period;
+                            if (empty($monthRange) && $app->cycle?->start_date && $app->cycle?->end_date) {
+                                $monthRange = \Carbon\Carbon::parse($app->cycle->start_date)->format('M') . ' – ' . \Carbon\Carbon::parse($app->cycle->end_date)->format('M Y');
+                            }
+                        @endphp
+                        <div>
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Period</span>
+                            <span class="font-bold text-slate-800 dark:text-slate-200 text-xs block">
+                                {{ $monthRange ?: 'Quarterly' }}
+                            </span>
+                        </div>
+                    @else
                     <div>
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">
                             {{ $category === 'biannual' ? 'Increment / Promo' : 'Review Focus' }}
