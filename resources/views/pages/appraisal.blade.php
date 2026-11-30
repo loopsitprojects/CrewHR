@@ -375,10 +375,11 @@
                 @endif
             </div>
 
-            @if($role !== 'Employee')
-            <!-- Filter bar with View Mode Switcher (Roster only) -->
-            <div x-show="activeTab === 'roster'" class="flex flex-wrap items-center justify-between sm:justify-end gap-2 pb-2">
-                <div class="flex items-center gap-2 flex-wrap">
+            <!-- Header Right Controls: Roster Filters + View Switcher (Both Tabs) -->
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 pb-2">
+                @if($role !== 'Employee')
+                <!-- Roster Filters (Roster Tab Only) -->
+                <div x-show="activeTab === 'roster'" class="flex items-center gap-2 flex-wrap">
                     <input type="text" x-model="searchFilter" placeholder="Search employee..." class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200">
                     
                     <select x-model="deptFilter" class="text-xs bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-200 font-bold">
@@ -396,20 +397,21 @@
                         <option value="completed">Completed</option>
                     </select>
                 </div>
+                @endif
 
-                <!-- View Switcher (Table / Card) -->
-                <div class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700/60 shrink-0">
+                <!-- View Switcher (Table / Card) shown on BOTH 'my_appraisal' and 'roster' tabs -->
+                <div x-show="activeTab === 'my_appraisal' || activeTab === 'roster'" class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700/60 shrink-0">
                     <button type="button" 
-                            @click="setRosterViewMode('table')" 
-                            :class="rosterViewMode === 'table' ? 'bg-white dark:bg-[#111927] text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'" 
+                            @click="setViewMode('table')" 
+                            :class="(viewMode === 'table' || rosterViewMode === 'table') ? 'bg-white dark:bg-[#111927] text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'" 
                             class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                             title="Table View">
                         <i class="ph ph-table text-sm"></i>
                         <span class="hidden sm:inline">Table</span>
                     </button>
                     <button type="button" 
-                            @click="setRosterViewMode('card')" 
-                            :class="rosterViewMode === 'card' ? 'bg-white dark:bg-[#111927] text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'" 
+                            @click="setViewMode('card')" 
+                            :class="(viewMode === 'card' || rosterViewMode === 'card') ? 'bg-white dark:bg-[#111927] text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'" 
                             class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                             title="Cards View">
                         <i class="ph ph-squares-four text-sm"></i>
@@ -417,7 +419,6 @@
                     </button>
                 </div>
             </div>
-            @endif
         </div>
 
         <!-- ========================================================= -->
@@ -442,18 +443,33 @@
                             $qOther = $quarterlySelf->slice(1);
                         @endphp
 
-                        <!-- Active / Recent Quarterly Review -->
-                        @include('pages.partials.appraisal-self-card', ['app' => $qRecent, 'sectionTitle' => 'Active Appraisal'])
+                        <!-- View 1: Table View (All Quarterly Self-Evaluations) -->
+                        <div x-show="viewMode === 'table' || rosterViewMode === 'table'">
+                            @include('pages.partials.appraisal-self-table', ['apps' => $quarterlySelf])
+                        </div>
 
-                        <!-- Other Quarterly Cycles (if any) -->
-                        @if($qOther->isNotEmpty())
-                            <div class="space-y-3 pt-2">
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                    Other Quarterly Cycles ({{ $qOther->count() }})
-                                </h3>
-                                @include('pages.partials.appraisal-self-table', ['apps' => $qOther])
-                            </div>
-                        @endif
+                        <!-- View 2: Cards View -->
+                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'" class="space-y-6">
+                            <!-- Active / Recent Quarterly Review -->
+                            @include('pages.partials.appraisal-self-card', ['app' => $qRecent, 'sectionTitle' => 'Active Appraisal'])
+
+                            <!-- Other Quarterly Cycles (if any) -->
+                            @if($qOther->isNotEmpty())
+                                <div class="space-y-3 pt-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                            Other Quarterly Cycles ({{ $qOther->count() }})
+                                        </h3>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                        @foreach($qOther as $otherApp)
+                                            @include('pages.partials.appraisal-self-grid-card', ['app' => $otherApp])
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
                     @endif
                 </div>
             </template>
@@ -475,18 +491,33 @@
                             $bOther = $biAnnualSelf->slice(1);
                         @endphp
 
-                        <!-- Recent Bi-Annual Review -->
-                        @include('pages.partials.appraisal-self-card', ['app' => $bRecent, 'sectionTitle' => 'Recent Appraisal'])
+                        <!-- View 1: Table View (All Bi-Annual Self-Evaluations) -->
+                        <div x-show="viewMode === 'table' || rosterViewMode === 'table'">
+                            @include('pages.partials.appraisal-self-table', ['apps' => $biAnnualSelf])
+                        </div>
 
-                        <!-- Other Bi-Annual Cycles (if any) -->
-                        @if($bOther->isNotEmpty())
-                            <div class="space-y-3 pt-2">
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                                    Other Bi-Annual Cycles ({{ $bOther->count() }})
-                                </h3>
-                                @include('pages.partials.appraisal-self-table', ['apps' => $bOther])
-                            </div>
-                        @endif
+                        <!-- View 2: Cards View -->
+                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'" class="space-y-6">
+                            <!-- Recent Bi-Annual Review -->
+                            @include('pages.partials.appraisal-self-card', ['app' => $bRecent, 'sectionTitle' => 'Recent Appraisal'])
+
+                            <!-- Other Bi-Annual Cycles (if any) -->
+                            @if($bOther->isNotEmpty())
+                                <div class="space-y-3 pt-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                            Other Bi-Annual Cycles ({{ $bOther->count() }})
+                                        </h3>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                        @foreach($bOther as $otherApp)
+                                            @include('pages.partials.appraisal-self-grid-card', ['app' => $otherApp])
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
                     @endif
                 </div>
             </template>
@@ -511,7 +542,7 @@
                         </div>
                     @else
                         <!-- View 1: Table -->
-                        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm" x-show="rosterViewMode === 'table'">
+                        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm" x-show="viewMode === 'table' || rosterViewMode === 'table'">
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left text-xs">
                                     <thead class="bg-slate-50 dark:bg-slate-800/50 text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
@@ -640,7 +671,7 @@
                         </div>
                     @else
                         <!-- View 1: Table -->
-                        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm" x-show="rosterViewMode === 'table'">
+                        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm" x-show="viewMode === 'table' || rosterViewMode === 'table'">
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left text-xs">
                                     <thead class="bg-slate-50 dark:bg-slate-800/50 text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
@@ -1200,11 +1231,27 @@ function appraisalPageData(config) {
         statusFilter: config.statusFilter || '',
         deptFilter: config.deptFilter || '',
         searchFilter: '',
-        rosterViewMode: localStorage.getItem('rosterViewMode') || 'table',
+        viewMode: localStorage.getItem('appraisalViewMode') || localStorage.getItem('rosterViewMode') || 'table',
+        rosterViewMode: localStorage.getItem('appraisalViewMode') || localStorage.getItem('rosterViewMode') || 'table',
+        selfViewMode: localStorage.getItem('appraisalViewMode') || localStorage.getItem('rosterViewMode') || 'table',
+
+        setViewMode(mode) {
+            this.viewMode = mode;
+            this.rosterViewMode = mode;
+            this.selfViewMode = mode;
+            try {
+                localStorage.setItem('appraisalViewMode', mode);
+                localStorage.setItem('rosterViewMode', mode);
+                localStorage.setItem('selfViewMode', mode);
+            } catch(e) {}
+        },
 
         setRosterViewMode(mode) {
-            this.rosterViewMode = mode;
-            try { localStorage.setItem('rosterViewMode', mode); } catch(e) {}
+            this.setViewMode(mode);
+        },
+
+        setSelfViewMode(mode) {
+            this.setViewMode(mode);
         },
 
         // Individual Self-Evaluation Dynamic Filters
