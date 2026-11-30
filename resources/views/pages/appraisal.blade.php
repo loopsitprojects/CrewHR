@@ -25,20 +25,15 @@
 
     // Sort chronologically by urgency/active status:
     // 1. Active review cycles first (e.g. FY 2026/2027 Mid-Year Performance Review)
-    // 2. Earliest deadline / due date first
+    // 2. Past to upcoming cycles in clean chronological order
     $selfList = $selfList->sort(function($a, $b) {
         $aActive = $a->cycle?->status === 'Active' ? 0 : 1;
         $bActive = $b->cycle?->status === 'Active' ? 0 : 1;
         if ($aActive !== $bActive) return $aActive <=> $bActive;
 
-        $aDue = $a->self_eval_deadline 
-            ? \Carbon\Carbon::parse($a->self_eval_deadline)->timestamp 
-            : ($a->cycle?->end_date ? \Carbon\Carbon::parse($a->cycle->end_date)->timestamp : PHP_INT_MAX);
-        $bDue = $b->self_eval_deadline 
-            ? \Carbon\Carbon::parse($b->self_eval_deadline)->timestamp 
-            : ($b->cycle?->end_date ? \Carbon\Carbon::parse($b->cycle->end_date)->timestamp : PHP_INT_MAX);
-
-        return $aDue <=> $bDue;
+        $aStart = $a->cycle?->start_date ? \Carbon\Carbon::parse($a->cycle->start_date)->timestamp : 0;
+        $bStart = $b->cycle?->start_date ? \Carbon\Carbon::parse($b->cycle->start_date)->timestamp : 0;
+        return $aStart <=> $bStart;
     })->values();
 
     $quarterlySelf = $selfList->filter(fn($app) => $app->cycle?->isMidYear())->values();
@@ -358,8 +353,8 @@
                 @else
                     @if($employee)
                         <button @click="activeTab = 'my_appraisal'" :class="activeTab === 'my_appraisal' ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'" class="pb-3 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer">
-                            <i class="ph ph-user text-sm"></i>
-                            <span>My Self-Evaluation (<span x-text="selectedCategory === 'quarterly' ? '{{ $quarterlySelf->count() }}' : (selectedCategory === 'biannual' ? '{{ $biAnnualSelf->count() }}' : '{{ $selfList->count() }}')"></span>)</span>
+                            <i class="ph ph-clipboard-text text-sm"></i>
+                            <span>My Appraisals (<span x-text="selectedCategory === 'quarterly' ? '{{ $quarterlySelf->count() }}' : (selectedCategory === 'biannual' ? '{{ $biAnnualSelf->count() }}' : '{{ $selfList->count() }}')"></span>)</span>
                         </button>
                     @endif
 
@@ -455,14 +450,14 @@
 
                             <!-- Other Quarterly Cycles (if any) -->
                             @if($qOther->isNotEmpty())
-                                <div class="space-y-3 pt-2">
+                                <div class="space-y-3.5 pt-2">
                                     <div class="flex items-center gap-2">
-                                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-500"></span>
+                                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
                                             Other Quarterly Cycles ({{ $qOther->count() }})
                                         </h3>
                                     </div>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
                                         @foreach($qOther as $otherApp)
                                             @include('pages.partials.appraisal-self-grid-card', ['app' => $otherApp])
                                         @endforeach
@@ -503,14 +498,14 @@
 
                             <!-- Other Bi-Annual Cycles (if any) -->
                             @if($bOther->isNotEmpty())
-                                <div class="space-y-3 pt-2">
+                                <div class="space-y-3.5 pt-2">
                                     <div class="flex items-center gap-2">
-                                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-500"></span>
+                                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
                                             Other Bi-Annual Cycles ({{ $bOther->count() }})
                                         </h3>
                                     </div>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
                                         @foreach($bOther as $otherApp)
                                             @include('pages.partials.appraisal-self-grid-card', ['app' => $otherApp])
                                         @endforeach
