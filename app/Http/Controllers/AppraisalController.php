@@ -345,8 +345,8 @@ class AppraisalController extends Controller
             abort(403, 'Unauthorized access to this appraisal record.');
         }
 
-        // Security check: only HR or Admin can view an appraisal from an inactive/upcoming cycle
-        if ($appraisal->cycle && $appraisal->cycle->status !== 'Active' && !$isAdminOrHr) {
+        // Security check: only HR or Admin can view an appraisal from an unactivated/upcoming cycle (completed/closed cycles remain viewable)
+        if ($appraisal->cycle && in_array($appraisal->cycle->status, ['Upcoming', 'Draft', 'Inactive']) && $appraisal->status !== 'completed' && !$isAdminOrHr) {
             abort(403, 'This appraisal review cycle has not been activated yet. Activating review cycles can only be done by HR or Admin.');
         }
 
