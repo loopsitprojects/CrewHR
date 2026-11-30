@@ -11,7 +11,7 @@
             $searchTarget = strtolower($fullName . ' ' . $empIdNum . ' ' . $desigName . ' ' . $deptName);
             $isActiveAppraisal = ($app->cycle?->status === 'Active' && $app->status !== 'completed');
         @endphp
-        <div class="bg-white dark:bg-[#111927] rounded-2xl p-4 sm:p-5 transition-all flex flex-col justify-between space-y-4 {{ $isActiveAppraisal ? 'border-2 border-blue-500/80 dark:border-blue-400/80 ring-2 ring-blue-500/15 shadow-md' : 'border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700/80' }}"
+        <div class="bg-white dark:bg-[#111927] rounded-xl p-4 sm:p-5 transition-all flex flex-col justify-between space-y-3 {{ $isActiveAppraisal ? 'border-2 border-blue-500/80 dark:border-blue-400/80 ring-2 ring-blue-500/15 shadow-md' : 'border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700/80' }}"
              x-show="(!searchFilter || '{{ $searchTarget }}'.includes(searchFilter.toLowerCase().trim())) && (!statusFilter || '{{ $app->status }}' === statusFilter) && (!deptFilter || '{{ $deptName }}' === deptFilter)">
             
             <!-- Card Header: Avatar, Name, Designation & Department Pill -->
@@ -137,8 +137,8 @@
             </div>
 
             <!-- Card Action Footer -->
-            <div class="pt-2">
-                <a href="{{ route('appraisal.show', $app->id) }}" class="w-full py-2 rounded-xl text-xs font-bold text-center bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+            <div class="pt-1">
+                <a href="{{ route('appraisal.show', $app->id) }}" class="w-full py-2 rounded-xl text-xs font-bold text-center bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                     <span>Review Evaluation</span>
                     <i class="ph ph-arrow-right text-xs"></i>
                 </a>
