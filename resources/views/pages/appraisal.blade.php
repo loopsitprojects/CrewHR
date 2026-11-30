@@ -443,27 +443,9 @@
                             @include('pages.partials.appraisal-self-table', ['apps' => $quarterlySelf])
                         </div>
 
-                        <!-- View 2: Cards View -->
-                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'" class="space-y-6">
-                            <!-- Active / Recent Quarterly Review -->
-                            @include('pages.partials.appraisal-self-card', ['app' => $qRecent, 'sectionTitle' => 'Active Appraisal'])
-
-                            <!-- Other Quarterly Cycles (if any) -->
-                            @if($qOther->isNotEmpty())
-                                <div class="space-y-3.5 pt-2">
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-500"></span>
-                                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                                            Other Quarterly Cycles ({{ $qOther->count() }})
-                                        </h3>
-                                    </div>
-                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-                                        @foreach($qOther as $otherApp)
-                                            @include('pages.partials.appraisal-self-grid-card', ['app' => $otherApp])
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
+                        <!-- View 2: Cards View (Same as Appraisal Roster) -->
+                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'">
+                            @include('pages.partials.appraisal-roster-cards', ['apps' => $quarterlySelf, 'category' => 'quarterly'])
                         </div>
                     @endif
                 </div>
@@ -491,27 +473,9 @@
                             @include('pages.partials.appraisal-self-table', ['apps' => $biAnnualSelf])
                         </div>
 
-                        <!-- View 2: Cards View -->
-                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'" class="space-y-6">
-                            <!-- Recent Bi-Annual Review -->
-                            @include('pages.partials.appraisal-self-card', ['app' => $bRecent, 'sectionTitle' => 'Recent Appraisal'])
-
-                            <!-- Other Bi-Annual Cycles (if any) -->
-                            @if($bOther->isNotEmpty())
-                                <div class="space-y-3.5 pt-2">
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-500"></span>
-                                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                                            Other Bi-Annual Cycles ({{ $bOther->count() }})
-                                        </h3>
-                                    </div>
-                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-                                        @foreach($bOther as $otherApp)
-                                            @include('pages.partials.appraisal-self-grid-card', ['app' => $otherApp])
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
+                        <!-- View 2: Cards View (Same as Appraisal Roster) -->
+                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'">
+                            @include('pages.partials.appraisal-roster-cards', ['apps' => $biAnnualSelf, 'category' => 'biannual'])
                         </div>
                     @endif
                 </div>
