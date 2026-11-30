@@ -633,7 +633,10 @@
             </div>
 
             <!-- General Overall Comments & Feedback Section -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @php
+                $showManagerGeneralFeedback = !$isEmployeeOnly || (!empty(trim($appraisal->general_manager_comments ?? '')) && (in_array($appraisal->status, ['submitted_manager_eval', 'pending_hod_eval', 'completed']) || !empty($appraisal->manager_submitted_at)));
+            @endphp
+            <div class="grid grid-cols-1 {{ $showManagerGeneralFeedback ? 'md:grid-cols-2' : '' }} gap-4">
                 <div class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2">
                     <label class="block text-xs font-bold text-slate-800 dark:text-slate-200">
                         Employee General Self-Reflection
@@ -641,12 +644,14 @@
                     <textarea name="general_employee_comments" rows="3" {{ $canEditSelf ? '' : 'readonly' }} @input="autoExpand($el)" @focus="autoExpand($el)" x-init="$nextTick(() => autoExpand($el))" placeholder="Highlights of achievements, career aspirations, and support needed..." class="auto-expand w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-3 read-only:bg-slate-50/40 resize-none overflow-hidden leading-relaxed min-h-[50px]">{{ $appraisal->general_employee_comments }}</textarea>
                 </div>
 
+                @if($showManagerGeneralFeedback)
                 <div class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2">
                     <label class="block text-xs font-bold text-slate-800 dark:text-slate-200">
                         Manager / HOD General Feedback
                     </label>
                     <textarea name="general_manager_comments" rows="3" {{ ($canEditManager || $canEditHod) ? '' : 'readonly' }} @input="autoExpand($el)" @focus="autoExpand($el)" x-init="$nextTick(() => autoExpand($el))" placeholder="Summary of overall strengths, areas for development, and leadership review..." class="auto-expand w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-3 read-only:bg-slate-50/40 resize-none overflow-hidden leading-relaxed min-h-[50px]">{{ $appraisal->general_manager_comments }}</textarea>
                 </div>
+                @endif
             </div>
 
             <!-- Sticky Bottom Action Bar -->
