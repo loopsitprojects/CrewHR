@@ -480,11 +480,7 @@ function cyclePresetForm() {
                             <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-600"></span>
                             <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Past Appraisals ({{ $catPast->count() }})</h3>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            @foreach($catPast as $app)
-                                @include('pages.partials.appraisal-self-grid-card', ['app' => $app])
-                            @endforeach
-                        </div>
+                        @include('pages.partials.appraisal-roster-cards', ['apps' => $catPast, 'category' => $cat, 'isSelfView' => true])
                     </div>
                 @endif
             </div>
