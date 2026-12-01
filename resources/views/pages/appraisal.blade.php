@@ -450,9 +450,25 @@
                             @include('pages.partials.appraisal-self-table', ['apps' => $quarterlySelf])
                         </div>
 
-                        <!-- View 2: Cards View (Same as Appraisal Roster) -->
-                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'">
-                            @include('pages.partials.appraisal-roster-cards', ['apps' => $quarterlySelf, 'category' => 'quarterly', 'isSelfView' => true])
+                        <!-- View 2: Cards View (Current Appraisal on top, Past Appraisals on bottom) -->
+                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'" class="space-y-6">
+                            @if($qRecent)
+                                @include('pages.partials.appraisal-self-card', ['app' => $qRecent, 'sectionTitle' => 'Current Appraisal'])
+                            @endif
+
+                            @if($qOther->isNotEmpty())
+                                <div class="space-y-3 pt-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-600"></span>
+                                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Past Appraisals ({{ $qOther->count() }})</h3>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @foreach($qOther as $app)
+                                            @include('pages.partials.appraisal-self-grid-card', ['app' => $app])
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @endif
                 </div>
@@ -480,9 +496,25 @@
                             @include('pages.partials.appraisal-self-table', ['apps' => $biAnnualSelf])
                         </div>
 
-                        <!-- View 2: Cards View (Same as Appraisal Roster) -->
-                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'">
-                            @include('pages.partials.appraisal-roster-cards', ['apps' => $biAnnualSelf, 'category' => 'biannual', 'isSelfView' => true])
+                        <!-- View 2: Cards View (Current Appraisal on top, Past Appraisals on bottom) -->
+                        <div x-show="viewMode === 'card' || rosterViewMode === 'card'" class="space-y-6">
+                            @if($bRecent)
+                                @include('pages.partials.appraisal-self-card', ['app' => $bRecent, 'sectionTitle' => 'Current Appraisal'])
+                            @endif
+
+                            @if($bOther->isNotEmpty())
+                                <div class="space-y-3 pt-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-600"></span>
+                                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Past Appraisals ({{ $bOther->count() }})</h3>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @foreach($bOther as $app)
+                                            @include('pages.partials.appraisal-self-grid-card', ['app' => $app])
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @endif
                 </div>
