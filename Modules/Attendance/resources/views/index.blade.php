@@ -476,23 +476,17 @@
                             <tr class="monthly-timesheet-row hover:bg-slate-50/60 transition-colors"
                                 data-search="{{ strtolower(trim(($emp->user->name ?? '') . ' ' . ($emp->employee_id_number ?? '') . ' ' . ($emp->biometric_id ?? ''))) }}">
                                 <td class="p-2.5 sticky left-0 z-10 bg-white border-r border-slate-200">
-                                    <button type="button"
-                                            onclick="openEmployeeTimesheetModal(this)"
-                                            data-name="{{ $emp->user->name ?? 'Employee' }}"
-                                            data-code="{{ $emp->employee_id_number }}"
-                                            data-present="{{ $item['present_days'] ?? 0 }}"
-                                            data-late="{{ $item['late_days'] ?? 0 }}"
-                                            data-leave="{{ $item['leave_days'] ?? 0 }}"
-                                            data-hours="{{ round($item['total_hours'] ?? 0, 1) }}"
-                                            data-ot="{{ round($item['ot_hours'] ?? 0, 1) }}"
-                                            data-days='@json($item['days'])'
-                                            class="text-left group w-full cursor-pointer">
-                                        <div class="font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate max-w-[150px] flex items-center gap-1">
-                                            <span class="truncate">{{ $emp->user->name ?? 'Employee' }}</span>
-                                            <i class="ph ph-eye text-xs text-slate-300 group-hover:text-blue-500 shrink-0"></i>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-slate-900 truncate max-w-[130px]">{{ $emp->user->name ?? 'Employee' }}</div>
+                                            <div class="text-[10px] text-slate-400 truncate">{{ $emp->employee_id_number }}</div>
                                         </div>
-                                        <div class="text-[10px] text-slate-400 truncate">{{ $emp->employee_id_number }}</div>
-                                    </button>
+                                        <a href="{{ route('attendance.employee_show', ['employee' => $emp->id, 'month' => $month, 'year' => $year]) }}"
+                                           title="View daily times"
+                                           class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200/70 transition-colors">
+                                            View
+                                        </a>
+                                    </div>
                                 </td>
 
                                 @foreach($monthDays as $mDay)

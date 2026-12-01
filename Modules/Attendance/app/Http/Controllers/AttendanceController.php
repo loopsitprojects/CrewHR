@@ -1474,4 +1474,44 @@ class AttendanceController extends Controller
 
         return redirect()->back()->with('success', "Synced {$synced} approved leaves with attendance roster for {$date}.");
     }
+
+    public function showEmployee(Request $request, Employee $employee)
+    {
+        $month = (int) $request->input('month', now()->month);
+        $year = (int) $request->input('year', now()->year);
+
+        $employee->load(['user', 'department', 'designation']);
+
+        $records = Attendance::where('employee_id', $employee->id)
+            ->forMonth($year, $month)
+            ->orderBy('date')
+            ->get();
+
+        $presentDays = $records->whereIn('status', ['Present', 'Late'])->count();
+        $lateDays = $records->where('status', 'Late')->count();
+        $absentDays = $records->where('status', 'Absent')->count();
+        $totalHours = round((float) $records->sum('total_hours'), 2);
+        $totalOtHours = round((float) $records->sum('total_ot_hours'), 2);
+
+        $monthsList = [
+            1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+            5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+            9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
+        ];
+        $yearsList = range(now()->year - 2, now()->year + 1);
+
+        return view('attendance::employee', compact(
+            'employee',
+            'records',
+            'month',
+            'year',
+            'monthsList',
+            'yearsList',
+            'presentDays',
+            'lateDays',
+            'absentDays',
+            'totalHours',
+            'totalOtHours'
+        ));
+    }
 }
