@@ -37,9 +37,9 @@
                         @endif
                         @php
                             $cycleObj = $app->cycle;
-                            $yearLabel = $cycleObj?->financial_year
-                                ? trim(str_ireplace('FY', '', $cycleObj->financial_year))
-                                : ($cycleObj?->start_date ? \Carbon\Carbon::parse($cycleObj->start_date)->format('Y') : now()->format('Y'));
+                            $yearLabel = $cycleObj?->start_date
+                                ? \Carbon\Carbon::parse($cycleObj->start_date)->format('Y')
+                                : now()->format('Y');
 
                             if (($category ?? '') === 'quarterly') {
                                 $qPart = 'Q1';
