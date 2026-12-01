@@ -26,6 +26,7 @@
         ];
     })->values();
 @endphp
+@if(!in_array(request('category'), ['quarterly', 'biannual']))
 <div class="space-y-6" x-data="{
     showCycleModal: false,
     activeDrawerTrack: null,
@@ -73,7 +74,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         <!-- Card 1: Quarterly Reviews -->
-        <div @click="window.location.href = '{{ route('appraisal.review', ['category' => 'quarterly']) }}'"
+        <div @click="window.location.href = '{{ route('appraisal.index', ['category' => 'quarterly']) }}'"
              class="group bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-6 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/70 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-5">
             <div class="space-y-4">
                 <!-- Top row: Icon badge on left, Appraisals pill on right -->
@@ -117,7 +118,7 @@
         </div>
 
         <!-- Card 2: Bi-Annual Reviews -->
-        <div @click="window.location.href = '{{ route('appraisal.review', ['category' => 'biannual']) }}'"
+        <div @click="window.location.href = '{{ route('appraisal.index', ['category' => 'biannual']) }}'"
              class="group bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-6 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/70 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-5">
             <div class="space-y-4">
                 <!-- Top row: Icon badge on left, Appraisals pill on right -->
@@ -385,4 +386,158 @@ function cyclePresetForm() {
     };
 }
 </script>
+@else
+@php
+    $cat = request('category');
+    $isQuarterlyCat = $cat === 'quarterly';
+    $catTitle = $isQuarterlyCat ? 'Quarterly Reviews' : 'Bi-Annual Reviews';
+
+    $catSelf = ($myAppraisals ?? collect())->filter(function($app) use ($isQuarterlyCat) {
+        return $isQuarterlyCat ? (bool) $app->cycle?->isMidYear() : !$app->cycle?->isMidYear();
+    })->values();
+
+    $catCurrent = $catSelf->firstWhere('cycle.status', 'Active') ?? $catSelf->first();
+    $catPast = $catCurrent ? $catSelf->reject(fn($a) => $a->id === $catCurrent->id)->values() : collect();
+
+    $catRoster = ($appraisals ?? collect())->filter(function($app) use ($isQuarterlyCat) {
+        return $isQuarterlyCat ? (bool) $app->cycle?->isMidYear() : !$app->cycle?->isMidYear();
+    })->values();
+@endphp
+<div class="space-y-6" x-data="{
+    activeTab: 'self',
+    viewMode: localStorage.getItem('appraisalViewMode') || 'card',
+    setViewMode(m) {
+        this.viewMode = m;
+        localStorage.setItem('appraisalViewMode', m);
+    }
+}">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <a href="{{ route('appraisal.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                <i class="ph ph-arrow-left"></i>
+                <span>All Categories</span>
+            </a>
+            <span class="text-slate-300 dark:text-slate-700">/</span>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{{ $catTitle }}</h1>
+        </div>
+    </div>
+
+    <!-- Tabs & View Toggle -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+            <button type="button" @click="activeTab = 'self'"
+                    :class="activeTab === 'self' ? 'border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/30' : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+                    class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer flex items-center gap-2">
+                <i class="ph ph-user"></i>
+                <span>My Appraisals ({{ $catSelf->count() }})</span>
+            </button>
+
+            @if(in_array($role, ['Super Admin', 'HR Lead', 'Manager']))
+                <button type="button" @click="activeTab = 'roster'"
+                        :class="activeTab === 'roster' ? 'border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/30' : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+                        class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer flex items-center gap-2">
+                    <i class="ph ph-users-three"></i>
+                    <span>{{ $role === 'Manager' ? 'Department Appraisals' : 'All Employees' }} ({{ $catRoster->count() }})</span>
+                </button>
+            @endif
+        </div>
+
+        <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 self-start sm:self-auto">
+            <button type="button" @click="setViewMode('table')"
+                    :class="viewMode === 'table' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400'"
+                    class="px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5">
+                <i class="ph ph-table"></i>
+                <span>Table</span>
+            </button>
+            <button type="button" @click="setViewMode('card')"
+                    :class="viewMode === 'card' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400'"
+                    class="px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5">
+                <i class="ph ph-squares-four"></i>
+                <span>Cards</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- TAB 1: MY APPRAISALS -->
+    <div x-show="activeTab === 'self'" class="space-y-6">
+        @if($catSelf->isEmpty())
+            <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-12 text-center space-y-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">No {{ $catTitle }} Assigned</h3>
+                <p class="text-xs text-slate-400">You do not currently have any appraisals in this track.</p>
+            </div>
+        @else
+            <div x-show="viewMode === 'table'">
+                @include('pages.partials.appraisal-self-table', ['apps' => $catSelf])
+            </div>
+            <div x-show="viewMode === 'card'" class="space-y-6">
+                @if($catCurrent)
+                    @include('pages.partials.appraisal-self-card', ['app' => $catCurrent, 'sectionTitle' => 'Current Appraisal'])
+                @endif
+                @if($catPast->isNotEmpty())
+                    <div class="space-y-3 pt-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-600"></span>
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Past Appraisals ({{ $catPast->count() }})</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            @foreach($catPast as $app)
+                                @include('pages.partials.appraisal-self-grid-card', ['app' => $app])
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @endif
+    </div>
+
+    <!-- TAB 2: EMPLOYEES ROSTER (Manager/HOD = Department Only, HR/Admin = All) -->
+    @if(in_array($role, ['Super Admin', 'HR Lead', 'Manager']))
+    <div x-show="activeTab === 'roster'" class="space-y-4">
+        @if($catRoster->isEmpty())
+            <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-12 text-center space-y-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">No Employee Appraisals Found</h3>
+                <p class="text-xs text-slate-400">No appraisals found for this track.</p>
+            </div>
+        @else
+            <div x-show="viewMode === 'table'" class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-800/50 text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
+                            <tr>
+                                <th class="p-3.5 pl-5">Employee</th>
+                                <th class="p-3.5">Department</th>
+                                <th class="p-3.5">Cycle</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5">Score</th>
+                                <th class="p-3.5 pr-5 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                            @foreach($catRoster as $app)
+                                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                                    <td class="p-3.5 pl-5 font-semibold text-slate-900 dark:text-white">
+                                        {{ $app->employee?->user?->name ?? 'Employee' }}
+                                    </td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">{{ $app->employee?->department?->name ?? '—' }}</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">{{ $app->cycle?->name ?? '—' }}</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">{{ ucwords(str_replace('_', ' ', $app->status)) }}</td>
+                                    <td class="p-3.5 font-semibold text-slate-900 dark:text-white">{{ $app->overall_score ? number_format($app->overall_score, 2) . ' / 5.00' : '—' }}</td>
+                                    <td class="p-3.5 pr-5 text-right">
+                                        <a href="{{ route('appraisal.show', $app->id) }}" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Review &rarr;</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div x-show="viewMode === 'card'">
+                @include('pages.partials.appraisal-roster-cards', ['apps' => $catRoster, 'category' => $cat, 'isSelfView' => false])
+            </div>
+        @endif
+    </div>
+    @endif
+</div>
+@endif
 @endsection
