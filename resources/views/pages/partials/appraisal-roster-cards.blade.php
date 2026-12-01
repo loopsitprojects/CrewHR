@@ -58,9 +58,11 @@
                             <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-sm text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block truncate transition-colors" title="{{ !empty($isSelfView) ? $formattedCycleTitle : $fullName }}">
                                 {{ !empty($isSelfView) ? $formattedCycleTitle : $fullName }}
                             </a>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
-                                {{ !empty($isSelfView) ? ($app->template?->title ?? 'Evaluation') : ($desigName . ' • ' . $empIdNum) }}
-                            </div>
+                            @if(!empty($isSelfView))
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
+                                    {{ $app->template?->title ?? 'Evaluation' }}
+                                </div>
+                            @endif
                             @if(empty($isSelfView) && ($category ?? '') === 'quarterly')
                                 <div class="text-[10px] font-bold text-blue-600 dark:text-blue-400 truncate mt-0.5">
                                     {{ $formattedCycleTitle }}

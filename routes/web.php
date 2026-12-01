@@ -151,6 +151,7 @@ Route::post('/role/switch', [SettingsController::class, 'switchRole'])->name('ro
 
 // Appraisal System
 Route::get('/appraisal-system', [AppraisalController::class, 'index'])->name('appraisal.index');
+Route::get('/review-appraisals', [AppraisalController::class, 'reviewAppraisals'])->name('appraisal.review');
 Route::get('/appraisal/{id}', [AppraisalController::class, 'show'])->name('appraisal.show');
 Route::post('/appraisal/{id}/draft', [AppraisalController::class, 'saveDraft'])->name('appraisal.draft');
 Route::post('/appraisal/{id}/submit-self', [AppraisalController::class, 'submitSelfEvaluation'])->name('appraisal.submit-self');

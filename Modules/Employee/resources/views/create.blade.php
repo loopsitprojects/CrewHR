@@ -272,6 +272,7 @@
                     <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1.5">System Role *</label>
                     <select name="system_role" class="w-full border-purple-200 dark:border-purple-500/30 rounded-xl text-xs font-bold bg-purple-50/70 dark:bg-purple-950/40 text-purple-900 dark:text-purple-300 p-2.5 focus:ring-2 focus:ring-purple-500/20">
                         <option value="Employee" selected>Employee</option>
+                        <option value="Reporting Manager">Reporting Manager</option>
                         <option value="Manager (Team Approvals)">Manager (Team Approvals)</option>
                         <option value="HR Lead">HR Lead</option>
                         <option value="Super (Admin)">Super (Admin)</option>

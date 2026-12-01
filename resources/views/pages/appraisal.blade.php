@@ -405,9 +405,14 @@ function cyclePresetForm() {
 @endphp
 <div class="space-y-6" x-data="{
     activeTab: 'self',
+    searchFilter: '',
+    statusFilter: '',
+    deptFilter: '',
     viewMode: localStorage.getItem('appraisalViewMode') || 'card',
+    rosterViewMode: localStorage.getItem('appraisalViewMode') || 'card',
     setViewMode(m) {
         this.viewMode = m;
+        this.rosterViewMode = m;
         localStorage.setItem('appraisalViewMode', m);
     }
 }">

@@ -133,7 +133,7 @@
 
     $userSystemRole = session('current_role', Auth::user()?->employee?->system_role ?? 'Employee');
     $normalizedRole = match($userSystemRole) {
-        'Manager (Team Approvals)', 'HOD / Manager' => 'Manager',
+        'Manager (Team Approvals)', 'HOD / Manager', 'Reporting Manager' => 'Manager',
         'HR Lead' => 'HR Lead',
         'Employee' => 'Employee',
         default => 'Super Admin',
@@ -418,6 +418,16 @@
                                 <i data-lucide="award" class="w-3.5 h-3.5 shrink-0 text-amber-400 dark:text-yellow-400"></i>
                                 <span x-show="!sidebarCollapsed" x-cloak class="truncate">Appraisal System</span>
                                 @if(request()->routeIs('appraisal.index', 'appraisal.show'))
+                                    <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
+                                @endif
+                            </a>
+                            <a href="{{ route('appraisal.review') }}" 
+                                title="Review Appraisals"
+                                :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
+                                class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('appraisal.review') ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                                <i data-lucide="clipboard-check" class="w-3.5 h-3.5 shrink-0 text-cyan-400"></i>
+                                <span x-show="!sidebarCollapsed" x-cloak class="truncate">Review Appraisals</span>
+                                @if(request()->routeIs('appraisal.review'))
                                     <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
                                 @endif
                             </a>

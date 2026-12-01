@@ -1,0 +1,246 @@
+<?php
+
+namespace Modules\Attendance\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use App\Models\User;
+use Modules\Attendance\Models\Attendance;
+use Modules\Employee\Models\Department;
+use Modules\Employee\Models\Designation;
+use Modules\Employee\Models\Employee;
+
+class AttendanceWebhookController extends Controller
+{
+    public function handle(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'event' => ['nullable', 'string'],
+            'webhook_id' => ['nullable', 'integer'],
+            'sent_at' => ['nullable', 'string'],
+            'count' => ['nullable', 'integer'],
+            'data' => ['required', 'array'],
+            'data.*.user_id' => ['required', 'string'],
+            'data.*.employee_name' => ['nullable', 'string'],
+            'data.*.date' => ['required', 'string'],
+            'data.*.day' => ['nullable', 'string'],
+            'data.*.pr_ab' => ['nullable', 'string'],
+            'data.*.in' => ['nullable', 'string'],
+            'data.*.out' => ['nullable', 'string'],
+            'data.*.in_2' => ['nullable', 'string'],
+            'data.*.out_2' => ['nullable', 'string'],
+            'data.*.late' => ['nullable', 'string'],
+        ]);
+
+        $shiftSettings = $this->getShiftSettings();
+        $processed = 0;
+        $skipped = 0;
+        $unmatched = [];
+
+        foreach ($validated['data'] as $row) {
+            $employee = $this->resolveEmployee($row['user_id'], $row['employee_name'] ?? null);
+
+            if (!$employee) {
+                $skipped++;
+                $unmatched[] = [
+                    'user_id' => $row['user_id'],
+                    'employee_name' => $row['employee_name'] ?? null,
+                ];
+                Log::warning('Attendance webhook: unmatched employee', [
+                    'user_id' => $row['user_id'],
+                    'employee_name' => $row['employee_name'] ?? null,
+                ]);
+                continue;
+            }
+
+            $date = $this->parseDate($row['date']);
+            $dateStr = $date->toDateString();
+
+            $clockIn = $this->parseTime($dateStr, $row['in'] ?? null);
+            $rawOut = (!empty($row['out_2']) && $row['out_2'] !== '00:00')
+                ? $row['out_2']
+                : ($row['out'] ?? null);
+            $clockOut = $this->parseTime($dateStr, $rawOut);
+
+            if ($clockIn && $clockOut && $clockOut->lessThan($clockIn)) {
+                $clockOut->addDay();
+            }
+
+            $status = $this->determineStatus($row, $clockIn);
+            $hours = $this->calculateHours($dateStr, $clockIn, $clockOut, $shiftSettings);
+
+            Attendance::updateOrCreate(
+                [
+                    'employee_id' => $employee->id,
+                    'date' => $dateStr,
+                ],
+                [
+                    'clock_in' => $clockIn,
+                    'clock_out' => $clockOut,
+                    'total_hours' => $hours['total_hours'],
+                    'regular_hours' => $hours['regular_hours'],
+                    'early_ot_hours' => $hours['early_ot_hours'],
+                    'late_ot_hours' => $hours['late_ot_hours'],
+                    'total_ot_hours' => $hours['total_ot_hours'],
+                    'status' => $status,
+                ]
+            );
+
+            $processed++;
+        }
+
+        return response()->json([
+            'status' => 'ok',
+            'processed' => $processed,
+            'skipped' => $skipped,
+            'unmatched' => $unmatched,
+        ]);
+    }
+
+    private function resolveEmployee(string $biometricId, ?string $employeeName): ?Employee
+    {
+        $employee = Employee::where('biometric_id', $biometricId)->first();
+        if ($employee) {
+            return $employee;
+        }
+
+        if (!empty($employeeName)) {
+            $normalized = strtolower(trim($employeeName));
+            $matches = Employee::whereHas('user', function ($query) use ($normalized) {
+                $query->whereRaw('LOWER(name) = ?', [$normalized]);
+            })->get();
+
+            if ($matches->count() === 1) {
+                $matched = $matches->first();
+                $matched->biometric_id = $biometricId;
+                $matched->save();
+                return $matched;
+            }
+
+            return $this->createEmployeeFromWebhook($biometricId, trim($employeeName));
+        }
+
+        return null;
+    }
+
+    private function createEmployeeFromWebhook(string $biometricId, string $employeeName): Employee
+    {
+        return DB::transaction(function () use ($biometricId, $employeeName) {
+            $department = Department::first() ?? Department::create([
+                'name' => 'General',
+                'code' => 'GEN',
+            ]);
+
+            $designation = Designation::first() ?? Designation::create([
+                'name' => 'Staff',
+                'department_id' => $department->id,
+            ]);
+
+            $email = 'biometric_' . preg_replace('/[^a-zA-Z0-9_-]/', '', $biometricId) . '@loopshr.local';
+            $user = User::create([
+                'name' => $employeeName,
+                'email' => $email,
+                'password' => Hash::make(Str::random(24)),
+            ]);
+
+            return Employee::create([
+                'user_id' => $user->id,
+                'biometric_id' => $biometricId,
+                'employee_id_number' => 'BIO-' . $biometricId,
+                'department_id' => $department->id,
+                'designation_id' => $designation->id,
+                'company_email' => $email,
+            ]);
+        });
+    }
+
+    private function parseDate(string $rawDate): Carbon
+    {
+        try {
+            return Carbon::createFromFormat('d/m/Y', trim($rawDate))->startOfDay();
+        } catch (\Throwable) {
+            return Carbon::parse($rawDate)->startOfDay();
+        }
+    }
+
+    private function parseTime(string $dateStr, ?string $time): ?Carbon
+    {
+        if (empty($time) || trim($time) === '00:00') {
+            return null;
+        }
+
+        return Carbon::parse($dateStr . ' ' . trim($time));
+    }
+
+    private function determineStatus(array $row, ?Carbon $clockIn): string
+    {
+        $prAb = strtolower(trim($row['pr_ab'] ?? ''));
+        if ($prAb === 'ab') {
+            return 'Absent';
+        }
+
+        $late = trim($row['late'] ?? '');
+        if (!empty($late) && $late !== '00:00') {
+            return 'Late';
+        }
+
+        return $clockIn ? 'Present' : 'Absent';
+    }
+
+    private function calculateHours(string $dateStr, ?Carbon $clockIn, ?Carbon $clockOut, array $shiftSettings): array
+    {
+        if (!$clockIn || !$clockOut) {
+            return [
+                'total_hours' => 0.0,
+                'regular_hours' => 0.0,
+                'early_ot_hours' => 0.0,
+                'late_ot_hours' => 0.0,
+                'total_ot_hours' => 0.0,
+            ];
+        }
+
+        $totalHours = round($clockIn->diffInMinutes($clockOut) / 60, 2);
+        $earlyOt = 0.0;
+        $lateOt = 0.0;
+
+        if ($shiftSettings['auto_ot']) {
+            $shiftStart = Carbon::parse($dateStr . ' ' . $shiftSettings['shift_start']);
+            $shiftEnd = Carbon::parse($dateStr . ' ' . $shiftSettings['shift_end']);
+
+            if ($clockIn->lessThan($shiftStart)) {
+                $earlyOt = round($clockIn->diffInMinutes($shiftStart) / 60, 2);
+            }
+            if ($clockOut->greaterThan($shiftEnd)) {
+                $lateOt = round($shiftEnd->diffInMinutes($clockOut) / 60, 2);
+            }
+        }
+
+        $totalOt = round($earlyOt + $lateOt, 2);
+        $regularHours = max(0.0, round($totalHours - $totalOt, 2));
+
+        return [
+            'total_hours' => $totalHours,
+            'regular_hours' => $regularHours,
+            'early_ot_hours' => $earlyOt,
+            'late_ot_hours' => $lateOt,
+            'total_ot_hours' => $totalOt,
+        ];
+    }
+
+    private function getShiftSettings(): array
+    {
+        $settings = DB::table('settings')->pluck('value', 'key');
+
+        return [
+            'shift_start' => $settings['shift_start_time'] ?? '09:00',
+            'shift_end' => $settings['shift_end_time'] ?? '17:00',
+            'auto_ot' => ($settings['auto_overtime_calculation'] ?? '1') == '1',
+        ];
+    }
+}

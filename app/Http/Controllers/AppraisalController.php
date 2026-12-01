@@ -33,14 +33,14 @@ class AppraisalController extends Controller
         if ($sessionRole) {
             $role = match($sessionRole) {
                 'HR Lead' => 'HR Lead',
-                'Manager (Team Approvals)', 'HOD / Manager', 'Manager' => 'Manager',
+                'Manager (Team Approvals)', 'HOD / Manager', 'Manager', 'Reporting Manager' => 'Manager',
                 'Employee' => 'Employee',
                 default => 'Super Admin',
             };
         } else {
             $role = match($employee?->system_role ?? '') {
                 'HR Lead' => 'HR Lead',
-                'Manager (Team Approvals)', 'HOD / Manager', 'Manager' => 'Manager',
+                'Manager (Team Approvals)', 'HOD / Manager', 'Manager', 'Reporting Manager' => 'Manager',
                 'Employee' => 'Employee',
                 default => 'Super Admin',
             };
@@ -373,6 +373,15 @@ class AppraisalController extends Controller
 
         $designations = Designation::orderBy('name')->get()->unique('name');
 
+        $deptReportingManagers = collect();
+        if ($appraisal->employee && $appraisal->employee->department_id) {
+            $deptReportingManagers = Employee::with('user')
+                ->where('department_id', $appraisal->employee->department_id)
+                ->where('id', '!=', $appraisal->employee_id)
+                ->where('system_role', 'Reporting Manager')
+                ->get();
+        }
+
         return view('pages.appraisal-show', compact(
             'appraisal',
             'role',
@@ -391,7 +400,8 @@ class AppraisalController extends Controller
             'canUnlock',
             'isEmployeeOverdue',
             'isManagerOverdue',
-            'designations'
+            'designations',
+            'deptReportingManagers'
         ));
     }
 
@@ -485,8 +495,24 @@ class AppraisalController extends Controller
             }
         }
 
-        // Determine next status based on workflow hierarchy
-        if ($appraisal->workflow_type === 'three_tier' && $appraisal->reporting_manager_id) {
+        // Determine next status based on employee's submission choice or workflow hierarchy
+        $submitTo = $request->input('submit_to');
+        $selectedManagerId = $request->input('reporting_manager_id');
+
+        if ($submitTo === 'hod') {
+            $appraisal->workflow_type = 'two_tier';
+            $appraisal->status = 'pending_hod_eval';
+            $nextReviewer = $appraisal->hod;
+            $roleLabel = 'Head of Department';
+        } elseif ($submitTo === 'manager' && ($appraisal->reporting_manager_id || $selectedManagerId)) {
+            if ($selectedManagerId && !$appraisal->reporting_manager_id) {
+                $appraisal->reporting_manager_id = $selectedManagerId;
+            }
+            $appraisal->workflow_type = 'three_tier';
+            $appraisal->status = 'pending_manager_eval';
+            $nextReviewer = $appraisal->reporting_manager_id ? Employee::with('user')->find($appraisal->reporting_manager_id) : $appraisal->reportingManager;
+            $roleLabel = 'Reporting Manager';
+        } elseif ($appraisal->workflow_type === 'three_tier' && $appraisal->reporting_manager_id) {
             $appraisal->status = 'pending_manager_eval';
             $nextReviewer = $appraisal->reportingManager;
             $roleLabel = 'Reporting Manager';
@@ -1574,6 +1600,103 @@ class AppraisalController extends Controller
             'appraisals',
             'deptAverages',
             'bandCounts',
+            'role',
+            'employee'
+        ));
+    }
+
+    /**
+     * Review Appraisals Tab (Admin, HR Lead & Managers)
+     * Shows appraisals that employees have submitted for review.
+     */
+    public function reviewAppraisals(Request $request)
+    {
+        [$user, $employee, $role] = $this->getActorContext();
+
+        if (!in_array($role, ['Super Admin', 'HR Lead', 'Manager'])) {
+            abort(403, 'Unauthorized. Review Appraisals is only accessible to Admin, HR, and Managers.');
+        }
+
+        $cycles = AppraisalCycle::where('status', '!=', 'Archived')
+            ->whereNotNull('financial_year')
+            ->orderBy('start_date', 'asc')
+            ->get();
+
+        if ($cycles->isEmpty()) {
+            $cycles = AppraisalCycle::orderBy('id', 'desc')->get();
+        }
+
+        $departments = Department::orderBy('name')->get();
+
+        $selectedCycleId = $request->get('cycle_id');
+        $selectedDeptId = $request->get('department_id');
+        $selectedStatus = $request->get('status', 'pending_review');
+        $search = $request->get('search');
+
+        $query = Appraisal::with([
+            'cycle',
+            'template',
+            'employee.user',
+            'employee.department',
+            'employee.designation',
+            'reportingManager.user',
+            'hod.user',
+        ]);
+
+        // Only show appraisals that employees have already submitted
+        if ($selectedStatus === 'pending_review') {
+            $query->whereIn('status', ['submitted_self_eval', 'pending_manager_eval', 'submitted_manager_eval', 'pending_hod_eval']);
+        } elseif ($selectedStatus === 'completed') {
+            $query->where('status', 'completed');
+        } else {
+            $query->whereIn('status', ['submitted_self_eval', 'pending_manager_eval', 'submitted_manager_eval', 'pending_hod_eval', 'completed']);
+        }
+
+        // Role scoping: Managers only see their direct reports / HOD / department staff (excluding themselves)
+        if ($role === 'Manager') {
+            $empId = $employee?->id;
+            $deptId = $employee?->department_id;
+            $query->where('employee_id', '!=', $empId)
+                ->where(function ($q) use ($empId, $deptId) {
+                    $q->where('reporting_manager_id', $empId)
+                      ->orWhere('hod_id', $empId)
+                      ->orWhereHas('employee', function ($eq) use ($deptId) {
+                          $eq->where('department_id', $deptId);
+                      });
+                });
+        }
+
+        if ($selectedCycleId) {
+            $query->where('cycle_id', $selectedCycleId);
+        }
+
+        if ($selectedDeptId) {
+            $query->whereHas('employee', function ($q) use ($selectedDeptId) {
+                $q->where('department_id', $selectedDeptId);
+            });
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('employee.user', function ($uq) use ($search) {
+                    $uq->where('name', 'like', "%{$search}%")
+                       ->orWhere('email', 'like', "%{$search}%");
+                })->orWhereHas('employee', function ($eq) use ($search) {
+                    $eq->where('employee_id_number', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        $appraisals = $query->orderByDesc('self_submitted_at')->latest()->get();
+
+        return view('pages.appraisal-review', compact(
+            'appraisals',
+            'cycles',
+            'departments',
+            'selectedCycleId',
+            'selectedDeptId',
+            'selectedStatus',
+            'search',
             'role',
             'employee'
         ));

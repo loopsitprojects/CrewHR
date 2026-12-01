@@ -679,14 +679,86 @@
                         @endif
                     </div>
 
-                    <div class="flex items-center gap-2.5 flex-wrap">
+                    <div class="flex items-center gap-2.5 flex-wrap" x-data="{ showSubmitTargetModal: false, submitTo: '{{ $appraisal->reportingManager ? 'manager' : 'manager' }}', selectedManagerId: '{{ $appraisal->reporting_manager_id ?? ($deptReportingManagers->first()->id ?? '') }}' }">
                         @if($canEditSelf)
-                            <button type="button" 
-                                    onclick="if(confirm('Are you sure you want to submit your self-evaluation? The form will lock and forward to your manager/HOD.')) { document.getElementById('evaluationForm').action = '{{ route('appraisal.submit-self', $appraisal->id) }}'; document.getElementById('evaluationForm').submit(); }"
-                                    class="{{ $appStatus === 'pending_self_eval' ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs font-semibold' : 'border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 font-medium' }} px-5 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
-                                <i class="ph ph-paper-plane-tilt text-sm"></i>
-                                <span>Submit Self-Evaluation</span>
-                            </button>
+                            @php
+                                $hasDeptReportingManager = $appraisal->reportingManager || (isset($deptReportingManagers) && $deptReportingManagers->isNotEmpty());
+                            @endphp
+                            <input type="hidden" name="submit_to" :value="submitTo">
+                            <input type="hidden" name="reporting_manager_id" :value="selectedManagerId">
+
+                            @if($hasDeptReportingManager)
+                                <button type="button" 
+                                        @click="showSubmitTargetModal = true"
+                                        class="{{ $appStatus === 'pending_self_eval' ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs font-semibold' : 'border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 font-medium' }} px-5 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
+                                    <i class="ph ph-paper-plane-tilt text-sm"></i>
+                                    <span>Submit Self-Evaluation</span>
+                                </button>
+
+                                <!-- Submit Target Modal (Reporting Manager vs HOD) -->
+                                <div x-show="showSubmitTargetModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+                                    <div @click.away="showSubmitTargetModal = false" class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+                                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                                            <h3 class="text-sm font-black text-slate-900 dark:text-white">Submit Self-Evaluation To</h3>
+                                            <button type="button" @click="showSubmitTargetModal = false" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="ph ph-x text-base"></i></button>
+                                        </div>
+
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                                            There is a Reporting Manager in your department. Choose who should review your self-evaluation first:
+                                        </p>
+
+                                        <div class="space-y-2.5 text-xs">
+                                            <label @click="submitTo = 'manager'" class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all"
+                                                   :class="submitTo === 'manager' ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30' : 'border-slate-200 dark:border-slate-800'">
+                                                <input type="radio" x-model="submitTo" value="manager" class="mt-0.5 text-blue-600">
+                                                <div class="flex-1 space-y-1.5">
+                                                    <div class="font-bold text-slate-900 dark:text-white">Reporting Manager</div>
+                                                    @if(isset($deptReportingManagers) && $deptReportingManagers->count() > 1)
+                                                        <select x-model="selectedManagerId" @click.stop class="w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+                                                            @foreach($deptReportingManagers as $rm)
+                                                                <option value="{{ $rm->id }}">{{ $rm->user?->name ?? 'Reporting Manager' }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    @else
+                                                        <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                                            {{ $appraisal->reportingManager?->user?->name ?? $deptReportingManagers->first()?->user?->name ?? 'Department Reporting Manager' }} (then routes to HOD)
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </label>
+
+                                            <label @click="submitTo = 'hod'" class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all"
+                                                   :class="submitTo === 'hod' ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30' : 'border-slate-200 dark:border-slate-800'">
+                                                <input type="radio" x-model="submitTo" value="hod" class="mt-0.5 text-blue-600">
+                                                <div>
+                                                    <div class="font-bold text-slate-900 dark:text-white">Head of Department (HOD)</div>
+                                                    <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                                        {{ $appraisal->hod?->user?->name ?? 'Department HOD' }} (Direct HOD Review)
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </div>
+
+                                        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                            <button type="button" @click="showSubmitTargetModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                                                Cancel
+                                            </button>
+                                            <button type="button"
+                                                    @click="document.getElementById('evaluationForm').action = '{{ route('appraisal.submit-self', $appraisal->id) }}'; document.getElementById('evaluationForm').submit();"
+                                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                                                Confirm & Submit
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @else
+                                <button type="button" 
+                                        onclick="if(confirm('Are you sure you want to submit your self-evaluation? The form will lock and forward to your HOD.')) { document.getElementById('evaluationForm').action = '{{ route('appraisal.submit-self', $appraisal->id) }}'; document.getElementById('evaluationForm').submit(); }"
+                                        class="{{ $appStatus === 'pending_self_eval' ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs font-semibold' : 'border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 font-medium' }} px-5 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
+                                    <i class="ph ph-paper-plane-tilt text-sm"></i>
+                                    <span>Submit Self-Evaluation</span>
+                                </button>
+                            @endif
                         @endif
 
                         @if($canEditManager)
