@@ -35,16 +35,35 @@
                                 {{ $initials }}
                             </div>
                         @endif
+                        @php
+                            $cycleObj = $app->cycle;
+                            $yearLabel = $cycleObj?->financial_year
+                                ? trim(str_ireplace('FY', '', $cycleObj->financial_year))
+                                : ($cycleObj?->start_date ? \Carbon\Carbon::parse($cycleObj->start_date)->format('Y') : now()->format('Y'));
+
+                            if (($category ?? '') === 'quarterly') {
+                                $qPart = 'Q1';
+                                if ($cycleObj && preg_match('/\b(Q[1-4])\b/i', $cycleObj->name ?? '', $qm)) {
+                                    $qPart = strtoupper($qm[1]);
+                                } elseif ($cycleObj && !$cycleObj->isMidYear()) {
+                                    $qPart = 'Q2';
+                                }
+                                $formattedCycleTitle = "{$yearLabel} • {$qPart}";
+                            } else {
+                                $halfPart = ($cycleObj && $cycleObj->isMidYear()) ? 'H1 (First Half)' : 'H2 (Second Half)';
+                                $formattedCycleTitle = "{$yearLabel} • {$halfPart}";
+                            }
+                        @endphp
                         <div class="min-w-0">
-                            <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-sm text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block truncate transition-colors" title="{{ !empty($isSelfView) ? ($app->cycle?->name ?? 'Performance Appraisal') : $fullName }}">
-                                {{ !empty($isSelfView) ? ($app->cycle?->name ?? 'Performance Appraisal') : $fullName }}
+                            <a href="{{ route('appraisal.show', $app->id) }}" class="font-extrabold text-sm text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block truncate transition-colors" title="{{ !empty($isSelfView) ? $formattedCycleTitle : $fullName }}">
+                                {{ !empty($isSelfView) ? $formattedCycleTitle : $fullName }}
                             </a>
                             <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
                                 {{ !empty($isSelfView) ? ($app->template?->title ?? 'Evaluation') : ($desigName . ' • ' . $empIdNum) }}
                             </div>
                             @if(empty($isSelfView) && ($category ?? '') === 'quarterly')
                                 <div class="text-[10px] font-bold text-blue-600 dark:text-blue-400 truncate mt-0.5">
-                                    {{ $app->cycle?->name ?? 'Quarterly Review' }}
+                                    {{ $formattedCycleTitle }}
                                 </div>
                             @endif
                         </div>
