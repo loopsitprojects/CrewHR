@@ -231,6 +231,15 @@
                             @endforeach
                         </select>
                     </div>
+
+                    <div class="flex items-center gap-1.5 relative">
+                        <i class="ph ph-magnifying-glass text-slate-400 absolute left-3 text-sm pointer-events-none"></i>
+                        <input type="text"
+                               id="monthlySearchInput"
+                               oninput="filterMonthlyTimesheet(this.value)"
+                               placeholder="Search by name or ID..."
+                               class="border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 py-1.5 pl-8 pr-3 w-48 sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400">
+                    </div>
                 </form>
 
                 @if(!$isEmployeeRole)
@@ -409,6 +418,15 @@
                             @endforeach
                         </select>
                     </div>
+
+                    <div class="flex items-center gap-1.5 relative">
+                        <i class="ph ph-magnifying-glass text-slate-400 absolute left-3 text-sm pointer-events-none"></i>
+                        <input type="text"
+                               id="monthlySearchInput"
+                               oninput="filterMonthlyTimesheet(this.value)"
+                               placeholder="Search by name or ID..."
+                               class="border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 py-1.5 pl-8 pr-3 w-48 sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400">
+                    </div>
                 </form>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -455,7 +473,8 @@
                             @php
                                 $emp = $item['employee'];
                             @endphp
-                            <tr class="hover:bg-slate-50/60 transition-colors">
+                            <tr class="monthly-timesheet-row hover:bg-slate-50/60 transition-colors"
+                                data-search="{{ strtolower(trim(($emp->user->name ?? '') . ' ' . ($emp->employee_id_number ?? '') . ' ' . ($emp->biometric_id ?? ''))) }}">
                                 <td class="p-2.5 sticky left-0 z-10 bg-white border-r border-slate-200">
                                     <div class="font-bold text-slate-900 truncate max-w-[150px]">{{ $emp->user->name ?? 'Employee' }}</div>
                                     <div class="text-[10px] text-slate-400 truncate">{{ $emp->employee_id_number }}</div>
@@ -525,7 +544,8 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @forelse($myMonthlyAttendances as $myAtt)
-                                <tr class="hover:bg-slate-50/60 transition-colors">
+                                <tr class="monthly-timesheet-row hover:bg-slate-50/60 transition-colors"
+                                data-search="{{ strtolower(trim(($emp->user->name ?? '') . ' ' . ($emp->employee_id_number ?? '') . ' ' . ($emp->biometric_id ?? ''))) }}">
                                     <td class="p-3 font-bold text-slate-900">
                                         {{ Carbon\Carbon::parse($myAtt->date)->format('D, M d, Y') }}
                                     </td>
@@ -609,7 +629,8 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($adjustments as $adj)
-                            <tr class="hover:bg-slate-50/60 transition-colors">
+                            <tr class="monthly-timesheet-row hover:bg-slate-50/60 transition-colors"
+                                data-search="{{ strtolower(trim(($emp->user->name ?? '') . ' ' . ($emp->employee_id_number ?? '') . ' ' . ($emp->biometric_id ?? ''))) }}">
                                 <td class="p-3">
                                     <div class="font-bold text-slate-900">{{ $adj->employee->user->name ?? 'Employee' }}</div>
                                     <div class="text-[10px] text-slate-400">{{ $adj->employee->employee_id_number ?? '' }} &bull; {{ $adj->employee->department->name ?? 'Dept' }}</div>
@@ -1006,4 +1027,13 @@
     </div>
 
 </div>
+<script>
+function filterMonthlyTimesheet(query) {
+    const q = (query || '').trim().toLowerCase();
+    document.querySelectorAll('.monthly-timesheet-row').forEach(function (row) {
+        const haystack = row.getAttribute('data-search') || '';
+        row.style.display = (!q || haystack.includes(q)) ? '' : 'none';
+    });
+}
+</script>
 @endsection

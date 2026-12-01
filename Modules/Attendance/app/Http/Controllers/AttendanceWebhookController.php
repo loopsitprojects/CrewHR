@@ -72,7 +72,7 @@ class AttendanceWebhookController extends Controller
                 $clockOut->addDay();
             }
 
-            $status = $this->determineStatus($row, $clockIn);
+            $status = $this->determineStatus($dateStr, $row, $clockIn, $shiftSettings);
             $hours = $this->calculateHours($dateStr, $clockIn, $clockOut, $shiftSettings);
 
             Attendance::updateOrCreate(
@@ -178,19 +178,21 @@ class AttendanceWebhookController extends Controller
         return Carbon::parse($dateStr . ' ' . trim($time));
     }
 
-    private function determineStatus(array $row, ?Carbon $clockIn): string
+    private function determineStatus(string $dateStr, array $row, ?Carbon $clockIn, array $shiftSettings): string
     {
         $prAb = strtolower(trim($row['pr_ab'] ?? ''));
         if ($prAb === 'ab') {
             return 'Absent';
         }
 
-        $late = trim($row['late'] ?? '');
-        if (!empty($late) && $late !== '00:00') {
-            return 'Late';
+        if (!$clockIn) {
+            return 'Absent';
         }
 
-        return $clockIn ? 'Present' : 'Absent';
+        $lateThreshold = Carbon::parse($dateStr . ' ' . $shiftSettings['shift_start'])
+            ->addMinutes($shiftSettings['grace_period']);
+
+        return $clockIn->greaterThan($lateThreshold) ? 'Late' : 'Present';
     }
 
     private function calculateHours(string $dateStr, ?Carbon $clockIn, ?Carbon $clockOut, array $shiftSettings): array
@@ -240,6 +242,7 @@ class AttendanceWebhookController extends Controller
         return [
             'shift_start' => $settings['shift_start_time'] ?? '09:00',
             'shift_end' => $settings['shift_end_time'] ?? '17:00',
+            'grace_period' => (int) ($settings['grace_period_minutes'] ?? 30),
             'auto_ot' => ($settings['auto_overtime_calculation'] ?? '1') == '1',
         ];
     }

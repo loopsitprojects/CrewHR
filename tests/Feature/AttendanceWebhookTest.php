@@ -59,7 +59,7 @@ test('webhook matches employee by name fallback, saves biometric_id, and records
         ->first();
 
     expect($attendance)->not->toBeNull();
-    expect($attendance->status)->toBe('Late');
+    expect($attendance->status)->toBe('Present');
     expect($attendance->clock_in->format('H:i'))->toBe('09:30');
     expect($attendance->clock_out->format('H:i'))->toBe('16:53');
     expect($attendance->total_hours)->toBe(7.38);
