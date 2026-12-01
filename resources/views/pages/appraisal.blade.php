@@ -73,7 +73,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         <!-- Card 1: Quarterly Reviews -->
-        <div @click="window.location.href = '{{ route('appraisal.index', ['category' => 'quarterly']) }}'"
+        <div @click="window.location.href = '{{ route('appraisal.review', ['category' => 'quarterly']) }}'"
              class="group bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-6 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/70 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-5">
             <div class="space-y-4">
                 <!-- Top row: Icon badge on left, Appraisals pill on right -->
@@ -117,7 +117,7 @@
         </div>
 
         <!-- Card 2: Bi-Annual Reviews -->
-        <div @click="window.location.href = '{{ route('appraisal.index', ['category' => 'biannual']) }}'"
+        <div @click="window.location.href = '{{ route('appraisal.review', ['category' => 'biannual']) }}'"
              class="group bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-6 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/70 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-5">
             <div class="space-y-4">
                 <!-- Top row: Icon badge on left, Appraisals pill on right -->
