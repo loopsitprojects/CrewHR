@@ -1,12 +1,8 @@
 @extends('layouts.app', ['title' => 'Loops HR - Performance Appraisal Suite', 'breadcrumb' => 'Appraisal System'])
 
 @section('content')
-<div class="space-y-6" x-data="{
-    showCycleModal: false,
-    activeDrawerTrack: null,
-    trackFilter: 'All',
-    cycleSearch: '',
-    cycles: @json(collect($cycleCardsData)->map(function($item) {
+@php
+    $cyclesPayload = collect($cycleCardsData)->map(function($item) {
         $c = $item['cycle'];
         $isQuarterly = $c->isMidYear();
         $period = ($c->start_date && $c->end_date)
@@ -28,7 +24,14 @@
             'actionLabel' => $actionLabel,
             'url' => $url,
         ];
-    })->values()),
+    })->values();
+@endphp
+<div class="space-y-6" x-data="{
+    showCycleModal: false,
+    activeDrawerTrack: null,
+    trackFilter: 'All',
+    cycleSearch: '',
+    cycles: @json($cyclesPayload),
     get filteredCycles() {
         const q = this.cycleSearch.toLowerCase().trim();
         return this.cycles.filter(c => {
