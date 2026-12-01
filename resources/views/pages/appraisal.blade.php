@@ -31,7 +31,7 @@
     activeDrawerTrack: null,
     trackFilter: 'All',
     cycleSearch: '',
-    cycles: @json($cyclesPayload),
+    cycles: {{ \Illuminate\Support\Js::from($cyclesPayload) }},
     get filteredCycles() {
         const q = this.cycleSearch.toLowerCase().trim();
         return this.cycles.filter(c => {
