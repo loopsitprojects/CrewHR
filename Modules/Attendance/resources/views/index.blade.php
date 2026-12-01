@@ -476,8 +476,23 @@
                             <tr class="monthly-timesheet-row hover:bg-slate-50/60 transition-colors"
                                 data-search="{{ strtolower(trim(($emp->user->name ?? '') . ' ' . ($emp->employee_id_number ?? '') . ' ' . ($emp->biometric_id ?? ''))) }}">
                                 <td class="p-2.5 sticky left-0 z-10 bg-white border-r border-slate-200">
-                                    <div class="font-bold text-slate-900 truncate max-w-[150px]">{{ $emp->user->name ?? 'Employee' }}</div>
-                                    <div class="text-[10px] text-slate-400 truncate">{{ $emp->employee_id_number }}</div>
+                                    <button type="button"
+                                            onclick="openEmployeeTimesheetModal(this)"
+                                            data-name="{{ $emp->user->name ?? 'Employee' }}"
+                                            data-code="{{ $emp->employee_id_number }}"
+                                            data-present="{{ $item['present_days'] ?? 0 }}"
+                                            data-late="{{ $item['late_days'] ?? 0 }}"
+                                            data-leave="{{ $item['leave_days'] ?? 0 }}"
+                                            data-hours="{{ round($item['total_hours'] ?? 0, 1) }}"
+                                            data-ot="{{ round($item['ot_hours'] ?? 0, 1) }}"
+                                            data-days='@json($item['days'])'
+                                            class="text-left group w-full cursor-pointer">
+                                        <div class="font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate max-w-[150px] flex items-center gap-1">
+                                            <span class="truncate">{{ $emp->user->name ?? 'Employee' }}</span>
+                                            <i class="ph ph-eye text-xs text-slate-300 group-hover:text-blue-500 shrink-0"></i>
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 truncate">{{ $emp->employee_id_number }}</div>
+                                    </button>
                                 </td>
 
                                 @foreach($monthDays as $mDay)
@@ -1027,6 +1042,37 @@
     </div>
 
 </div>
+
+<!-- Individual Employee Timesheet Modal -->
+<div id="employeeTimesheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <div>
+                <h3 id="empModalName" class="text-base font-extrabold text-slate-900">Employee</h3>
+                <p id="empModalMeta" class="text-xs text-slate-500 font-semibold mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeEmployeeTimesheetModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+        </div>
+        <div class="p-4 overflow-y-auto flex-1">
+            <table class="w-full text-xs border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] font-extrabold border-b border-slate-200">
+                        <th class="py-2 px-3 text-left">Day</th>
+                        <th class="py-2 px-3 text-left">Status</th>
+                        <th class="py-2 px-3 text-center">Clock In</th>
+                        <th class="py-2 px-3 text-center">Clock Out</th>
+                        <th class="py-2 px-3 text-right">Hours</th>
+                        <th class="py-2 px-3 text-right">OT</th>
+                    </tr>
+                </thead>
+                <tbody id="empModalBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 <script>
 function filterMonthlyTimesheet(query) {
     const q = (query || '').trim().toLowerCase();
@@ -1034,6 +1080,57 @@ function filterMonthlyTimesheet(query) {
         const haystack = row.getAttribute('data-search') || '';
         row.style.display = (!q || haystack.includes(q)) ? '' : 'none';
     });
+}
+
+function openEmployeeTimesheetModal(btn) {
+    const name = btn.getAttribute('data-name') || 'Employee';
+    const code = btn.getAttribute('data-code') || '';
+    const present = btn.getAttribute('data-present') || 0;
+    const late = btn.getAttribute('data-late') || 0;
+    const leave = btn.getAttribute('data-leave') || 0;
+    const hours = btn.getAttribute('data-hours') || 0;
+    const ot = btn.getAttribute('data-ot') || 0;
+    const days = JSON.parse(btn.getAttribute('data-days') || '{}');
+
+    document.getElementById('empModalName').textContent = name + (code ? ' (' + code + ')' : '');
+    document.getElementById('empModalMeta').textContent =
+        'Present: ' + present + '  •  Late: ' + late + '  •  Leave: ' + leave + '  •  Hours: ' + hours + 'h  •  OT: ' + ot + 'h';
+
+    const tbody = document.getElementById('empModalBody');
+    tbody.innerHTML = '';
+
+    Object.keys(days).sort((a, b) => Number(a) - Number(b)).forEach(function (dayNum) {
+        const d = days[dayNum] || {};
+        const status = d.status || '-';
+        const clockIn = d.clock_in || '—';
+        const clockOut = d.clock_out || '—';
+        const hrs = d.hours ? Number(d.hours).toFixed(2) + 'h' : '—';
+        const otHrs = d.ot ? Number(d.ot).toFixed(2) + 'h' : '—';
+
+        const badgeClass = d.code === 'P' ? 'bg-emerald-100 text-emerald-800'
+            : d.code === 'L' ? 'bg-amber-100 text-amber-800'
+            : d.code === 'A' ? 'bg-rose-100 text-rose-700'
+            : d.code === 'LV' ? 'bg-purple-100 text-purple-800'
+            : d.code === 'H' ? 'bg-blue-100 text-blue-800'
+            : 'bg-slate-100 text-slate-600';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70';
+        tr.innerHTML =
+            '<td class="py-2 px-3 font-bold text-slate-700">Day ' + dayNum + '</td>' +
+            '<td class="py-2 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ' + badgeClass + '">' + status + '</span></td>' +
+            '<td class="py-2 px-3 text-center font-mono font-semibold text-slate-800">' + clockIn + '</td>' +
+            '<td class="py-2 px-3 text-center font-mono font-semibold text-slate-800">' + clockOut + '</td>' +
+            '<td class="py-2 px-3 text-right font-semibold text-slate-700">' + hrs + '</td>' +
+            '<td class="py-2 px-3 text-right font-semibold text-indigo-600">' + otHrs + '</td>';
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById('employeeTimesheetModal').classList.remove('hidden');
+}
+
+function closeEmployeeTimesheetModal() {
+    document.getElementById('employeeTimesheetModal').classList.add('hidden');
 }
 </script>
 @endsection
