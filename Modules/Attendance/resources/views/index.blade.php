@@ -532,6 +532,33 @@
             $myMatrixItem = collect($matrixEmployees ?? [])->first(fn($i) => ($i['employee']->id ?? null) === $myEmpId);
         @endphp
         <div class="space-y-4">
+            <!-- Month & Year Filter Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <form method="GET" action="{{ route('attendance.index') }}" class="flex items-center gap-3">
+                    <input type="hidden" name="tab" value="my_attendance">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500">Month:</span>
+                        <select name="month" onchange="this.form.submit()" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
+                            @for($m = 1; $m <= 12; $m++)
+                                <option value="{{ $m }}" {{ (int)($month ?? now()->month) === $m ? 'selected' : '' }}>
+                                    {{ \Carbon\Carbon::create()->month($m)->format('F') }}
+                                </option>
+                            @endfor
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500">Year:</span>
+                        <select name="year" onchange="this.form.submit()" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
+                            @for($y = now()->year + 1; $y >= now()->year - 3; $y--)
+                                <option value="{{ $y }}" {{ (int)($year ?? now()->year) === $y ? 'selected' : '' }}>
+                                    {{ $y }}
+                                </option>
+                            @endfor
+                        </select>
+                    </div>
+                </form>
+            </div>
+
             @if($myMatrixItem)
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
@@ -604,28 +631,9 @@
             @endif
             <!-- Personal Logs Table -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <h3 class="text-sm font-black text-slate-800">My Monthly Attendance Log</h3>
-                        <form method="GET" action="{{ route('attendance.index') }}" class="flex items-center gap-2">
-                            <input type="hidden" name="tab" value="my_attendance">
-                            <select name="month" onchange="this.form.submit()" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
-                                @for($m = 1; $m <= 12; $m++)
-                                    <option value="{{ $m }}" {{ (int)($month ?? now()->month) === $m ? 'selected' : '' }}>
-                                        {{ \Carbon\Carbon::create()->month($m)->format('F') }}
-                                    </option>
-                                @endfor
-                            </select>
-                            <select name="year" onchange="this.form.submit()" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
-                                @for($y = now()->year + 1; $y >= now()->year - 3; $y--)
-                                    <option value="{{ $y }}" {{ (int)($year ?? now()->year) === $y ? 'selected' : '' }}>
-                                        {{ $y }}
-                                    </option>
-                                @endfor
-                            </select>
-                        </form>
-                    </div>
-                    <button @click="adjustmentModalOpen = true" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all self-start sm:self-auto cursor-pointer">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <h3 class="text-sm font-black text-slate-800">My Monthly Attendance Log</h3>
+                    <button @click="adjustmentModalOpen = true" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer">
                         <i class="ph ph-plus-circle text-sm"></i>
                         <span>Request Regularization</span>
                     </button>
