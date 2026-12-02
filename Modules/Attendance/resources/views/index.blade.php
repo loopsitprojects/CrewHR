@@ -118,55 +118,6 @@
         </div>
     @endif
 
-    <!-- Top Shift Metrics & Real-Time Punch Clock Card -->
-    <div class="bg-white dark:bg-[#111927] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                <span>Standard Shift: <strong class="text-slate-800 dark:text-slate-200">{{ date('h:i A', strtotime($shiftSettings['shift_start'])) }} &ndash; {{ date('h:i A', strtotime($shiftSettings['shift_end'])) }}</strong></span>
-                <span class="text-slate-300 dark:text-slate-600">&bull;</span>
-                <span>Grace Period: <strong class="text-amber-600">{{ $shiftSettings['grace_period'] }} mins</strong></span>
-                <span class="text-slate-300 dark:text-slate-600">&bull;</span>
-                <span>OT Multiplier: <strong class="text-emerald-600 dark:text-emerald-400">{{ $shiftSettings['ot_multiplier'] }}x</strong></span>
-            </div>
-        </div>
-
-        <!-- Punch Clock & Digital Time Display -->
-        <div class="flex flex-wrap items-center gap-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-3.5 rounded-2xl">
-            <div class="text-right pr-2 border-r border-slate-200 dark:border-slate-700">
-                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider" x-text="currentDate"></div>
-                <div class="text-lg font-black text-slate-800 dark:text-slate-100 tracking-tight font-mono" x-text="currentTime">--:--:--</div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <form action="{{ route('attendance.clock_toggle') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 shadow-md transition-all cursor-pointer"
-                        :class="clockedIn ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-500/20' : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/25'">
-                        <i class="ph ph-fingerprint text-lg"></i>
-                        <span>{{ $isClockedIn ? 'Clock Out' : 'Clock In' }}</span>
-                    </button>
-                </form>
-
-                <button @click="adjustmentModalOpen = true" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-2xs flex items-center gap-1.5 transition-all">
-                    <i class="ph ph-clock-counter-clockwise text-base text-blue-600"></i>
-                    <span class="hidden sm:inline">Regularize</span>
-                </button>
-
-                @if(!$isEmployeeRole)
-                    <button @click="openManualCreate()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-2xs flex items-center gap-1.5 transition-all">
-                        <i class="ph ph-plus-circle text-base text-blue-600"></i>
-                        <span class="hidden sm:inline">Manual Entry</span>
-                    </button>
-
-                    <button @click="importModalOpen = true" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-2xs flex items-center gap-1.5 transition-all">
-                        <i class="ph ph-file-csv text-base text-blue-600"></i>
-                        <span class="hidden sm:inline">Upload Machine CSV</span>
-                    </button>
-                @endif
-            </div>
-        </div>
-    </div>
-
     <!-- Multi-View Navigation Tabs -->
     <div class="flex flex-wrap items-center justify-between border-b border-slate-200 dark:border-slate-800 gap-2">
         <div class="flex items-center gap-1">
