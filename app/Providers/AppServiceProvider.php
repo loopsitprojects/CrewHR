@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Holiday;
+use App\Observers\HolidayObserver;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,5 +31,7 @@ class AppServiceProvider extends ServiceProvider
             base_path('Modules/Recruitment/database/migrations'),
             base_path('Modules/Performance/database/migrations'),
         ]);
+
+        Holiday::observe(HolidayObserver::class);
     }
 }

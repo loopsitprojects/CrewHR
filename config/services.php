@@ -43,4 +43,13 @@ return [
         'auto_register' => env('GOOGLE_AUTO_REGISTER', true),
     ],
 
+    'external_lieu' => [
+        'token' => env('EXTERNAL_LIEU_API_TOKEN'),
+    ],
+
+    'holiday_webhook' => [
+        'url' => env('HOLIDAY_WEBHOOK_URL'),
+        'secret' => env('HOLIDAY_WEBHOOK_SECRET'),
+    ],
+
 ];
