@@ -491,19 +491,6 @@
                     </button>
                     <div x-show="openModules.settings" x-collapse x-cloak :class="sidebarCollapsed ? 'space-y-1.5 py-1' : 'space-y-1 pl-2 border-l-2 border-slate-800/80 ml-3.5 mt-1'">
                         @if($isSettingsAdminOrHr)
-                        <a href="{{ route('settings.index', ['module' => 'organization']) }}" 
-                            title="Organization & System"
-                            data-settings-nav="organization"
-                            style="{{ is_settings_module_enabled('organization') ? '' : 'display: none;' }}"
-                            :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                            class="flex items-center font-semibold transition-all duration-200 {{ $isOrgSystemActive ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
-                            <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0 text-blue-400"></i>
-                            <span x-show="!sidebarCollapsed" x-cloak class="truncate">Organization & System</span>
-                            @if($isOrgSystemActive)
-                                <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
-                            @endif
-                        </a>
-
                         <a href="{{ route('settings.index', ['module' => 'leave']) }}" 
                             title="Leave Management"
                             data-settings-nav="leave"
@@ -513,19 +500,6 @@
                             <i data-lucide="calendar-check" class="w-3.5 h-3.5 shrink-0 text-emerald-400"></i>
                             <span x-show="!sidebarCollapsed" x-cloak class="truncate">Leave Management</span>
                             @if($isSettingsActive && $currSettingsModule === 'leave')
-                                <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
-                            @endif
-                        </a>
-
-                        <a href="{{ route('settings.index', ['module' => 'roles']) }}" 
-                            title="Roles & Access Control"
-                            data-settings-nav="roles"
-                            style="{{ is_settings_module_enabled('roles') ? '' : 'display: none;' }}"
-                            :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                            class="flex items-center font-semibold transition-all duration-200 {{ $isSettingsActive && $currSettingsModule === 'roles' ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-purple-400"></i>
-                            <span x-show="!sidebarCollapsed" x-cloak class="truncate">Roles & Access Control</span>
-                            @if($isSettingsActive && $currSettingsModule === 'roles')
                                 <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
                             @endif
                         </a>
@@ -595,6 +569,34 @@
                                 <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
                             @endif
                         </a>
+
+                        @if($isSettingsAdminOrHr)
+                        <a href="{{ route('settings.index', ['module' => 'organization']) }}" 
+                            title="Organization & System"
+                            data-settings-nav="organization"
+                            style="{{ is_settings_module_enabled('organization') ? '' : 'display: none;' }}"
+                            :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
+                            class="flex items-center font-semibold transition-all duration-200 {{ $isOrgSystemActive ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0 text-blue-400"></i>
+                            <span x-show="!sidebarCollapsed" x-cloak class="truncate">Organization & System</span>
+                            @if($isOrgSystemActive)
+                                <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
+                            @endif
+                        </a>
+
+                        <a href="{{ route('settings.index', ['module' => 'roles']) }}" 
+                            title="Roles & Access Control"
+                            data-settings-nav="roles"
+                            style="{{ is_settings_module_enabled('roles') ? '' : 'display: none;' }}"
+                            :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
+                            class="flex items-center font-semibold transition-all duration-200 {{ $isSettingsActive && $currSettingsModule === 'roles' ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-purple-400"></i>
+                            <span x-show="!sidebarCollapsed" x-cloak class="truncate">Roles & Access Control</span>
+                            @if($isSettingsActive && $currSettingsModule === 'roles')
+                                <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
+                            @endif
+                        </a>
+                        @endif
                     </div>
                 </div>
             </nav>
