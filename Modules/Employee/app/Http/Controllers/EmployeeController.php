@@ -161,6 +161,7 @@ class EmployeeController extends Controller
             'designation_id' => 'required',
             'custom_designation' => 'nullable|string|max:255',
             'profile_picture_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'password' => 'nullable|string|min:6',
         ]);
 
         $primaryEmail = $request->company_email ?: ($request->email ?: $request->personal_email);
@@ -326,6 +327,7 @@ class EmployeeController extends Controller
             'designation_id' => 'required',
             'custom_designation' => 'nullable|string|max:255',
             'profile_picture_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'password' => 'nullable|string|min:6',
         ]);
 
         $designationId = $this->resolveDesignationId($request);
@@ -334,11 +336,15 @@ class EmployeeController extends Controller
         DB::transaction(function () use ($request, $employee, $designationId, $primaryEmail) {
             // Update User record
             if ($employee->user) {
-                $employee->user->update([
+                $userData = [
                     'name' => $request->full_name,
                     'username' => $request->username,
                     'email' => $primaryEmail ?: $employee->user->email,
-                ]);
+                ];
+                if ($request->filled('password')) {
+                    $userData['password'] = Hash::make($request->password);
+                }
+                $employee->user->update($userData);
             }
 
             // File upload fallback

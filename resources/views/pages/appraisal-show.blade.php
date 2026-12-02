@@ -518,7 +518,13 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
+                    <style>
+                        .no-row-hover tbody tr:hover,
+                        .no-row-hover tbody tr:hover > td {
+                            background-color: transparent !important;
+                        }
+                    </style>
+                    <table class="w-full text-left text-xs no-row-hover">
                         <thead class="bg-slate-50/80 dark:bg-[#0b1019] text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800/80">
                             <tr>
                                 <th class="p-4 pl-6 w-1/4">Evaluation Criteria</th>
@@ -529,7 +535,7 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
                             @foreach($appraisal->criteriaScores as $idx => $criterion)
-                                <tr>
+                                <tr class="hover:!bg-transparent">
                                     <!-- Criteria info -->
                                     <td class="p-4 pl-6 align-top">
                                         <div class="font-extrabold text-slate-900 dark:text-white text-xs">

@@ -495,6 +495,36 @@ function cyclePresetForm() {
     <!-- TAB 2: EMPLOYEES ROSTER (Manager/HOD = Department Only, HR/Admin = All) -->
     @if(in_array($role, ['Super Admin', 'HR Lead', 'Manager']))
     <div x-show="activeTab === 'roster'" class="space-y-4">
+        <!-- Filter Bar: Search by Name/ID & Department -->
+        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-xs grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div class="relative {{ (isset($departments) && $departments->isNotEmpty()) ? 'md:col-span-8' : 'md:col-span-12' }}">
+                <i class="ph ph-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
+                <input type="text"
+                       x-model="searchFilter"
+                       placeholder="Search by employee name or ID..."
+                       class="w-full pl-9 pr-3 py-2 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500">
+            </div>
+
+            @if(isset($departments) && $departments->isNotEmpty())
+                <div class="md:col-span-4 flex items-center gap-2">
+                    <select x-model="deptFilter"
+                            class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500">
+                        <option value="">All Departments</option>
+                        @foreach($departments as $dept)
+                            <option value="{{ $dept->name }}">{{ $dept->name }}</option>
+                        @endforeach
+                    </select>
+                    <button type="button"
+                            x-show="searchFilter || deptFilter"
+                            x-cloak
+                            @click="searchFilter = ''; deptFilter = '';"
+                            class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer shrink-0">
+                        Reset
+                    </button>
+                </div>
+            @endif
+        </div>
+
         @if($catRoster->isEmpty())
             <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-12 text-center space-y-2">
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">No Employee Appraisals Found</h3>
@@ -516,11 +546,18 @@ function cyclePresetForm() {
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
                             @foreach($catRoster as $app)
-                                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                                @php
+                                    $rowName = $app->employee?->user?->name ?? 'Employee';
+                                    $rowId = $app->employee?->employee_id_number ?? '';
+                                    $rowDept = $app->employee?->department?->name ?? 'General';
+                                    $rowSearch = strtolower($rowName . ' ' . $rowId . ' ' . $rowDept);
+                                @endphp
+                                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30"
+                                    x-show="(!searchFilter || '{{ $rowSearch }}'.includes(searchFilter.toLowerCase().trim())) && (!deptFilter || '{{ $rowDept }}' === deptFilter)">
                                     <td class="p-3.5 pl-5 font-semibold text-slate-900 dark:text-white">
-                                        {{ $app->employee?->user?->name ?? 'Employee' }}
+                                        {{ $rowName }}
                                     </td>
-                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">{{ $app->employee?->department?->name ?? '—' }}</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">{{ $rowDept }}</td>
                                     <td class="p-3.5 text-slate-600 dark:text-slate-300">{{ $app->cycle?->name ?? '—' }}</td>
                                     <td class="p-3.5 text-slate-600 dark:text-slate-300">{{ ucwords(str_replace('_', ' ', $app->status)) }}</td>
                                     <td class="p-3.5 font-semibold text-slate-900 dark:text-white">{{ $app->overall_score ? number_format($app->overall_score, 2) . ' / 5.00' : '—' }}</td>
