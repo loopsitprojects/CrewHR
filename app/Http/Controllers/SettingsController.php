@@ -15,7 +15,10 @@ class SettingsController extends Controller
 {
     public function index(Request $request, $module = null)
     {
-        $user = auth()->user() ?? \App\Models\User::first();
+        $user = auth()->user();
+        if (!$user) {
+            abort(401);
+        }
         $employee = $user ? \Modules\Employee\Models\Employee::where('user_id', $user->id)->first() : null;
         $userRole = session('current_role', $employee->system_role ?? 'Employee');
         $isAdminOrHr = in_array($userRole, ['HR Lead', 'Super (Admin)', 'Super Admin']);
@@ -184,12 +187,18 @@ class SettingsController extends Controller
             'higher_education' => 'nullable',
             'working_experience' => 'nullable',
             'professional_qualifications' => 'nullable',
+            'profile_picture_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
         ]);
 
         $user->update([
             'name' => $request->name,
             'email' => $request->email,
         ]);
+
+        if ($request->hasFile('profile_picture_file') && $user->employee) {
+            $path = $request->file('profile_picture_file')->store('profile_pictures', 'public');
+            $user->employee->update(['profile_picture' => 'storage/' . $path]);
+        }
 
         $ecName = trim($request->input('emergency_contact_name', ''));
         $ecPhone = trim($request->input('emergency_contact_phone', ''));
@@ -332,9 +341,9 @@ class SettingsController extends Controller
 
         if (in_array($activeModule, ['general', 'organization'])) {
             $request->validate([
-                'app_logo' => 'nullable|file|mimes:png,jpg,jpeg,svg,webp|max:3072',
-                'app_logo_light' => 'nullable|file|mimes:png,jpg,jpeg,svg,webp|max:3072',
-                'app_icon' => 'nullable|file|mimes:png,jpg,jpeg,svg,webp,ico|max:1024',
+                'app_logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:3072',
+                'app_logo_light' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:3072',
+                'app_icon' => 'nullable|file|mimes:png,jpg,jpeg,webp,ico|max:1024',
             ]);
 
             $uploadPath = public_path('uploads/logos');
@@ -466,10 +475,21 @@ class SettingsController extends Controller
 
     public function switchRole(Request $request)
     {
-        $role = $request->input('role', 'Super (Admin)');
-        session(['current_role' => $role]);
+        $user = auth()->user();
+        $employee = $user ? \Modules\Employee\Models\Employee::where('user_id', $user->id)->first() : null;
+        $actualRole = $employee->system_role ?? ($user->role ?? 'Employee');
 
-        return redirect()->back()->with('success', "Role switched to {$role}!");
+        if (!in_array($actualRole, ['Super (Admin)', 'Super Admin'], true)) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'role' => 'required|string|in:Employee,Manager (Team Approvals),HOD / Manager,HR Lead,Super (Admin),Super Admin',
+        ]);
+
+        session(['current_role' => $validated['role']]);
+
+        return redirect()->back()->with('success', "Role switched to {$validated['role']}!");
     }
 
     public function resetLogo(Request $request)

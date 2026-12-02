@@ -40,8 +40,9 @@
             }
         @endphp
 
-        <form action="{{ route('settings.profile.update') }}" method="POST"
+        <form action="{{ route('settings.profile.update') }}" method="POST" enctype="multipart/form-data"
               x-data="{
+                  photoPreview: '{{ $employee?->profile_picture ? asset($employee->profile_picture) : '' }}',
                   educationList: @js($initialProfileEdu),
                   experienceList: @js($initialProfileExp),
                   addEducation() {
@@ -67,6 +68,28 @@
               }"
               class="space-y-4 text-xs font-semibold">
             @csrf
+
+            <!-- Profile Picture Upload -->
+            <div class="flex flex-wrap items-center gap-4 p-4 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800">
+                <div class="w-14 h-14 rounded-full bg-blue-600 text-white font-black text-base flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                    <template x-if="photoPreview">
+                        <img :src="photoPreview" alt="Profile" class="w-full h-full object-cover">
+                    </template>
+                    <template x-if="!photoPreview">
+                        <span>{{ strtoupper(substr($user->name ?? 'U', 0, 2)) }}</span>
+                    </template>
+                </div>
+                <div class="space-y-1">
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors">
+                        <i class="ph ph-upload-simple text-sm text-blue-600"></i>
+                        <span>Upload Photo</span>
+                        <input type="file" name="profile_picture_file" accept="image/*" class="hidden"
+                               @change="const f = $event.target.files[0]; if (f) { const r = new FileReader(); r.onload = e => photoPreview = e.target.result; r.readAsDataURL(f); }">
+                    </label>
+                    <p class="text-[11px] text-slate-400">JPG, PNG or WebP. Max 2MB.</p>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1">Full Name *</label>
