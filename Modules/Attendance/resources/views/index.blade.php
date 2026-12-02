@@ -505,7 +505,7 @@
                                             default => 'text-slate-300'
                                         };
                                     @endphp
-                                    <td class="p-0.5 text-center border-r border-slate-200/60 {{ $mDay['is_weekend'] ? 'bg-slate-50/50' : '' }}" title="{{ $dayInfo['status'] ?? '' }}">
+                                    <td class="p-0.5 text-center border-r border-slate-200/60 cursor-default select-none {{ $mDay['is_weekend'] ? 'bg-slate-50/50' : '' }}" title="{{ $dayInfo['status'] ?? '' }}">
                                         <div class="w-6 h-6 mx-auto rounded flex items-center justify-center text-[10px] {{ $badgeStyle }}">
                                             {{ $code }}
                                         </div>
@@ -585,7 +585,7 @@
                                                 default => 'text-slate-300'
                                             };
                                         @endphp
-                                        <td class="p-0.5 text-center border-r border-slate-200/60 {{ $mDay['is_weekend'] ? 'bg-slate-50/50' : '' }}" title="{{ $dayInfo['status'] ?? '' }}">
+                                        <td class="p-0.5 text-center border-r border-slate-200/60 cursor-default select-none {{ $mDay['is_weekend'] ? 'bg-slate-50/50' : '' }}" title="{{ $dayInfo['status'] ?? '' }}">
                                             <div class="w-6 h-6 mx-auto rounded flex items-center justify-center text-[10px] {{ $badgeStyle }}">
                                                 {{ $code }}
                                             </div>
