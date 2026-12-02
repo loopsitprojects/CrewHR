@@ -527,7 +527,80 @@
 
     <!-- TAB 3: MY ATTENDANCE (PERSONAL TIMESHEET) -->
     @if($tab === 'my_attendance')
+        @php
+            $myMatrixItem = collect($matrixEmployees ?? [])->first(fn($i) => ($i['employee']->id ?? null) === ($employee->id ?? null));
+        @endphp
         <div class="space-y-4">
+            @if($myMatrixItem)
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+                        <span class="text-slate-400 font-extrabold uppercase mr-1">Legend:</span>
+                        <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">P: Present</span>
+                        <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">L: Late</span>
+                        <span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">HD: Half Day</span>
+                        <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded">LV: Leave</span>
+                        <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded">H: Holiday</span>
+                        <span class="bg-slate-200 text-slate-600 px-2 py-0.5 rounded">WO: Week Off</span>
+                        <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded">A: Absent</span>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-100 text-slate-600 font-black border-b border-slate-200">
+                                <tr>
+                                    <th class="p-2.5 sticky left-0 z-10 bg-slate-100 min-w-[140px] border-r border-slate-200">Employee</th>
+                                    @foreach($monthDays as $mDay)
+                                        <th class="p-1 text-center min-w-[28px] border-r border-slate-200 {{ $mDay['is_weekend'] ? 'bg-slate-200/70 text-slate-400' : '' }}">
+                                            <div class="text-[9px] uppercase">{{ $mDay['day_name'][0] }}</div>
+                                            <div class="text-[11px]">{{ $mDay['day'] }}</div>
+                                        </th>
+                                    @endforeach
+                                    <th class="p-2 text-center bg-emerald-50 text-emerald-800 font-extrabold border-r border-slate-200 min-w-[45px]">Pres</th>
+                                    <th class="p-2 text-center bg-amber-50 text-amber-800 font-extrabold border-r border-slate-200 min-w-[45px]">Late</th>
+                                    <th class="p-2 text-center bg-purple-50 text-purple-800 font-extrabold border-r border-slate-200 min-w-[45px]">Leave</th>
+                                    <th class="p-2 text-center bg-blue-50 text-blue-800 font-extrabold border-r border-slate-200 min-w-[50px]">Hours</th>
+                                    <th class="p-2 text-center bg-indigo-50 text-indigo-800 font-extrabold min-w-[45px]">OT</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-2.5 sticky left-0 z-10 bg-white border-r border-slate-200">
+                                        <div class="font-bold text-slate-900 truncate max-w-[130px]">{{ $myMatrixItem['employee']->user->name ?? 'Employee' }}</div>
+                                        <div class="text-[10px] text-slate-400 truncate">{{ $myMatrixItem['employee']->employee_id_number }}</div>
+                                    </td>
+                                    @foreach($monthDays as $mDay)
+                                        @php
+                                            $d = $mDay['day'];
+                                            $dayInfo = $myMatrixItem['days'][$d] ?? ['code' => '-', 'badge' => 'text-slate-300'];
+                                            $code = $dayInfo['code'];
+                                            $badgeStyle = match($code) {
+                                                'P' => 'bg-emerald-100 text-emerald-800 font-bold',
+                                                'L' => 'bg-amber-100 text-amber-800 font-bold',
+                                                'HD' => 'bg-indigo-100 text-indigo-800 font-bold',
+                                                'LV' => 'bg-purple-100 text-purple-800 font-bold',
+                                                'H' => 'bg-blue-100 text-blue-800 font-bold',
+                                                'WO' => 'bg-slate-100 text-slate-400',
+                                                'A' => 'bg-rose-100 text-rose-700 font-bold',
+                                                default => 'text-slate-300'
+                                            };
+                                        @endphp
+                                        <td class="p-0.5 text-center border-r border-slate-200/60 {{ $mDay['is_weekend'] ? 'bg-slate-50/50' : '' }}" title="{{ $dayInfo['status'] ?? '' }}">
+                                            <div class="w-6 h-6 mx-auto rounded flex items-center justify-center text-[10px] {{ $badgeStyle }}">
+                                                {{ $code }}
+                                            </div>
+                                        </td>
+                                    @endforeach
+                                    <td class="p-2 text-center font-bold text-emerald-700 bg-emerald-50/30 border-r border-slate-200">{{ $myMatrixItem['present_days'] }}</td>
+                                    <td class="p-2 text-center font-bold text-amber-700 bg-amber-50/30 border-r border-slate-200">{{ $myMatrixItem['late_days'] }}</td>
+                                    <td class="p-2 text-center font-bold text-purple-700 bg-purple-50/30 border-r border-slate-200">{{ $myMatrixItem['leave_days'] }}</td>
+                                    <td class="p-2 text-center font-black text-blue-700 bg-blue-50/30 border-r border-slate-200">{{ $myMatrixItem['total_hours'] }}h</td>
+                                    <td class="p-2 text-center font-black text-indigo-700 bg-indigo-50/30">{{ $myMatrixItem['total_ot_hours'] }}h</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
             <!-- Personal Logs Table -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
