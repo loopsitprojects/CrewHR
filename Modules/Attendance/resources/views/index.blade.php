@@ -528,7 +528,8 @@
     <!-- TAB 3: MY ATTENDANCE (PERSONAL TIMESHEET) -->
     @if($tab === 'my_attendance')
         @php
-            $myMatrixItem = collect($matrixEmployees ?? [])->first(fn($i) => ($i['employee']->id ?? null) === ($employee->id ?? null));
+            $myEmpId = auth()->user()?->employee?->id;
+            $myMatrixItem = collect($matrixEmployees ?? [])->first(fn($i) => ($i['employee']->id ?? null) === $myEmpId);
         @endphp
         <div class="space-y-4">
             @if($myMatrixItem)
