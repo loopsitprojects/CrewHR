@@ -161,7 +161,7 @@ class EmployeeController extends Controller
             'designation_id' => 'required',
             'custom_designation' => 'nullable|string|max:255',
             'profile_picture_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:6|confirmed',
         ]);
 
         $primaryEmail = $request->company_email ?: ($request->email ?: $request->personal_email);
@@ -327,7 +327,7 @@ class EmployeeController extends Controller
             'designation_id' => 'required',
             'custom_designation' => 'nullable|string|max:255',
             'profile_picture_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:6|confirmed',
         ]);
 
         $designationId = $this->resolveDesignationId($request);

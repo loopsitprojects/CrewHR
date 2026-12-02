@@ -258,7 +258,7 @@
         </div>
 
         <!-- Form Element -->
-        <form id="editEmployeeForm" action="{{ route('employee.update', $employee->id) }}" method="POST" enctype="multipart/form-data">
+        <form id="editEmployeeForm" action="{{ route('employee.update', $employee->id) }}" method="POST" enctype="multipart/form-data" onsubmit="document.getElementById('saveLoadingOverlay').classList.remove('hidden');">
             @csrf
             @method('PUT')
 
@@ -337,9 +337,24 @@
                             <input type="text" name="username" value="{{ old('username', $employee->user->username ?? '') }}" required class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
                         </div>
 
-                        <div>
+                        <div x-data="{ showPwd: false }">
                             <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1.5">New System Password <span class="text-slate-400 font-normal">(Optional)</span></label>
-                            <input type="password" name="password" autocomplete="new-password" placeholder="Leave blank to keep current" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
+                            <div class="relative">
+                                <input :type="showPwd ? 'text' : 'password'" name="password" autocomplete="new-password" placeholder="Leave blank to keep current" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white pl-3 pr-10 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
+                                <button type="button" @click="showPwd = !showPwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer" title="Toggle password visibility">
+                                    <i class="ph text-base" :class="showPwd ? 'ph-eye-slash' : 'ph-eye'"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div x-data="{ showConfirmPwd: false }">
+                            <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1.5">Confirm System Password <span class="text-slate-400 font-normal">(Optional)</span></label>
+                            <div class="relative">
+                                <input :type="showConfirmPwd ? 'text' : 'password'" name="password_confirmation" autocomplete="new-password" placeholder="Re-enter new password" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white pl-3 pr-10 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
+                                <button type="button" @click="showConfirmPwd = !showConfirmPwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer" title="Toggle password visibility">
+                                    <i class="ph text-base" :class="showConfirmPwd ? 'ph-eye-slash' : 'ph-eye'"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Row 3 -->
@@ -1049,6 +1064,17 @@
 
             </div>
         </form>
+    </div>
+
+    <!-- Loading Screen Overlay on Save -->
+    <div id="saveLoadingOverlay" class="hidden fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-2xl px-7 py-6 shadow-2xl flex flex-col items-center gap-3 text-center max-w-xs w-full">
+            <div class="w-10 h-10 rounded-full border-4 border-blue-100 dark:border-blue-900/50 border-t-blue-600 animate-spin"></div>
+            <div>
+                <div class="text-sm font-bold text-slate-900 dark:text-white">Updating Profile...</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Please wait while changes are saved.</div>
+            </div>
+        </div>
     </div>
 </div>
 @endsection
