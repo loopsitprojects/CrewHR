@@ -1906,7 +1906,7 @@
                                         @change="coveringEmployeeName = employeesMap[coveringEmployeeId] || ''"
                                         class="w-full appearance-none bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600 focus:border-amber-500 dark:focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer">
                                     <option value="" class="bg-white dark:bg-[#141b29] text-slate-400">Choose colleague...</option>
-                                    @foreach($allEmployees ?? [] as $empOpt)
+                                    @foreach(($allEmployees ?? collect())->where('department_id', $employee->department_id ?? null) as $empOpt)
                                         <option value="{{ $empOpt->id }}" class="bg-white dark:bg-[#141b29] text-slate-800 dark:text-white">
                                             {{ $empOpt->user->name ?? 'Employee' }} ({{ $empOpt->employee_id_number }})
                                         </option>
