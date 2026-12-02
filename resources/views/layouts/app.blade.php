@@ -214,19 +214,6 @@
                             @endif
                         </a>
                         @endif
-
-                        @if($isModuleActive('Attendance') && $canAccess('Attendance'))
-                        <a href="{{ route('attendance.index') }}" 
-                            title="Attendance Tracking"
-                            :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                            class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('attendance.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
-                            <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0 text-indigo-400 dark:text-cyan-400"></i>
-                            <span x-show="!sidebarCollapsed" x-cloak class="truncate">Attendance Tracking</span>
-                            @if(request()->routeIs('attendance.*'))
-                                <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
-                            @endif
-                        </a>
-                        @endif
                     </div>
                 </div>
                 <div class="border-t border-slate-800/80 mx-2 my-1.5"></div>
@@ -256,19 +243,6 @@
                             <i data-lucide="contact" class="w-3.5 h-3.5 shrink-0 text-indigo-400 dark:text-cyan-400"></i>
                             <span x-show="!sidebarCollapsed" x-cloak class="truncate">Employee Directory</span>
                             @if(request()->routeIs('employee.*'))
-                                <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
-                            @endif
-                        </a>
-                        @endif
-
-                        @if($isModuleActive('Attendance') && $canAccess('Attendance'))
-                        <a href="{{ route('attendance.index') }}" 
-                            title="Attendance Tracking"
-                            :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                            class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('attendance.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
-                            <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0 text-indigo-400 dark:text-cyan-400"></i>
-                            <span x-show="!sidebarCollapsed" x-cloak class="truncate">Attendance Tracking</span>
-                            @if(request()->routeIs('attendance.*'))
                                 <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
                             @endif
                         </a>
