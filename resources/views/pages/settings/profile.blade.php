@@ -41,6 +41,7 @@
         @endphp
 
         <form action="{{ route('settings.profile.update') }}" method="POST" enctype="multipart/form-data"
+              onsubmit="document.getElementById('profileSaveLoadingOverlay').classList.remove('hidden');"
               x-data="{
                   photoPreview: '{{ $employee?->profile_picture ? asset($employee->profile_picture) : '' }}',
                   educationList: @js($initialProfileEdu),
@@ -311,5 +312,16 @@
                 </button>
             </div>
         </form>
+    </div>
+
+    <!-- Loading Screen Overlay on Save -->
+    <div id="profileSaveLoadingOverlay" class="hidden fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-2xl px-7 py-6 shadow-2xl flex flex-col items-center gap-3 text-center max-w-xs w-full">
+            <div class="w-10 h-10 rounded-full border-4 border-rose-100 dark:border-rose-900/50 border-t-rose-600 animate-spin"></div>
+            <div>
+                <div class="text-sm font-bold text-slate-900 dark:text-white">Saving Profile...</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Please wait while your changes are saved.</div>
+            </div>
+        </div>
     </div>
 </div>
