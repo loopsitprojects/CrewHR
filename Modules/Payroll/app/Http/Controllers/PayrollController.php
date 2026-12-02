@@ -204,6 +204,10 @@ class PayrollController extends Controller
         $monthName = Carbon::createFromDate($year, $month, 1)->format('F');
         $cycleName = "{$monthName} {$year} Payroll";
 
+        if (Payroll::where('month', $month)->where('year', $year)->where('status', 'Processed')->exists()) {
+            return redirect()->back()->with('error', "Payroll for {$cycleName} has already been processed.");
+        }
+
         DB::transaction(function () use ($month, $year, $cycleName, $request) {
             $payroll = Payroll::firstOrCreate(
                 ['month' => $month, 'year' => $year],
@@ -820,7 +824,8 @@ class PayrollController extends Controller
 
         $role = $this->getActiveRole();
         $user = auth()->user();
-        if ($role === 'Employee' && ($payslip->employee->user_id ?? null) !== $user->id) {
+        $isAdminOrHr = in_array($role, ['HR Lead', 'Super (Admin)', 'Super Admin']);
+        if (!$isAdminOrHr && ($payslip->employee->user_id ?? null) !== $user?->id) {
             abort(403, 'Unauthorized access to payslip');
         }
 

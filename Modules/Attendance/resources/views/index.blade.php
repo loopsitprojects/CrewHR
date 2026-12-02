@@ -489,7 +489,7 @@
                     <input type="hidden" name="tab" value="my_attendance">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-bold text-slate-500">Month:</span>
-                        <select name="month" onchange="this.form.submit()" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
+                        <select name="month" onchange="this.form.submit()" class="pl-3 pr-8 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
                             @for($m = 1; $m <= 12; $m++)
                                 <option value="{{ $m }}" {{ (int)($month ?? now()->month) === $m ? 'selected' : '' }}>
                                     {{ \Carbon\Carbon::create()->month($m)->format('F') }}
@@ -499,7 +499,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-bold text-slate-500">Year:</span>
-                        <select name="year" onchange="this.form.submit()" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
+                        <select name="year" onchange="this.form.submit()" class="pl-3 pr-8 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
                             @for($y = now()->year + 1; $y >= now()->year - 3; $y--)
                                 <option value="{{ $y }}" {{ (int)($year ?? now()->year) === $y ? 'selected' : '' }}>
                                     {{ $y }}

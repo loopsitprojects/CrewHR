@@ -164,7 +164,7 @@ class LeaveFunctionalityTest extends TestCase
 
             $balance = EmployeeLeaveBalance::where('employee_id', $this->employee->id)
                 ->where('leave_type_id', $lt->id)
-                ->where('year', now()->year)
+                ->where('year', Carbon::parse($date)->year)
                 ->first();
             $expectedUsed = $code === 'DUTY' ? 0.0 : 1.0;
             $this->assertEquals($expectedUsed, (float)$balance->used, "{$code} used should be {$expectedUsed} after applying");
@@ -202,7 +202,7 @@ class LeaveFunctionalityTest extends TestCase
 
         $balance = EmployeeLeaveBalance::where('employee_id', $this->employee->id)
             ->where('leave_type_id', $lt->id)
-            ->where('year', now()->year)
+            ->where('year', Carbon::parse($date)->year)
             ->first();
         $this->assertEquals(0.5, (float)$balance->used, 'Half day should deduct 0.5');
     }

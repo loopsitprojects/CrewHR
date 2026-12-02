@@ -254,22 +254,38 @@ class LeavePolicyService
      */
     public function refundLeaveBalance(LeaveRequest $request): void
     {
-        if ($request->is_refunded) {
-            return;
-        }
-
-        $typeCode = strtoupper($request->leaveType?->code ?? '');
-        if (!in_array($typeCode, ['SHORT', 'DUTY', 'NIGHT_SHIFT_RECOVERY']) && !$request->is_short_leave) {
-            $balance = EmployeeLeaveBalance::where('employee_id', $request->employee_id)
-                ->where('leave_type_id', $request->leave_type_id)
-                ->first();
-
-            if ($balance) {
-                $newUsed = max(0, $balance->used - $request->duration);
-                $balance->update(['used' => $newUsed]);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+            $lockedRequest = LeaveRequest::where('id', $request->id)->lockForUpdate()->first();
+            if (!$lockedRequest || $lockedRequest->is_refunded) {
+                return;
             }
-        }
 
-        $request->update(['is_refunded' => true]);
+            $typeCode = strtoupper($lockedRequest->leaveType?->code ?? '');
+            $year = $lockedRequest->start_date ? \Carbon\Carbon::parse($lockedRequest->start_date)->year : now()->year;
+
+            if (!in_array($typeCode, ['SHORT', 'DUTY', 'NIGHT_SHIFT_RECOVERY']) && !$lockedRequest->is_short_leave) {
+                $balance = EmployeeLeaveBalance::where('employee_id', $lockedRequest->employee_id)
+                    ->where('leave_type_id', $lockedRequest->leave_type_id)
+                    ->where('year', $year)
+                    ->lockForUpdate()
+                    ->first()
+                    ?? EmployeeLeaveBalance::where('employee_id', $lockedRequest->employee_id)
+                        ->where('leave_type_id', $lockedRequest->leave_type_id)
+                        ->lockForUpdate()
+                        ->first();
+
+                if ($balance) {
+                    $newUsed = max(0, $balance->used - $lockedRequest->duration);
+                    $balance->update(['used' => $newUsed]);
+                }
+            }
+
+            if ($typeCode === 'LIEU') {
+                \Modules\Leave\Models\LieuLeaveClaim::where('leave_request_id', $lockedRequest->id)
+                    ->update(['is_used' => false, 'leave_request_id' => null]);
+            }
+
+            $lockedRequest->update(['is_refunded' => true]);
+        });
     }
 }

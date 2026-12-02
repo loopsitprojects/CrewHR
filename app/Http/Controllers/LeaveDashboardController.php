@@ -626,8 +626,9 @@ class LeaveDashboardController extends Controller
         $this->leavePolicyService->validateLeaveApplication($employee, $leaveType, $data, $workingDays);
 
         // Check if employee has sufficient available balance (Short Leave, Duty Leave and Night Shift Recovery are exempt from annual quota pool deductions)
+        $leaveYear = \Carbon\Carbon::parse($request->start_date)->year;
         $balance = EmployeeLeaveBalance::firstOrCreate(
-            ['employee_id' => $employee->id, 'leave_type_id' => $leaveType->id],
+            ['employee_id' => $employee->id, 'leave_type_id' => $leaveType->id, 'year' => $leaveYear],
             ['allocated' => $leaveType->days, 'used' => 0, 'carried_forward' => 0]
         );
 

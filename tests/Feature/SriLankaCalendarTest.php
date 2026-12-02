@@ -44,6 +44,7 @@ class SriLankaCalendarTest extends TestCase
 
     public function test_leave_dashboard_renders_sri_lanka_calendar()
     {
+        $this->actingAs(User::first());
         $response = $this->get(route('dashboard', ['year' => 2026, 'month' => 8]));
 
         $response->assertStatus(200);
@@ -52,7 +53,10 @@ class SriLankaCalendarTest extends TestCase
 
     public function test_leave_duration_calculation_excludes_weekends_and_poya_days()
     {
+        $user = User::first();
+        $this->actingAs($user);
         $leaveType = LeaveType::where('code', 'ANNUAL')->first() ?? LeaveType::whereNotIn('code', ['NIGHT_SHIFT_RECOVERY', 'SHORT', 'HALF_DAY'])->first();
+        $covering = \Modules\Employee\Models\Employee::where('user_id', '!=', $user->id)->first();
 
         // 2026-08-24 (Mon) to 2026-08-28 (Fri). Note 2026-08-26 (Milad-Un-Nabi) & 2026-08-27 (Nikini Poya) are Holidays.
         // Total 5 calendar days - 2 Holidays = 3 working days!
@@ -60,7 +64,8 @@ class SriLankaCalendarTest extends TestCase
             'leave_type_id' => $leaveType->id,
             'start_date' => '2026-08-24',
             'end_date' => '2026-08-28',
-            'reason' => 'Family vacation'
+            'reason' => 'Family vacation',
+            'covering_employee_id' => $covering?->id,
         ];
 
         $response = $this->post(route('leave.store'), $payload);

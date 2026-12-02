@@ -233,4 +233,56 @@
             </div>
         </div>
     </div>
+
+    <!-- Integration & Link Activity -->
+    @if(isset($integrationStatus))
+    <div class="bg-white dark:bg-[#1a2234] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-[#1e2d4d]/50 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="ph-duotone ph-plugs-connected text-xl text-blue-600"></i>
+                <div>
+                    <h2 class="text-sm font-black text-slate-900 dark:text-white">Integration & Link Activity</h2>
+                    <p class="text-[11px] font-medium text-slate-500">Live connection status for Biometrics Webhook and Lieu Leave Engine.</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Biometrics Webhook -->
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#1e2d4d] border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="font-black text-slate-900 dark:text-white">Biometrics Attendance Webhook</span>
+                    @if($integrationStatus['biometric']['connected'])
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Connected</span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Idle / No Recent Ping</span>
+                    @endif
+                </div>
+                <div class="space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+                    <div class="flex justify-between"><span>Endpoint:</span> <span class="font-mono font-bold text-slate-800 dark:text-slate-200">/api/attendance-webhook</span></div>
+                    <div class="flex justify-between"><span>Last Activity:</span> <span class="font-bold text-slate-800 dark:text-slate-200">{{ $integrationStatus['biometric']['last_ping'] }}</span></div>
+                    <div class="flex justify-between"><span>Latest Attendance Date:</span> <span class="font-mono font-bold text-slate-800 dark:text-slate-200">{{ $integrationStatus['biometric']['latest_record_date'] }}</span></div>
+                    <div class="flex justify-between"><span>Total Synced Records:</span> <span class="font-mono font-bold text-slate-800 dark:text-slate-200">{{ $integrationStatus['biometric']['total_records'] }}</span></div>
+                </div>
+            </div>
+
+            <!-- Lieu Leave System -->
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#1e2d4d] border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="font-black text-slate-900 dark:text-white">Lieu Leave System (Internal)</span>
+                    @if($integrationStatus['lieu']['active'])
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Active</span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">Disabled</span>
+                    @endif
+                </div>
+                <div class="space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+                    <div class="flex justify-between"><span>Mode:</span> <span class="font-bold text-slate-800 dark:text-slate-200">Internal Workflow</span></div>
+                    <div class="flex justify-between"><span>Last Claim Activity:</span> <span class="font-bold text-slate-800 dark:text-slate-200">{{ $integrationStatus['lieu']['last_activity'] }}</span></div>
+                    <div class="flex justify-between"><span>Pending / Approved:</span> <span class="font-mono font-bold text-slate-800 dark:text-slate-200">{{ $integrationStatus['lieu']['pending_claims'] }} / {{ $integrationStatus['lieu']['approved_claims'] }}</span></div>
+                    <div class="flex justify-between"><span>Total Claims:</span> <span class="font-mono font-bold text-slate-800 dark:text-slate-200">{{ $integrationStatus['lieu']['total_claims'] }}</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
 </div>

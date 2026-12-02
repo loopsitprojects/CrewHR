@@ -95,6 +95,19 @@ class AttendanceWebhookController extends Controller
             $processed++;
         }
 
+        \Illuminate\Support\Facades\DB::table('settings')->updateOrInsert(
+            ['key' => 'biometric_webhook_last_ping'],
+            [
+                'value' => json_encode([
+                    'timestamp' => now()->toIso8601String(),
+                    'event' => $validated['event'] ?? 'attendance.sync',
+                    'processed' => $processed,
+                    'skipped' => $skipped,
+                ]),
+                'updated_at' => now(),
+            ]
+        );
+
         return response()->json([
             'status' => 'ok',
             'processed' => $processed,

@@ -149,6 +149,36 @@ class SettingsController extends Controller
         }
         $dayTypes = DayType::orderBy('id')->get();
 
+        $webhookPing = !empty($settingsRaw['biometric_webhook_last_ping'])
+            ? json_decode($settingsRaw['biometric_webhook_last_ping'], true)
+            : null;
+        $latestAttendance = \Modules\Attendance\Models\Attendance::latest('updated_at')->first();
+        $totalAttendanceCount = \Modules\Attendance\Models\Attendance::count();
+        $webhookLastAt = $webhookPing['timestamp'] ?? ($latestAttendance?->updated_at?->toIso8601String());
+        $isWebhookConnected = $webhookLastAt && \Carbon\Carbon::parse($webhookLastAt)->gt(now()->subHours(24));
+
+        $lieuTotal = \Modules\Leave\Models\LieuLeaveClaim::count();
+        $lieuPending = \Modules\Leave\Models\LieuLeaveClaim::where('status', 'Pending')->count();
+        $lieuApproved = \Modules\Leave\Models\LieuLeaveClaim::where('status', 'Approved')->count();
+        $latestLieu = \Modules\Leave\Models\LieuLeaveClaim::latest('updated_at')->first();
+
+        $integrationStatus = [
+            'biometric' => [
+                'connected' => $isWebhookConnected,
+                'last_ping' => $webhookLastAt ? \Carbon\Carbon::parse($webhookLastAt)->diffForHumans() : 'Never',
+                'latest_record_date' => $latestAttendance?->date ?? 'None',
+                'total_records' => $totalAttendanceCount,
+                'last_processed' => $webhookPing['processed'] ?? null,
+            ],
+            'lieu' => [
+                'active' => (bool) ($moduleStatuses['Leave'] ?? true),
+                'total_claims' => $lieuTotal,
+                'pending_claims' => $lieuPending,
+                'approved_claims' => $lieuApproved,
+                'last_activity' => $latestLieu?->updated_at ? $latestLieu->updated_at->diffForHumans() : 'No claims yet',
+            ],
+        ];
+
         return view('pages.settings', compact(
             'user', 
             'employee', 
@@ -162,7 +192,8 @@ class SettingsController extends Controller
             'rolePermissions', 
             'activeModule', 
             'modulesList', 
-            'isAdminOrHr', 
+            'isAdminOrHr',
+            'integrationStatus', 
             'userRole'
         ));
     }

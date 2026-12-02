@@ -820,6 +820,9 @@ class AttendanceController extends Controller
         ]);
 
         $adjustment = AttendanceAdjustment::with('employee')->findOrFail($id);
+        if ($adjustment->status !== 'Pending') {
+            return redirect()->back()->with('error', 'This attendance adjustment has already been reviewed.');
+        }
         $adjustment->update([
             'status' => $request->action,
             'reviewed_by_user_id' => auth()->id(),

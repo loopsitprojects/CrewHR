@@ -6,13 +6,6 @@ use App\Http\Controllers\MyLeavesController;
 use App\Http\Controllers\MyUsageRecordsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ApprovalController;
-
-// Notification System API
-Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
-Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
-Route::post('/notifications/clear-all', [NotificationController::class, 'clearAll'])->name('notifications.clear-all');
-Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\AppraisalController;
@@ -20,6 +13,17 @@ use Modules\Employee\Http\Controllers\EmployeeController;
 use Modules\Attendance\Http\Controllers\AttendanceController;
 use Modules\Payroll\Http\Controllers\PayrollController;
 use Modules\Recruitment\Http\Controllers\RecruitmentController;
+use Modules\Payroll\Http\Controllers\LoanController;
+use Modules\Payroll\Http\Controllers\OvertimeController;
+use Modules\Payroll\Http\Controllers\SalaryAdvanceController;
+
+Route::middleware(['auth'])->group(function () {
+// Notification System API
+Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+Route::post('/notifications/clear-all', [NotificationController::class, 'clearAll'])->name('notifications.clear-all');
+Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 
 // Homepage redirects to Leave Management Dashboard
 Route::get('/', [LeaveDashboardController::class, 'index'])->name('home');
@@ -52,10 +56,6 @@ Route::get('/attendance/export-monthly', [AttendanceController::class, 'exportMo
 Route::get('/attendance/sample-csv', [AttendanceController::class, 'downloadSampleCsv'])->name('attendance.sample_csv');
 Route::post('/attendance/import', [AttendanceController::class, 'bulkImport'])->name('attendance.import');
 Route::post('/attendance/sync-leaves', [AttendanceController::class, 'syncLeaves'])->name('attendance.sync_leaves');
-
-use Modules\Payroll\Http\Controllers\LoanController;
-use Modules\Payroll\Http\Controllers\OvertimeController;
-use Modules\Payroll\Http\Controllers\SalaryAdvanceController;
 
 // Payroll & Payslips
 Route::get('/payrolls', [PayrollController::class, 'index'])->name('payroll.index');
@@ -186,5 +186,6 @@ Route::get('/appraisal-letters/{id}/pdf', [AppraisalController::class, 'download
 // Reminders & Analytics
 Route::post('/appraisal/reminders/send', [AppraisalController::class, 'sendReminder'])->name('appraisal.reminders.send');
 Route::get('/appraisal-analytics', [AppraisalController::class, 'analytics'])->name('appraisal.analytics');
+});
 
 require __DIR__.'/auth.php';

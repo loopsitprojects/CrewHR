@@ -25,14 +25,17 @@ class ApprovalController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
-        $activeEmployee = $user ? (Employee::where('user_id', $user->id)->first() ?? Employee::first()) : Employee::first();
+        if (!$user) {
+            abort(401);
+        }
+        $activeEmployee = Employee::where('user_id', $user->id)->first();
         $activeEmpId = $activeEmployee?->id;
 
         $role = match($activeEmployee->system_role ?? '') {
             'HR Lead' => 'HR Lead',
-            'Manager (Team Approvals)' => 'HOD / Manager',
-            'Employee' => 'Employee',
-            default => 'Super (Admin)',
+            'Manager (Team Approvals)', 'HOD / Manager' => 'HOD / Manager',
+            'Super (Admin)', 'Super Admin' => 'Super (Admin)',
+            default => 'Employee',
         };
 
         if (session('current_role')) {
@@ -239,8 +242,23 @@ class ApprovalController extends Controller
         }
 
         // Role action authorization checks
-        if (in_array($type, ['manager_approve', 'reject_manager']) && !in_array($role, ['HOD / Manager', 'Super (Admin)', 'HR Lead'])) {
-            return redirect()->back()->with('error', 'Unauthorized: Only assigned Managers, HR Admin, or Super Admin can grant Manager approvals.');
+        if (in_array($type, ['manager_approve', 'reject_manager'])) {
+            if (!in_array($role, ['HOD / Manager', 'Super (Admin)', 'HR Lead'])) {
+                return redirect()->back()->with('error', 'Unauthorized: Only assigned Managers, HR Admin, or Super Admin can grant Manager approvals.');
+            }
+            if ($role === 'HOD / Manager' && $activeEmp) {
+                $sameDept = $leaveRequest->employee && $leaveRequest->employee->department_id === $activeEmp->department_id;
+                $isAssignedMgr = $leaveRequest->manager_employee_id === $activeEmp->id;
+                if (!$sameDept && !$isAssignedMgr) {
+                    return redirect()->back()->with('error', 'Unauthorized: You can only approve or reject leave requests within your department.');
+                }
+            }
+        }
+
+        if (in_array($type, ['confirm_covering', 'reject_covering'])) {
+            if (!in_array($role, ['Super (Admin)', 'HR Lead']) && (!$activeEmp || $leaveRequest->covering_employee_id !== $activeEmp->id)) {
+                return redirect()->back()->with('error', 'Unauthorized: Only the assigned covering colleague can confirm or reject covering.');
+            }
         }
 
         if ($type === 'confirm_covering') {
@@ -309,8 +327,14 @@ class ApprovalController extends Controller
         }
 
         if ($type === 'approve') {
-            DB::transaction(function() use ($claim, $activeEmp) {
-                $claim->update([
+            $alreadyProcessed = false;
+            DB::transaction(function() use ($claim, $activeEmp, &$alreadyProcessed) {
+                $lockedClaim = LieuLeaveClaim::where('id', $claim->id)->lockForUpdate()->first();
+                if (!$lockedClaim || $lockedClaim->status !== 'Pending') {
+                    $alreadyProcessed = true;
+                    return;
+                }
+                $lockedClaim->update([
                     'status' => 'Approved',
                     'manager_employee_id' => $activeEmp?->id,
                     'approved_at' => now(),
@@ -322,7 +346,7 @@ class ApprovalController extends Controller
                 if ($lieuType) {
                     $balance = EmployeeLeaveBalance::firstOrCreate(
                         [
-                            'employee_id' => $claim->employee_id,
+                            'employee_id' => $lockedClaim->employee_id,
                             'leave_type_id' => $lieuType->id,
                             'year' => now()->year,
                         ],

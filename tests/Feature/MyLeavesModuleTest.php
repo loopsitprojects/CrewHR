@@ -20,6 +20,7 @@ class MyLeavesModuleTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        $this->actingAs(User::first());
     }
 
     public function test_my_leaves_page_renders_successfully()

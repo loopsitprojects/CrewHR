@@ -64,5 +64,6 @@ Route::middleware('auth')->group(function () {
 
 });
 
-Route::match(['get', 'post'], 'logout', [AuthenticatedSessionController::class, 'destroy'])
+Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
     ->name('logout');

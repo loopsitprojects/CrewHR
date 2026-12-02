@@ -193,18 +193,23 @@ class LoanController extends Controller
             'notes' => 'nullable|string|max:255',
         ]);
 
-        $loan = EmployeeLoan::findOrFail($id);
-        $amount = (float) $request->amount_paid;
+        $errorMsg = null;
+        DB::transaction(function () use ($id, $request, &$errorMsg) {
+            $loan = EmployeeLoan::where('id', $id)->lockForUpdate()->firstOrFail();
+            if ($loan->status !== 'Active' || $loan->remaining_balance <= 0) {
+                $errorMsg = 'This loan is already completed or not active.';
+                return;
+            }
 
-        if ($amount > $loan->remaining_balance) {
-            $amount = $loan->remaining_balance;
-        }
+            $amount = (float) $request->amount_paid;
+            if ($amount > $loan->remaining_balance) {
+                $amount = $loan->remaining_balance;
+            }
 
-        $newRemaining = max(0, $loan->remaining_balance - $amount);
-        $newTotalPaid = $loan->total_paid + $amount;
-        $status = $newRemaining <= 0 ? 'Completed' : 'Active';
+            $newRemaining = max(0, $loan->remaining_balance - $amount);
+            $newTotalPaid = $loan->total_paid + $amount;
+            $status = $newRemaining <= 0 ? 'Completed' : 'Active';
 
-        DB::transaction(function () use ($loan, $amount, $newRemaining, $newTotalPaid, $status, $request) {
             LoanRepayment::create([
                 'employee_loan_id' => $loan->id,
                 'amount_paid' => $amount,

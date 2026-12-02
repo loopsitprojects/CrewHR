@@ -83,16 +83,26 @@ class AttendanceAnalyticsService
 
         foreach ($attendances as $att) {
             $in = Carbon::parse($att->clock_in);
-            $out = Carbon::parse($att->clock_out);
-
             $inMins = $in->hour * 60 + $in->minute;
-            $outMins = $out->hour * 60 + $out->minute;
-
             $inMinsList[] = $inMins;
-            $outMinsList[] = $outMins;
             $totalHoursSum += (float) $att->total_hours;
 
             if ($inMins <= 9 * 60) {
+                $arriveBefore9Count++;
+            }
+
+            if ($att->clock_out) {
+                $out = Carbon::parse($att->clock_out);
+                $outMins = $out->hour * 60 + $out->minute;
+                $outMinsList[] = $outMins;
+                if ($outMins < 17 * 60 + 30) {
+                    $earlyLeaveCount++;
+                }
+                if ($outMins >= 18 * 60 + 30) {
+                    $past1830Count++;
+                }
+            }
+        }
                 $arriveBefore9Count++;
             }
             if ($att->status === 'Late' || ($att->status !== 'Present' && $inMins > 9 * 60 + 30)) {

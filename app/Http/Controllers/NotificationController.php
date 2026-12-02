@@ -50,7 +50,12 @@ class NotificationController extends Controller
 
     public function markAsRead($id): JsonResponse
     {
-        $notification = HrNotification::findOrFail($id);
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $notification = HrNotification::where('user_id', $user->id)->findOrFail($id);
         $notification->update(['is_read' => true]);
 
         return response()->json(['success' => true]);
@@ -120,10 +125,10 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
         if (!$user) {
-            return response()->json(['success' => true]);
+            return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        HrNotification::where('id', $id)->delete();
+        HrNotification::where('user_id', $user->id)->where('id', $id)->delete();
 
         return response()->json(['success' => true]);
     }

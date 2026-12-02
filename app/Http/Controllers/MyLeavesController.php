@@ -115,19 +115,33 @@ class MyLeavesController extends Controller
 
     public function cancel(Request $request, $id)
     {
+        $user = auth()->user();
+        $employee = $user ? Employee::where('user_id', $user->id)->first() : null;
         $leaveRequest = LeaveRequest::findOrFail($id);
 
-        if ($leaveRequest->manager_status === 'Approved' || in_array($leaveRequest->status, ['Manager Approved (Pending HR)', 'Approved', 'Rejected', 'Canceled'])) {
-            return redirect()->back()->withErrors(['error' => 'Leave request cannot be canceled after manager approval has been granted.']);
+        if (!$employee || $leaveRequest->employee_id !== $employee->id) {
+            abort(403, 'Unauthorized: You can only cancel your own leave requests.');
         }
 
-        $leaveRequest->update([
-            'status' => 'Canceled',
-            'hr_status' => 'Canceled',
-        ]);
+        $blocked = false;
+        \Illuminate\Support\Facades\DB::transaction(function () use ($leaveRequest, &$blocked) {
+            $locked = LeaveRequest::where('id', $leaveRequest->id)->lockForUpdate()->first();
+            if (!$locked || $locked->manager_status === 'Approved' || in_array($locked->status, ['Manager Approved (Pending HR)', 'Approved', 'Rejected', 'Canceled'])) {
+                $blocked = true;
+                return;
+            }
 
-        // Refund deducted days back to available balance
-        $this->leavePolicyService->refundLeaveBalance($leaveRequest);
+            $locked->update([
+                'status' => 'Canceled',
+                'hr_status' => 'Canceled',
+            ]);
+
+            $this->leavePolicyService->refundLeaveBalance($locked);
+        });
+
+        if ($blocked) {
+            return redirect()->back()->withErrors(['error' => 'Leave request cannot be canceled after manager approval has been granted.']);
+        }
 
         // Dispatch notification
         \App\Services\NotificationService::notifyLeaveCanceled($leaveRequest);

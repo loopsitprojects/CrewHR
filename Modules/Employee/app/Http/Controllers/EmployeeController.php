@@ -221,15 +221,15 @@ class EmployeeController extends Controller
                 'promotion_designation' => $request->promotion_designation,
                 'promotion_date' => $request->promotion_date,
 
-                'basic_salary' => $request->has('basic_salary') ? ($request->basic_salary ?? 0) : ($employee->basic_salary ?? 0),
-                'increments_basic' => $request->has('increments_basic') ? ($request->increments_basic ?? 0) : ($employee->increments_basic ?? 0),
-                'budget_allowance' => $request->has('budget_allowance') ? ($request->budget_allowance ?? 0) : ($employee->budget_allowance ?? 0),
-                'travelling_allowance' => $request->has('travelling_allowance') ? ($request->travelling_allowance ?? 0) : ($employee->travelling_allowance ?? 0),
-                'cost_of_living_allowance' => $request->has('cost_of_living_allowance') ? ($request->cost_of_living_allowance ?? 0) : ($employee->cost_of_living_allowance ?? 0),
-                'increments_allowance' => $request->has('increments_allowance') ? ($request->increments_allowance ?? 0) : ($employee->increments_allowance ?? 0),
-                'fixed_allowance' => $request->has('fixed_allowance') ? ($request->fixed_allowance ?? 0) : ($employee->fixed_allowance ?? 0),
-                'other_allowance' => $request->has('other_allowance') ? ($request->other_allowance ?? 0) : ($employee->other_allowance ?? 0),
-                'apit_tax' => $request->has('apit_tax') ? ($request->apit_tax ?? 0) : ($employee->apit_tax ?? 0),
+                'basic_salary' => $request->has('basic_salary') ? ($request->basic_salary ?? 0) : 0,
+                'increments_basic' => $request->has('increments_basic') ? ($request->increments_basic ?? 0) : 0,
+                'budget_allowance' => $request->has('budget_allowance') ? ($request->budget_allowance ?? 0) : 0,
+                'travelling_allowance' => $request->has('travelling_allowance') ? ($request->travelling_allowance ?? 0) : 0,
+                'cost_of_living_allowance' => $request->has('cost_of_living_allowance') ? ($request->cost_of_living_allowance ?? 0) : 0,
+                'increments_allowance' => $request->has('increments_allowance') ? ($request->increments_allowance ?? 0) : 0,
+                'fixed_allowance' => $request->has('fixed_allowance') ? ($request->fixed_allowance ?? 0) : 0,
+                'other_allowance' => $request->has('other_allowance') ? ($request->other_allowance ?? 0) : 0,
+                'apit_tax' => $request->has('apit_tax') ? ($request->apit_tax ?? 0) : 0,
 
                 'bank_name' => $request->bank_name,
                 'bank_branch' => $request->bank_branch,
@@ -282,7 +282,19 @@ class EmployeeController extends Controller
             'employeeAllowances.allowanceType',
             'appraisals.cycle'
         ])->findOrFail($id);
-        $showCompensation = is_compensation_enabled();
+
+        $user = auth()->user();
+        $activeEmp = $user ? Employee::where('user_id', $user->id)->first() : null;
+        $role = session('current_role', $activeEmp->system_role ?? 'Employee');
+        $isAdminOrHr = in_array($role, ['HR Lead', 'Super (Admin)', 'Super Admin']);
+        $isSelf = $activeEmp && $activeEmp->id === $employee->id;
+        $isManagerOfDept = in_array($role, ['Manager (Team Approvals)', 'HOD / Manager']) && $activeEmp && $activeEmp->department_id === $employee->department_id;
+
+        if (!$isAdminOrHr && !$isSelf && !$isManagerOfDept) {
+            abort(403, 'Unauthorized to view this employee profile.');
+        }
+
+        $showCompensation = is_compensation_enabled() && ($isAdminOrHr || $isSelf);
 
         return view('employee::show', compact('employee', 'showCompensation'));
     }
@@ -390,15 +402,15 @@ class EmployeeController extends Controller
                 'promotion_designation' => $request->promotion_designation,
                 'promotion_date' => $request->promotion_date,
 
-                'basic_salary' => $request->has('basic_salary') ? ($request->basic_salary ?? 0) : ($employee->basic_salary ?? 0),
-                'increments_basic' => $request->has('increments_basic') ? ($request->increments_basic ?? 0) : ($employee->increments_basic ?? 0),
-                'budget_allowance' => $request->has('budget_allowance') ? ($request->budget_allowance ?? 0) : ($employee->budget_allowance ?? 0),
-                'travelling_allowance' => $request->has('travelling_allowance') ? ($request->travelling_allowance ?? 0) : ($employee->travelling_allowance ?? 0),
-                'cost_of_living_allowance' => $request->has('cost_of_living_allowance') ? ($request->cost_of_living_allowance ?? 0) : ($employee->cost_of_living_allowance ?? 0),
-                'increments_allowance' => $request->has('increments_allowance') ? ($request->increments_allowance ?? 0) : ($employee->increments_allowance ?? 0),
-                'fixed_allowance' => $request->has('fixed_allowance') ? ($request->fixed_allowance ?? 0) : ($employee->fixed_allowance ?? 0),
-                'other_allowance' => $request->has('other_allowance') ? ($request->other_allowance ?? 0) : ($employee->other_allowance ?? 0),
-                'apit_tax' => $request->has('apit_tax') ? ($request->apit_tax ?? 0) : ($employee->apit_tax ?? 0),
+                'basic_salary' => $request->has('basic_salary') ? ($request->basic_salary ?? 0) : 0,
+                'increments_basic' => $request->has('increments_basic') ? ($request->increments_basic ?? 0) : 0,
+                'budget_allowance' => $request->has('budget_allowance') ? ($request->budget_allowance ?? 0) : 0,
+                'travelling_allowance' => $request->has('travelling_allowance') ? ($request->travelling_allowance ?? 0) : 0,
+                'cost_of_living_allowance' => $request->has('cost_of_living_allowance') ? ($request->cost_of_living_allowance ?? 0) : 0,
+                'increments_allowance' => $request->has('increments_allowance') ? ($request->increments_allowance ?? 0) : 0,
+                'fixed_allowance' => $request->has('fixed_allowance') ? ($request->fixed_allowance ?? 0) : 0,
+                'other_allowance' => $request->has('other_allowance') ? ($request->other_allowance ?? 0) : 0,
+                'apit_tax' => $request->has('apit_tax') ? ($request->apit_tax ?? 0) : 0,
 
                 'bank_name' => $request->bank_name,
                 'bank_branch' => $request->bank_branch,

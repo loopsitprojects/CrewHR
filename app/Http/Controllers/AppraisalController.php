@@ -1411,6 +1411,9 @@ class AppraisalController extends Controller
     public function signLetter(Request $request, $id)
     {
         [$user, $employee, $role] = $this->getActorContext();
+        if (!in_array($role, ['HR Lead', 'Super (Admin)', 'Super Admin'])) {
+            abort(403, 'Unauthorized: Only HR or Super Admin can sign official letters.');
+        }
         $letter = AppraisalLetter::with(['employee.user'])->findOrFail($id);
 
         $request->validate([
@@ -1446,6 +1449,9 @@ class AppraisalController extends Controller
     {
         [$user, $employee, $role] = $this->getActorContext();
         $letter = AppraisalLetter::findOrFail($id);
+        if (!$employee || $letter->employee_id !== $employee->id) {
+            abort(403, 'Unauthorized: You can only acknowledge your own appraisal letter.');
+        }
 
         $request->validate([
             'signature_data' => 'required|string',
@@ -1465,6 +1471,7 @@ class AppraisalController extends Controller
      */
     public function downloadLetterPdf($id)
     {
+        [$user, $employee, $role] = $this->getActorContext();
         $letter = AppraisalLetter::with([
             'appraisal.cycle',
             'employee.user',
@@ -1472,6 +1479,11 @@ class AppraisalController extends Controller
             'employee.department',
             'signatoryUser'
         ])->findOrFail($id);
+
+        $isAdminOrHr = in_array($role, ['HR Lead', 'Super (Admin)', 'Super Admin']);
+        if (!$isAdminOrHr && (!$employee || $letter->employee_id !== $employee->id)) {
+            abort(403, 'Unauthorized: You do not have permission to download this letter.');
+        }
 
         $pdf = Pdf::loadView('reports.pdf-appraisal-letter', [
             'letter' => $letter,
