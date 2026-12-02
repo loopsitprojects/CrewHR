@@ -1312,10 +1312,10 @@
                                         </div>
                                     </div>
 
-                                    <!-- Leave Badge: Full Day, Half Day (Morning/Evening), or Short Leave (Morning/Evening) -->
+                                    <!-- Leave Badge: Pending if not approved, otherwise Full Day / Half Day / Short Leave -->
                                     <span class="text-[10px] font-bold px-2.5 py-1 rounded-md border shrink-0 whitespace-nowrap shadow-2xs"
-                                          :class="getLeaveTypeColor(lv.leave_type?.code || lv.leave_type?.name || lv.leaveType?.code || lv.leaveType?.name).badge"
-                                          x-text="getWhoIsOnLeaveText(lv)">
+                                          :class="(lv.status && lv.status !== 'Approved') ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60' : getLeaveTypeColor(lv.leave_type?.code || lv.leave_type?.name || lv.leaveType?.code || lv.leaveType?.name).badge"
+                                          x-text="(lv.status && lv.status !== 'Approved') ? 'Pending' : getWhoIsOnLeaveText(lv)">
                                     </span>
                                 </div>
                             </template>
