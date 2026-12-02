@@ -224,12 +224,7 @@ class LeaveDashboardController extends Controller
         $allEmployees = Employee::with('user')->get();
         $departments = Department::all();
 
-        $sampleBirthdays = [
-            11 => ['Supuni Rathnayake'],
-            12 => ['Shimal Perera'],
-            21 => ['Arosh Wickramasinghe'],
-            28 => ['Supuni Rathnayake']
-        ];
+        $sampleBirthdays = [];
 
         $satOff = DB::table('settings')->where('key', 'weekend_saturday_off')->value('value') ?? '1';
         $sunOff = DB::table('settings')->where('key', 'weekend_sunday_off')->value('value') ?? '1';
