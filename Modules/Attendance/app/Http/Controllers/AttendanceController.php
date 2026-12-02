@@ -300,8 +300,8 @@ class AttendanceController extends Controller
 
                 if ($empAttendances->has($dayNum)) {
                     $att = $empAttendances->get($dayNum);
-                    $status = $att->status;
-                    $code = match ($status) {
+                    $rawStatus = $att->status;
+                    $code = match ($rawStatus) {
                         'Present' => 'P',
                         'Late' => 'L',
                         'Half Day' => 'HD',
@@ -310,11 +310,15 @@ class AttendanceController extends Controller
                         default => 'P',
                     };
 
-                    if ($status === 'Present') $presentDays++;
-                    elseif ($status === 'Late') { $presentDays++; $lateDays++; }
-                    elseif ($status === 'Half Day') { $halfDays++; }
-                    elseif ($status === 'Absent') { $absentDays++; }
-                    elseif ($status === 'On Leave') { $leaveDays++; }
+                    $status = ($rawStatus === 'Late' && $att->clock_in)
+                        ? 'Late (' . Carbon::parse($att->clock_in)->format('h:i A') . ')'
+                        : $rawStatus;
+
+                    if ($rawStatus === 'Present') $presentDays++;
+                    elseif ($rawStatus === 'Late') { $presentDays++; $lateDays++; }
+                    elseif ($rawStatus === 'Half Day') { $halfDays++; }
+                    elseif ($rawStatus === 'Absent') { $absentDays++; }
+                    elseif ($rawStatus === 'On Leave') { $leaveDays++; }
 
                     $empTotalHours += (float) $att->total_hours;
                     $empOtHours += (float) $att->total_ot_hours;
