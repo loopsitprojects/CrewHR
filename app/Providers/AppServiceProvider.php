@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Holiday;
+use Modules\Leave\Models\Holiday;
 use App\Observers\HolidayObserver;
 use Illuminate\Support\ServiceProvider;
 

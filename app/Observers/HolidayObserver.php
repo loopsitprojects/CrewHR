@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use App\Models\Holiday;
+use Modules\Leave\Models\Holiday;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
