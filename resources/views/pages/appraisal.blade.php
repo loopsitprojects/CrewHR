@@ -436,6 +436,7 @@ function cyclePresetForm() {
     $isQuarterlyCat = $cat === 'quarterly';
     $catTitle = $isQuarterlyCat ? 'Quarterly Reviews' : 'Bi-Annual Reviews';
     $selectedQuarter = $isQuarterlyCat ? request('quarter', 'all') : 'all';
+    $selectedHalf = !$isQuarterlyCat ? request('half', 'all') : 'all';
     $selectedYear = request('year', 'all');
 
     $availableYears = ($appraisals ?? collect())
@@ -445,17 +446,24 @@ function cyclePresetForm() {
         ->sortDesc()
         ->values();
 
-    $matchesQuarterAndYear = function($app) use ($isQuarterlyCat, $selectedQuarter, $selectedYear) {
+    $matchesQuarterAndYear = function($app) use ($isQuarterlyCat, $selectedQuarter, $selectedHalf, $selectedYear) {
         if ($selectedYear !== 'all') {
             $appYear = $app->cycle?->start_date ? \Carbon\Carbon::parse($app->cycle->start_date)->format('Y') : null;
             if ($appYear !== (string) $selectedYear) return false;
         }
-        if (!$isQuarterlyCat || $selectedQuarter === 'all') return true;
-        $q = 'Q1';
-        if ($app->cycle && preg_match('/\b(Q[1-4])\b/i', $app->cycle->name ?? '', $qm)) {
-            $q = strtoupper($qm[1]);
+        if ($isQuarterlyCat) {
+            if ($selectedQuarter === 'all') return true;
+            $q = 'Q1';
+            if ($app->cycle && preg_match('/\b(Q[1-4])\b/i', $app->cycle->name ?? '', $qm)) {
+                $q = strtoupper($qm[1]);
+            }
+            return $q === strtoupper($selectedQuarter);
+        } else {
+            if ($selectedHalf === 'all') return true;
+            $cName = strtolower($app->cycle->name ?? '');
+            $isH1 = str_contains($cName, 'h1') || str_contains($cName, 'first half') || ($app->cycle && $app->cycle->isMidYear());
+            return strtoupper($selectedHalf) === 'H1' ? $isH1 : !$isH1;
         }
-        return $q === strtoupper($selectedQuarter);
     };
 
     $catSelf = ($myAppraisals ?? collect())->filter(function($app) use ($isQuarterlyCat, $matchesQuarterAndYear) {
@@ -517,6 +525,11 @@ function cyclePresetForm() {
                    class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all {{ $selectedQuarter === 'all' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-[#111927] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50' }}">
                     All Quarters
                 </a>
+            @else
+                <a href="{{ route('appraisal.index', array_filter(['category' => 'biannual', 'year' => $selectedYear !== 'all' ? $selectedYear : null, 'tab' => request('tab')])) }}"
+                   class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all {{ $selectedHalf === 'all' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-[#111927] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50' }}">
+                    All Periods
+                </a>
             @endif
         </div>
     </div>
@@ -530,7 +543,7 @@ function cyclePresetForm() {
                 'Q3' => ['title' => 'Quarter 3 (Q3)', 'sub' => 'Oct – Dec'],
                 'Q4' => ['title' => 'Quarter 4 (Q4)', 'sub' => 'Jan – Mar'],
             ] as $qKey => $qMeta)
-                <a href="{{ route('appraisal.index', ['category' => 'quarterly', 'quarter' => $qKey, 'tab' => request('tab')]) }}"
+                <a href="{{ route('appraisal.index', array_filter(['category' => 'quarterly', 'quarter' => $qKey, 'year' => $selectedYear !== 'all' ? $selectedYear : null, 'tab' => request('tab')])) }}"
                    class="p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ $selectedQuarter === $qKey ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/15' : 'bg-white dark:bg-[#111927] border-slate-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700/70' }}">
                     <div>
                         <div class="text-sm font-bold text-slate-900 dark:text-white">{{ $qMeta['title'] }}</div>
@@ -538,6 +551,25 @@ function cyclePresetForm() {
                     </div>
                     <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 {{ $selectedQuarter === $qKey ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">
                         {{ $qKey }}
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    @else
+        <!-- 2 Bi-Annual Sub-Category Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            @foreach([
+                'H1' => ['title' => 'Half 1 (H1)', 'sub' => 'Apr – Sep (Mid-Year)'],
+                'H2' => ['title' => 'Half 2 (H2)', 'sub' => 'Oct – Mar (Year-End)'],
+            ] as $hKey => $hMeta)
+                <a href="{{ route('appraisal.index', array_filter(['category' => 'biannual', 'half' => $hKey, 'year' => $selectedYear !== 'all' ? $selectedYear : null, 'tab' => request('tab')])) }}"
+                   class="p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ $selectedHalf === $hKey ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/15' : 'bg-white dark:bg-[#111927] border-slate-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700/70' }}">
+                    <div>
+                        <div class="text-sm font-bold text-slate-900 dark:text-white">{{ $hMeta['title'] }}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ $hMeta['sub'] }}</div>
+                    </div>
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 {{ $selectedHalf === $hKey ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">
+                        {{ $hKey }}
                     </span>
                 </a>
             @endforeach
