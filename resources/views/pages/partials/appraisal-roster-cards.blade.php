@@ -30,6 +30,14 @@
                             <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-800/60 font-black flex items-center justify-center text-xs shrink-0">
                                 {{ $quarterLabel }}
                             </div>
+                        @elseif(($category ?? '') === 'biannual')
+                            @php
+                                $cName = strtolower($app->cycle->name ?? '');
+                                $halfLabel = (str_contains($cName, 'h1') || str_contains($cName, 'first half') || ($app->cycle && $app->cycle->isMidYear())) ? 'H1' : 'H2';
+                            @endphp
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-800/60 font-black flex items-center justify-center text-xs shrink-0">
+                                {{ $halfLabel }}
+                            </div>
                         @elseif(empty($isSelfView))
                             <div class="w-10 h-10 rounded-full bg-slate-700 dark:bg-slate-700 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-xs">
                                 {{ $initials }}
