@@ -1258,6 +1258,14 @@ class AppraisalController extends Controller
             'focus_areas' => $focusAreas,
         ]);
 
+        // Auto-initialize appraisals using selected template or designation-matched template
+        if (!$request->boolean('initialize_all_employees')) {
+            $specificTemplate = $request->filled('template_id')
+                ? AppraisalTemplate::with('criteria')->find($request->template_id)
+                : null;
+            self::initializeAppraisalsForActiveEmployees($cycle, $specificTemplate);
+        }
+
         // Auto-initialize appraisals for all active employees if requested
         if ($request->boolean('initialize_all_employees')) {
             $defaultTemplate = AppraisalTemplate::with('criteria')->where('is_active', true)->first();
