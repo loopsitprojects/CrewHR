@@ -436,8 +436,20 @@ function cyclePresetForm() {
     $isQuarterlyCat = $cat === 'quarterly';
     $catTitle = $isQuarterlyCat ? 'Quarterly Reviews' : 'Bi-Annual Reviews';
     $selectedQuarter = $isQuarterlyCat ? request('quarter', 'all') : 'all';
+    $selectedYear = request('year', 'all');
 
-    $matchesQuarter = function($app) use ($isQuarterlyCat, $selectedQuarter) {
+    $availableYears = ($appraisals ?? collect())
+        ->map(fn($app) => $app->cycle?->start_date ? \Carbon\Carbon::parse($app->cycle->start_date)->format('Y') : null)
+        ->filter()
+        ->unique()
+        ->sortDesc()
+        ->values();
+
+    $matchesQuarterAndYear = function($app) use ($isQuarterlyCat, $selectedQuarter, $selectedYear) {
+        if ($selectedYear !== 'all') {
+            $appYear = $app->cycle?->start_date ? \Carbon\Carbon::parse($app->cycle->start_date)->format('Y') : null;
+            if ($appYear !== (string) $selectedYear) return false;
+        }
         if (!$isQuarterlyCat || $selectedQuarter === 'all') return true;
         $q = 'Q1';
         if ($app->cycle && preg_match('/\b(Q[1-4])\b/i', $app->cycle->name ?? '', $qm)) {
@@ -446,17 +458,17 @@ function cyclePresetForm() {
         return $q === strtoupper($selectedQuarter);
     };
 
-    $catSelf = ($myAppraisals ?? collect())->filter(function($app) use ($isQuarterlyCat, $matchesQuarter) {
+    $catSelf = ($myAppraisals ?? collect())->filter(function($app) use ($isQuarterlyCat, $matchesQuarterAndYear) {
         $inCat = $isQuarterlyCat ? (bool) $app->cycle?->isMidYear() : !$app->cycle?->isMidYear();
-        return $inCat && $matchesQuarter($app);
+        return $inCat && $matchesQuarterAndYear($app);
     })->values();
 
     $catCurrent = $catSelf->firstWhere('cycle.status', 'Active') ?? $catSelf->first();
     $catPast = $catCurrent ? $catSelf->reject(fn($a) => $a->id === $catCurrent->id)->values() : collect();
 
-    $catRoster = ($appraisals ?? collect())->filter(function($app) use ($isQuarterlyCat, $matchesQuarter) {
+    $catRoster = ($appraisals ?? collect())->filter(function($app) use ($isQuarterlyCat, $matchesQuarterAndYear) {
         $inCat = $isQuarterlyCat ? (bool) $app->cycle?->isMidYear() : !$app->cycle?->isMidYear();
-        return $inCat && $matchesQuarter($app);
+        return $inCat && $matchesQuarterAndYear($app);
     })->values();
 @endphp
 <div class="space-y-6" x-data="{
@@ -483,12 +495,30 @@ function cyclePresetForm() {
             <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{{ $catTitle }}</h1>
         </div>
 
-        @if($isQuarterlyCat)
-            <a href="{{ route('appraisal.index', ['category' => 'quarterly']) }}"
-               class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all {{ $selectedQuarter === 'all' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-[#111927] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50' }}">
-                All Quarters
-            </a>
-        @endif
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+            <form method="GET" action="{{ route('appraisal.index') }}" class="inline-flex items-center">
+                <input type="hidden" name="category" value="{{ $cat }}">
+                @if($isQuarterlyCat && $selectedQuarter !== 'all')
+                    <input type="hidden" name="quarter" value="{{ $selectedQuarter }}">
+                @endif
+                @if(request('tab'))
+                    <input type="hidden" name="tab" value="{{ request('tab') }}">
+                @endif
+                <select name="year" onchange="this.form.submit()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
+                    <option value="all" {{ $selectedYear === 'all' ? 'selected' : '' }}>All Years</option>
+                    @foreach($availableYears as $yr)
+                        <option value="{{ $yr }}" {{ (string)$selectedYear === (string)$yr ? 'selected' : '' }}>{{ $yr }}</option>
+                    @endforeach
+                </select>
+            </form>
+
+            @if($isQuarterlyCat)
+                <a href="{{ route('appraisal.index', array_filter(['category' => 'quarterly', 'year' => $selectedYear !== 'all' ? $selectedYear : null, 'tab' => request('tab')])) }}"
+                   class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all {{ $selectedQuarter === 'all' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-[#111927] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50' }}">
+                    All Quarters
+                </a>
+            @endif
+        </div>
     </div>
 
     @if($isQuarterlyCat)
