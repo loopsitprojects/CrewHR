@@ -9,7 +9,8 @@ class DesignationController extends Controller
 {
     public function index(Request $request)
     {
-        $designations = Designation::withCount('employees')
+        $designations = Designation::with(['employees.user', 'employees.department'])
+            ->withCount('employees')
             ->orderBy('name')
             ->get();
 
