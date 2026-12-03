@@ -421,7 +421,7 @@
                                     <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
                                 @endif
                             </a>
-                            <a href="{{ route('appraisal.index', ['category' => 'quarterly', 'tab' => 'self']) }}" 
+                            <a href="{{ route('appraisal.index', ['tab' => 'self']) }}" 
                                 title="My Appraisals"
                                 :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
                                 class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('appraisal.index') && request('tab') === 'self' ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">

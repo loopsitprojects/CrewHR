@@ -74,7 +74,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         <!-- Card 1: Quarterly Reviews -->
-        <div @click="window.location.href = '{{ route('appraisal.index', ['category' => 'quarterly']) }}'"
+        <div @click="window.location.href = '{{ route('appraisal.index', array_filter(['category' => 'quarterly', 'tab' => request('tab')])) }}'"
              class="group bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-6 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/70 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-5">
             <div class="space-y-4">
                 <!-- Top row: Icon badge on left, Appraisals pill on right -->
@@ -118,7 +118,7 @@
         </div>
 
         <!-- Card 2: Bi-Annual Reviews -->
-        <div @click="window.location.href = '{{ route('appraisal.index', ['category' => 'biannual']) }}'"
+        <div @click="window.location.href = '{{ route('appraisal.index', array_filter(['category' => 'biannual', 'tab' => request('tab')])) }}'"
              class="group bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-6 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/70 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-5">
             <div class="space-y-4">
                 <!-- Top row: Icon badge on left, Appraisals pill on right -->
@@ -487,7 +487,7 @@ function cyclePresetForm() {
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-            <a href="{{ route('appraisal.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+            <a href="{{ route('appraisal.index', array_filter(['tab' => request('tab')])) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                 <i class="ph ph-arrow-left"></i>
                 <span>All Categories</span>
             </a>
