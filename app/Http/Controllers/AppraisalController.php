@@ -988,10 +988,20 @@ class AppraisalController extends Controller
             return back()->withInput()->with('error', "Total weightage must equal exactly 100%. Current sum: {$totalWeightage}%");
         }
 
+        $designationIds = collect($request->input('designation_ids', []))
+            ->filter()
+            ->map(fn($id) => (int)$id)
+            ->values()
+            ->all();
+        if (empty($designationIds) && $request->filled('designation_id')) {
+            $designationIds = [(int)$request->designation_id];
+        }
+
         $template = AppraisalTemplate::create([
             'title' => $request->title,
             'applicable_type' => $request->applicable_type,
-            'designation_id' => $request->designation_id ?: null,
+            'designation_id' => $designationIds[0] ?? null,
+            'designation_ids' => !empty($designationIds) ? $designationIds : null,
             'department_id' => $request->department_id ?: null,
             'description' => $request->description,
             'is_active' => true,
@@ -1038,10 +1048,20 @@ class AppraisalController extends Controller
             return back()->withInput()->with('error', "Total weightage must equal exactly 100%. Current sum: {$totalWeightage}%");
         }
 
+        $designationIds = collect($request->input('designation_ids', []))
+            ->filter()
+            ->map(fn($id) => (int)$id)
+            ->values()
+            ->all();
+        if (empty($designationIds) && $request->filled('designation_id')) {
+            $designationIds = [(int)$request->designation_id];
+        }
+
         $template->update([
             'title' => $request->title,
             'applicable_type' => $request->applicable_type,
-            'designation_id' => $request->designation_id ?: null,
+            'designation_id' => $designationIds[0] ?? null,
+            'designation_ids' => !empty($designationIds) ? $designationIds : null,
             'department_id' => $request->department_id ?: null,
             'description' => $request->description,
         ]);
@@ -1320,6 +1340,48 @@ class AppraisalController extends Controller
         }
 
         return back()->with('success', "Appraisal cycle '{$cycle->name}' created successfully.");
+    }
+
+    /**
+     * Quick-send appraisals for a quarter/half chip (HR Lead & Super Admin only)
+     */
+    public function quickSendCycle(Request $request)
+    {
+        [$user, $employee, $role] = $this->getActorContext();
+        if (!in_array($role, ['Super Admin', 'HR Lead'])) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $request->validate([
+            'code' => 'required|string|max:20',
+            'category' => 'required|in:quarterly,biannual',
+        ]);
+
+        $code = strtoupper($request->code);
+        $year = $request->input('year', now()->year);
+        $cycleType = $request->category === 'quarterly' ? 'mid_year' : 'year_end';
+        $cycleName = "FY {$year}/" . ($year + 1) . " {$code} Performance Review";
+
+        $cycle = AppraisalCycle::firstOrCreate(
+            ['name' => $cycleName],
+            [
+                'cycle_type' => $cycleType,
+                'financial_year' => "FY {$year}/" . ($year + 1),
+                'review_period' => $cycleType === 'mid_year' ? 'Mid-Year' : 'Year-End',
+                'start_date' => now()->toDateString(),
+                'end_date' => now()->addMonth()->toDateString(),
+                'allow_increments' => $cycleType === 'year_end',
+                'status' => 'Active',
+            ]
+        );
+
+        if ($cycle->status !== 'Active') {
+            $cycle->update(['status' => 'Active']);
+        }
+
+        $count = self::initializeAppraisalsForActiveEmployees($cycle);
+
+        return back()->with('success', "Appraisals for {$code} ({$year}) sent to {$count} employees based on their designation templates.");
     }
 
     /**

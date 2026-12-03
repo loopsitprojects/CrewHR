@@ -10,6 +10,7 @@
             'description' => $tmpl->description,
             'applicable_type' => $tmpl->applicable_type,
             'designation_id' => $tmpl->designation_id,
+            'designation_ids' => array_map('strval', $tmpl->designation_ids ?? ($tmpl->designation_id ? [$tmpl->designation_id] : [])),
             'department_id' => $tmpl->department_id,
             'designation_name' => $tmpl->designation?->name,
             'department_name' => $tmpl->department?->name,
@@ -37,6 +38,7 @@
         description: '',
         applicable_type: 'Designation',
         designation_id: '',
+        designation_ids: [],
         department_id: '',
         criteria: []
     },
@@ -93,6 +95,7 @@
             description: data.description || '',
             applicable_type: data.applicable_type || 'Designation',
             designation_id: data.designation_id ? String(data.designation_id) : '',
+            designation_ids: Array.isArray(data.designation_ids) ? data.designation_ids.map(String) : (data.designation_id ? [String(data.designation_id)] : []),
             department_id: data.department_id ? String(data.department_id) : '',
             criteria: (data.criteria || []).map(c => ({
                 name: c.name,
@@ -433,13 +436,15 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Target Designation (Optional)</label>
-                        <select name="designation_id" x-model="editForm.designation_id" class="w-full border-slate-200 dark:border-slate-700 rounded-xl p-3 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold">
-                            <option value="">Any Designation</option>
+                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Target Designations (Select Multiple)</label>
+                        <div class="max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 bg-slate-50/80 dark:bg-slate-800/60 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                             @foreach($designations as $des)
-                                <option value="{{ $des->id }}">{{ $des->name }}</option>
+                                <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-800 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                    <input type="checkbox" name="designation_ids[]" value="{{ $des->id }}" x-model="editForm.designation_ids" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                    <span class="truncate">{{ $des->name }}</span>
+                                </label>
                             @endforeach
-                        </select>
+                        </div>
                     </div>
 
                     <div>
@@ -614,13 +619,15 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Target Designation (Optional)</label>
-                        <select name="designation_id" class="w-full border-slate-200 dark:border-slate-700 rounded-xl p-3 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold">
-                            <option value="">Any Designation</option>
+                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Target Designations (Select Multiple)</label>
+                        <div class="max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 bg-slate-50/80 dark:bg-slate-800/60 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                             @foreach($designations as $des)
-                                <option value="{{ $des->id }}">{{ $des->name }}</option>
+                                <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-800 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                    <input type="checkbox" name="designation_ids[]" value="{{ $des->id }}" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                    <span class="truncate">{{ $des->name }}</span>
+                                </label>
                             @endforeach
-                        </select>
+                        </div>
                     </div>
 
                     <div>

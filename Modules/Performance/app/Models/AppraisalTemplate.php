@@ -15,6 +15,7 @@ class AppraisalTemplate extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'designation_ids' => 'array',
     ];
 
     public function criteria()
