@@ -477,7 +477,13 @@ function cyclePresetForm() {
             </div>
             <div x-show="viewMode === 'card'" class="space-y-6">
                 @if($catCurrent)
-                    @include('pages.partials.appraisal-self-card', ['app' => $catCurrent, 'sectionTitle' => 'Current Appraisal'])
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Current Appraisal</h3>
+                        </div>
+                        @include('pages.partials.appraisal-roster-cards', ['apps' => collect([$catCurrent]), 'category' => $cat, 'isSelfView' => true])
+                    </div>
                 @endif
                 @if($catPast->isNotEmpty())
                     <div class="space-y-3 pt-2">
