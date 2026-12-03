@@ -1193,8 +1193,9 @@ class AppraisalController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'review_period' => 'required|string',
+            'review_period' => 'nullable|string',
             'cycle_type' => 'nullable|string|in:mid_year,year_end,probation,other',
+            'template_id' => 'nullable|exists:appraisal_templates,id',
             'financial_year' => 'nullable|string|max:50',
             'performance_period' => 'nullable|string|max:100',
             'performance_period_start' => 'nullable|date',
@@ -1207,7 +1208,7 @@ class AppraisalController extends Controller
 
         $cycleType = $request->input('cycle_type');
         if (!$cycleType) {
-            $periodLower = strtolower($request->review_period);
+            $periodLower = strtolower($request->review_period ?? '');
             if (str_contains($periodLower, 'mid')) {
                 $cycleType = 'mid_year';
             } elseif (str_contains($periodLower, 'probation')) {
