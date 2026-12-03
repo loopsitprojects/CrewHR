@@ -514,25 +514,8 @@ function cyclePresetForm() {
         </div>
     @endif
 
-    <!-- Tabs & View Toggle -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
-        <div class="flex items-center gap-2">
-            <button type="button" @click="activeTab = 'self'"
-                    :class="activeTab === 'self' ? 'border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/30' : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
-                    class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer flex items-center gap-2">
-                <i class="ph ph-user"></i>
-                <span>My Appraisals ({{ $catSelf->count() }})</span>
-            </button>
-
-            @if(in_array($role, ['Super Admin', 'HR Lead', 'Manager']))
-                <button type="button" @click="activeTab = 'roster'"
-                        :class="activeTab === 'roster' ? 'border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/30' : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
-                        class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer flex items-center gap-2">
-                    <i class="ph ph-users-three"></i>
-                    <span>{{ $role === 'Manager' ? 'Department Appraisals' : 'All Employees' }} ({{ $catRoster->count() }})</span>
-                </button>
-            @endif
-        </div>
+    <!-- View Toggle -->
+    <div class="flex items-center justify-end border-b border-slate-200 dark:border-slate-800 pb-3">
 
         <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 self-start sm:self-auto">
             <button type="button" @click="setViewMode('table')"
