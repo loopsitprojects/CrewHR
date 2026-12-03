@@ -544,10 +544,39 @@ function cyclePresetForm() {
         </div>
     @endif
 
-    <!-- View Toggle -->
-    <div class="flex items-center justify-end border-b border-slate-200 dark:border-slate-800 pb-3">
+    <!-- Single Unified Toolbar: Search, Department Filter & View Switcher -->
+    <div class="bg-white dark:bg-[#111927] border border-[#e2e8f0] dark:border-slate-800 rounded-2xl p-3.5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 min-w-0">
+            <div class="relative flex-1 min-w-0">
+                <i class="ph ph-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
+                <input type="text"
+                       x-model="searchFilter"
+                       placeholder="Search by employee name or ID..."
+                       class="w-full pl-9 pr-3 py-2 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-900/60 border border-[#e2e8f0] dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500">
+            </div>
 
-        <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 self-start sm:self-auto">
+            @if(isset($departments) && $departments->isNotEmpty())
+                <div class="w-full sm:w-52 shrink-0">
+                    <select x-model="deptFilter"
+                            class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-900/60 border border-[#e2e8f0] dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500">
+                        <option value="">All Departments</option>
+                        @foreach($departments as $dept)
+                            <option value="{{ $dept->name }}">{{ $dept->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
+
+            <button type="button"
+                    x-show="searchFilter || deptFilter"
+                    x-cloak
+                    @click="searchFilter = ''; deptFilter = '';"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer shrink-0">
+                Reset
+            </button>
+        </div>
+
+        <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 self-start lg:self-auto shrink-0">
             <button type="button" @click="setViewMode('table')"
                     :class="viewMode === 'table' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400'"
                     class="px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5">
@@ -600,36 +629,6 @@ function cyclePresetForm() {
     <!-- TAB 2: EMPLOYEES ROSTER (Manager/HOD = Department Only, HR/Admin = All) -->
     @if(in_array($role, ['Super Admin', 'HR Lead', 'Manager']))
     <div x-show="activeTab === 'roster'" class="space-y-4">
-        <!-- Filter Bar: Search by Name/ID & Department -->
-        <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-xs grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-            <div class="relative {{ (isset($departments) && $departments->isNotEmpty()) ? 'md:col-span-8' : 'md:col-span-12' }}">
-                <i class="ph ph-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
-                <input type="text"
-                       x-model="searchFilter"
-                       placeholder="Search by employee name or ID..."
-                       class="w-full pl-9 pr-3 py-2 rounded-xl text-xs font-medium bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500">
-            </div>
-
-            @if(isset($departments) && $departments->isNotEmpty())
-                <div class="md:col-span-4 flex items-center gap-2">
-                    <select x-model="deptFilter"
-                            class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500">
-                        <option value="">All Departments</option>
-                        @foreach($departments as $dept)
-                            <option value="{{ $dept->name }}">{{ $dept->name }}</option>
-                        @endforeach
-                    </select>
-                    <button type="button"
-                            x-show="searchFilter || deptFilter"
-                            x-cloak
-                            @click="searchFilter = ''; deptFilter = '';"
-                            class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer shrink-0">
-                        Reset
-                    </button>
-                </div>
-            @endif
-        </div>
-
         @if($catRoster->isEmpty())
             <div class="bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-12 text-center space-y-2">
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">No Employee Appraisals Found</h3>

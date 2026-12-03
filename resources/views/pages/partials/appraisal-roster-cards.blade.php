@@ -160,15 +160,23 @@
 
                     @if(($category ?? '') === 'quarterly')
                         @php
-                            $monthRange = $app->cycle?->performance_period;
-                            if (empty($monthRange) && $app->cycle?->start_date && $app->cycle?->end_date) {
-                                $monthRange = \Carbon\Carbon::parse($app->cycle->start_date)->format('M') . ' – ' . \Carbon\Carbon::parse($app->cycle->end_date)->format('M Y');
+                            $qKey = 'Q1';
+                            if ($app->cycle && preg_match('/\b(Q[1-4])\b/i', $app->cycle->name ?? '', $qm)) {
+                                $qKey = strtoupper($qm[1]);
                             }
+                            $qYear = $app->cycle?->start_date ? \Carbon\Carbon::parse($app->cycle->start_date)->format('Y') : now()->format('Y');
+                            $monthRange = match($qKey) {
+                                'Q1' => "Apr – Jun {$qYear}",
+                                'Q2' => "Jul – Sep {$qYear}",
+                                'Q3' => "Oct – Dec {$qYear}",
+                                'Q4' => "Jan – Mar {$qYear}",
+                                default => $app->cycle?->performance_period ?: "Apr – Jun {$qYear}",
+                            };
                         @endphp
                         <div>
                             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Period</span>
-                            <span class="font-bold text-slate-800 dark:text-slate-200 text-xs block">
-                                {{ $monthRange ?: 'Quarterly' }}
+                            <span class="font-bold text-slate-800 dark:text-slate-200 text-xs block tabular-nums">
+                                {{ $monthRange }}
                             </span>
                         </div>
                     @else
@@ -201,8 +209,8 @@
             </div>
 
             <!-- Card Action Footer -->
-            <div class="pt-1">
-                <a href="{{ route('appraisal.show', $app->id) }}" class="w-full py-2 rounded-xl text-xs font-bold text-center bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end">
+                <a href="{{ route('appraisal.show', $app->id) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors cursor-pointer">
                     <span>Review Evaluation</span>
                     <i class="ph ph-arrow-right text-xs"></i>
                 </a>
