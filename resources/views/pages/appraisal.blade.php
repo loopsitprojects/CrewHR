@@ -321,7 +321,7 @@
     <!-- MODAL: Create Appraisal Cycle                             -->
     <!-- ========================================================= -->
     <div x-show="showCycleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div @click.away="showCycleModal = false" class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 max-w-2xl w-full shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+        <div @click.away="showCycleModal = false" class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 max-w-2xl w-full shadow-2xl space-y-5 overflow-visible"
              x-data="cyclePresetForm()">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div class="flex items-center gap-2.5">
@@ -368,7 +368,7 @@
                         <input type="hidden" name="template_id" :value="selectedTemplateId">
                         <div class="relative">
                             <button type="button" @click="templateOpen = !templateOpen"
-                                    class="w-full px-3 py-2 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white flex items-center justify-between text-left cursor-pointer">
+                                    class="w-full px-3 py-2 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white flex items-center justify-between text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500">
                                 <span class="truncate" x-text="selectedTemplateTitle"></span>
                                 <i class="ph ph-caret-down text-slate-400 text-xs shrink-0 ml-2"></i>
                             </button>
