@@ -474,10 +474,20 @@ function cyclePresetForm() {
     $catCurrent = $catSelf->firstWhere('cycle.status', 'Active') ?? $catSelf->first();
     $catPast = $catCurrent ? $catSelf->reject(fn($a) => $a->id === $catCurrent->id)->values() : collect();
 
-    $catRoster = ($appraisals ?? collect())->filter(function($app) use ($isQuarterlyCat, $matchesQuarterAndYear) {
+    $catRosterAll = ($appraisals ?? collect())->filter(function($app) use ($isQuarterlyCat, $matchesQuarterAndYear) {
         $inCat = $isQuarterlyCat ? (bool) $app->cycle?->isMidYear() : !$app->cycle?->isMidYear();
         return $inCat && $matchesQuarterAndYear($app);
     })->values();
+
+    $perPage = 24; // 6 rows of 4 cards on desktop
+    $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage('page');
+    $catRoster = new \Illuminate\Pagination\LengthAwarePaginator(
+        $catRosterAll->forPage($currentPage, $perPage)->values(),
+        $catRosterAll->count(),
+        $perPage,
+        $currentPage,
+        ['path' => request()->url(), 'query' => request()->query()]
+    );
 @endphp
 <div class="space-y-6" x-data="{
     activeTab: '{{ request('tab', in_array($role, ['Super Admin', 'HR Lead', 'Manager']) ? 'roster' : 'self') }}',
@@ -724,6 +734,12 @@ function cyclePresetForm() {
             <div x-show="viewMode === 'card'">
                 @include('pages.partials.appraisal-roster-cards', ['apps' => $catRoster, 'category' => $cat, 'isSelfView' => false])
             </div>
+
+            @if($catRoster->hasPages())
+                <div class="pt-4">
+                    {{ $catRoster->links() }}
+                </div>
+            @endif
         @endif
     </div>
     @endif
