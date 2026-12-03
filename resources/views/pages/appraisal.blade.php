@@ -352,50 +352,6 @@
                             <option value="year_end">Bi-Annual / Year-End Review</option>
                         </select>
                     </div>
-                    <div class="sm:col-span-2" x-data="{
-                        templateOpen: false,
-                        templateSearch: '',
-                        selectedTemplateId: '',
-                        selectedTemplateTitle: 'Auto-assign by Department / Designation',
-                        templates: @js(($templates ?? collect())->map(fn($t) => ['id' => $t->id, 'title' => $t->title, 'type' => $t->applicable_type])->values()),
-                        get filteredTemplates() {
-                            const q = this.templateSearch.toLowerCase().trim();
-                            if (!q) return this.templates;
-                            return this.templates.filter(t => t.title.toLowerCase().includes(q) || (t.type || '').toLowerCase().includes(q));
-                        }
-                    }">
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Select Appraisal Template</label>
-                        <input type="hidden" name="template_id" :value="selectedTemplateId">
-                        <div class="relative">
-                            <button type="button" @click="templateOpen = !templateOpen"
-                                    class="w-full px-3 py-2 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white flex items-center justify-between text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500">
-                                <span class="truncate" x-text="selectedTemplateTitle"></span>
-                                <i class="ph ph-caret-down text-slate-400 text-xs shrink-0 ml-2"></i>
-                            </button>
-                            <div x-show="templateOpen" x-cloak @click.away="templateOpen = false"
-                                 class="absolute z-50 mt-1 w-full bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden">
-                                <div class="p-2 border-b border-slate-100 dark:border-slate-800">
-                                    <input type="text" x-model="templateSearch" placeholder="Search template..."
-                                           class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none">
-                                </div>
-                                <div class="max-h-44 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
-                                    <button type="button"
-                                            @click="selectedTemplateId = ''; selectedTemplateTitle = 'Auto-assign by Department / Designation'; templateOpen = false;"
-                                            class="w-full px-3 py-2 text-left text-xs hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-600 dark:text-slate-300 cursor-pointer">
-                                        Auto-assign by Department / Designation
-                                    </button>
-                                    <template x-for="tmpl in filteredTemplates" :key="tmpl.id">
-                                        <button type="button"
-                                                @click="selectedTemplateId = tmpl.id; selectedTemplateTitle = tmpl.title; templateOpen = false;"
-                                                class="w-full px-3 py-2 text-left text-xs hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-900 dark:text-white flex items-center justify-between gap-2 cursor-pointer">
-                                            <span class="truncate" x-text="tmpl.title"></span>
-                                            <span class="text-[10px] text-slate-400 shrink-0" x-text="tmpl.type"></span>
-                                        </button>
-                                    </template>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
