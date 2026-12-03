@@ -460,7 +460,7 @@ function cyclePresetForm() {
     })->values();
 @endphp
 <div class="space-y-6" x-data="{
-    activeTab: 'self',
+    activeTab: '{{ request('tab', 'self') }}',
     searchFilter: '',
     statusFilter: '',
     deptFilter: '',
@@ -484,16 +484,35 @@ function cyclePresetForm() {
         </div>
 
         @if($isQuarterlyCat)
-            <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 self-start sm:self-auto">
-                @foreach(['all' => 'All Quarters', 'Q1' => 'Q1', 'Q2' => 'Q2', 'Q3' => 'Q3', 'Q4' => 'Q4'] as $qKey => $qLabel)
-                    <a href="{{ route('appraisal.index', array_filter(['category' => 'quarterly', 'quarter' => $qKey === 'all' ? null : $qKey])) }}"
-                       class="px-3 py-1 rounded-lg text-xs font-semibold transition-all {{ $selectedQuarter === $qKey ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
-                        {{ $qLabel }}
-                    </a>
-                @endforeach
-            </div>
+            <a href="{{ route('appraisal.index', ['category' => 'quarterly']) }}"
+               class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all {{ $selectedQuarter === 'all' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-[#111927] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50' }}">
+                All Quarters
+            </a>
         @endif
     </div>
+
+    @if($isQuarterlyCat)
+        <!-- 4 Quarter Sub-Category Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            @foreach([
+                'Q1' => ['title' => 'Quarter 1 (Q1)', 'sub' => 'Apr – Jun'],
+                'Q2' => ['title' => 'Quarter 2 (Q2)', 'sub' => 'Jul – Sep'],
+                'Q3' => ['title' => 'Quarter 3 (Q3)', 'sub' => 'Oct – Dec'],
+                'Q4' => ['title' => 'Quarter 4 (Q4)', 'sub' => 'Jan – Mar'],
+            ] as $qKey => $qMeta)
+                <a href="{{ route('appraisal.index', ['category' => 'quarterly', 'quarter' => $qKey, 'tab' => request('tab')]) }}"
+                   class="p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ $selectedQuarter === $qKey ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/15' : 'bg-white dark:bg-[#111927] border-slate-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700/70' }}">
+                    <div>
+                        <div class="text-sm font-bold text-slate-900 dark:text-white">{{ $qMeta['title'] }}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ $qMeta['sub'] }}</div>
+                    </div>
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 {{ $selectedQuarter === $qKey ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">
+                        {{ $qKey }}
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    @endif
 
     <!-- Tabs & View Toggle -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">

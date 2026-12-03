@@ -414,10 +414,20 @@
                             <a href="{{ route('appraisal.index') }}" 
                                 title="Appraisal System"
                                 :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                                class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('appraisal.index', 'appraisal.show') ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                                class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('appraisal.index', 'appraisal.show') && request('tab') !== 'self' ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
                                 <i data-lucide="award" class="w-3.5 h-3.5 shrink-0 text-amber-400 dark:text-yellow-400"></i>
                                 <span x-show="!sidebarCollapsed" x-cloak class="truncate">Appraisal System</span>
-                                @if(request()->routeIs('appraisal.index', 'appraisal.show'))
+                                @if(request()->routeIs('appraisal.index', 'appraisal.show') && request('tab') !== 'self')
+                                    <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
+                                @endif
+                            </a>
+                            <a href="{{ route('appraisal.index', ['category' => 'quarterly', 'tab' => 'self']) }}" 
+                                title="My Appraisals"
+                                :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
+                                class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('appraisal.index') && request('tab') === 'self' ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                                <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0 text-emerald-400"></i>
+                                <span x-show="!sidebarCollapsed" x-cloak class="truncate">My Appraisals</span>
+                                @if(request()->routeIs('appraisal.index') && request('tab') === 'self')
                                     <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
                                 @endif
                             </a>
