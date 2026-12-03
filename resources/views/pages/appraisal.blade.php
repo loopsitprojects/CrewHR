@@ -460,7 +460,7 @@ function cyclePresetForm() {
     })->values();
 @endphp
 <div class="space-y-6" x-data="{
-    activeTab: '{{ request('tab', 'self') }}',
+    activeTab: '{{ request('tab', in_array($role, ['Super Admin', 'HR Lead', 'Manager']) ? 'roster' : 'self') }}',
     searchFilter: '',
     statusFilter: '',
     deptFilter: '',
