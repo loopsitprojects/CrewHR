@@ -534,20 +534,37 @@ function cyclePresetForm() {
         </div>
     </div>
 
+    @php
+        $quarterlyCatsJson = \Illuminate\Support\Facades\DB::table('settings')->where('key', 'appraisal_quarterly_categories')->value('value');
+        $biannualCatsJson = \Illuminate\Support\Facades\DB::table('settings')->where('key', 'appraisal_biannual_categories')->value('value');
+        $quarterlySubCats = json_decode($quarterlyCatsJson ?: '[]', true);
+        if (empty($quarterlySubCats)) {
+            $quarterlySubCats = [
+                ['code' => 'Q1', 'title' => 'Quarter 1 (Q1)', 'sub' => 'Apr – Jun'],
+                ['code' => 'Q2', 'title' => 'Quarter 2 (Q2)', 'sub' => 'Jul – Sep'],
+                ['code' => 'Q3', 'title' => 'Quarter 3 (Q3)', 'sub' => 'Oct – Dec'],
+                ['code' => 'Q4', 'title' => 'Quarter 4 (Q4)', 'sub' => 'Jan – Mar'],
+            ];
+        }
+        $biannualSubCats = json_decode($biannualCatsJson ?: '[]', true);
+        if (empty($biannualSubCats)) {
+            $biannualSubCats = [
+                ['code' => 'H1', 'title' => 'Half 1 (H1)', 'sub' => 'Apr – Sep (Mid-Year)'],
+                ['code' => 'H2', 'title' => 'Half 2 (H2)', 'sub' => 'Oct – Mar (Year-End)'],
+            ];
+        }
+    @endphp
+
     @if($isQuarterlyCat)
-        <!-- 4 Quarter Sub-Category Cards -->
+        <!-- Quarter Sub-Category Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            @foreach([
-                'Q1' => ['title' => 'Quarter 1 (Q1)', 'sub' => 'Apr – Jun'],
-                'Q2' => ['title' => 'Quarter 2 (Q2)', 'sub' => 'Jul – Sep'],
-                'Q3' => ['title' => 'Quarter 3 (Q3)', 'sub' => 'Oct – Dec'],
-                'Q4' => ['title' => 'Quarter 4 (Q4)', 'sub' => 'Jan – Mar'],
-            ] as $qKey => $qMeta)
+            @foreach($quarterlySubCats as $qMeta)
+                @php $qKey = $qMeta['code'] ?? 'Q1'; @endphp
                 <a href="{{ route('appraisal.index', array_filter(['category' => 'quarterly', 'quarter' => $qKey, 'year' => $selectedYear !== 'all' ? $selectedYear : null, 'tab' => request('tab')])) }}"
                    class="p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ $selectedQuarter === $qKey ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/15' : 'bg-white dark:bg-[#111927] border-slate-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700/70' }}">
                     <div>
-                        <div class="text-sm font-bold text-slate-900 dark:text-white">{{ $qMeta['title'] }}</div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ $qMeta['sub'] }}</div>
+                        <div class="text-sm font-bold text-slate-900 dark:text-white">{{ $qMeta['title'] ?? $qKey }}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ $qMeta['sub'] ?? '' }}</div>
                     </div>
                     <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 {{ $selectedQuarter === $qKey ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">
                         {{ $qKey }}
@@ -556,17 +573,15 @@ function cyclePresetForm() {
             @endforeach
         </div>
     @else
-        <!-- 2 Bi-Annual Sub-Category Cards -->
+        <!-- Bi-Annual Sub-Category Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            @foreach([
-                'H1' => ['title' => 'Half 1 (H1)', 'sub' => 'Apr – Sep (Mid-Year)'],
-                'H2' => ['title' => 'Half 2 (H2)', 'sub' => 'Oct – Mar (Year-End)'],
-            ] as $hKey => $hMeta)
+            @foreach($biannualSubCats as $hMeta)
+                @php $hKey = $hMeta['code'] ?? 'H1'; @endphp
                 <a href="{{ route('appraisal.index', array_filter(['category' => 'biannual', 'half' => $hKey, 'year' => $selectedYear !== 'all' ? $selectedYear : null, 'tab' => request('tab')])) }}"
                    class="p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ $selectedHalf === $hKey ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/15' : 'bg-white dark:bg-[#111927] border-slate-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700/70' }}">
                     <div>
-                        <div class="text-sm font-bold text-slate-900 dark:text-white">{{ $hMeta['title'] }}</div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ $hMeta['sub'] }}</div>
+                        <div class="text-sm font-bold text-slate-900 dark:text-white">{{ $hMeta['title'] ?? $hKey }}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ $hMeta['sub'] ?? '' }}</div>
                     </div>
                     <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 {{ $selectedHalf === $hKey ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">
                         {{ $hKey }}

@@ -61,6 +61,104 @@
         </div>
     </div>
 
+    <!-- 2. Review Sub-Categories (Quarterly & Bi-Annual) -->
+    @php
+        $defaultQuarterlyCats = [
+            ['code' => 'Q1', 'title' => 'Quarter 1 (Q1)', 'sub' => 'Apr – Jun'],
+            ['code' => 'Q2', 'title' => 'Quarter 2 (Q2)', 'sub' => 'Jul – Sep'],
+            ['code' => 'Q3', 'title' => 'Quarter 3 (Q3)', 'sub' => 'Oct – Dec'],
+            ['code' => 'Q4', 'title' => 'Quarter 4 (Q4)', 'sub' => 'Jan – Mar'],
+        ];
+        $defaultBiannualCats = [
+            ['code' => 'H1', 'title' => 'Half 1 (H1)', 'sub' => 'Apr – Sep (Mid-Year)'],
+            ['code' => 'H2', 'title' => 'Half 2 (H2)', 'sub' => 'Oct – Mar (Year-End)'],
+        ];
+        $savedQuarterlyCats = json_decode($settingsRaw['appraisal_quarterly_categories'] ?? '[]', true);
+        $savedBiannualCats = json_decode($settingsRaw['appraisal_biannual_categories'] ?? '[]', true);
+        $initialQuarterlyCats = !empty($savedQuarterlyCats) ? $savedQuarterlyCats : $defaultQuarterlyCats;
+        $initialBiannualCats = !empty($savedBiannualCats) ? $savedBiannualCats : $defaultBiannualCats;
+    @endphp
+    <div class="bg-white dark:bg-[#152038] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-5"
+         x-data="{
+             quarterlyCats: @js($initialQuarterlyCats),
+             biannualCats: @js($initialBiannualCats),
+             addQuarterly() {
+                 const n = this.quarterlyCats.length + 1;
+                 this.quarterlyCats.push({ code: 'Q' + n, title: 'Quarter ' + n + ' (Q' + n + ')', sub: '' });
+             },
+             removeQuarterly(idx) {
+                 this.quarterlyCats.splice(idx, 1);
+             },
+             addBiannual() {
+                 const n = this.biannualCats.length + 1;
+                 this.biannualCats.push({ code: 'H' + n, title: 'Half ' + n + ' (H' + n + ')', sub: '' });
+             },
+             removeBiannual(idx) {
+                 this.biannualCats.splice(idx, 1);
+             }
+         }">
+        <input type="hidden" name="appraisal_quarterly_categories" :value="JSON.stringify(quarterlyCats)">
+        <input type="hidden" name="appraisal_biannual_categories" :value="JSON.stringify(biannualCats)">
+
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900/60">
+                    <i class="ph ph-squares-four text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-black text-slate-900 dark:text-white">Review Sub-Categories</h2>
+                    <p class="text-[11px] font-semibold text-slate-400">Add, rename, edit, or delete sub-categories for Quarterly and Bi-Annual Reviews</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Quarterly Sub-Categories -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">Quarterly Reviews</h3>
+                    <button type="button" @click="addQuarterly()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300 cursor-pointer">
+                        + Add Category
+                    </button>
+                </div>
+                <div class="space-y-2">
+                    <template x-for="(item, idx) in quarterlyCats" :key="idx">
+                        <div class="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800">
+                            <input type="text" x-model="item.code" placeholder="Code" class="col-span-2 px-2 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-[#1e2d4d] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                            <input type="text" x-model="item.title" placeholder="Title" class="col-span-5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#1e2d4d] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                            <input type="text" x-model="item.sub" placeholder="Period (e.g. Apr – Jun)" class="col-span-4 px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-[#1e2d4d] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
+                            <button type="button" @click="removeQuarterly(idx)" class="col-span-1 p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg cursor-pointer flex items-center justify-center" title="Delete">
+                                <i class="ph ph-trash text-sm"></i>
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Bi-Annual Sub-Categories -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">Bi-Annual Reviews</h3>
+                    <button type="button" @click="addBiannual()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300 cursor-pointer">
+                        + Add Category
+                    </button>
+                </div>
+                <div class="space-y-2">
+                    <template x-for="(item, idx) in biannualCats" :key="idx">
+                        <div class="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800">
+                            <input type="text" x-model="item.code" placeholder="Code" class="col-span-2 px-2 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-[#1e2d4d] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                            <input type="text" x-model="item.title" placeholder="Title" class="col-span-5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#1e2d4d] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                            <input type="text" x-model="item.sub" placeholder="Period (e.g. Apr – Sep)" class="col-span-4 px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-[#1e2d4d] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
+                            <button type="button" @click="removeBiannual(idx)" class="col-span-1 p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg cursor-pointer flex items-center justify-center" title="Delete">
+                                <i class="ph ph-trash text-sm"></i>
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Save Actions -->
     <div class="flex justify-end pt-2">
         <button type="submit" class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-orange-500/20 transition-all cursor-pointer">
