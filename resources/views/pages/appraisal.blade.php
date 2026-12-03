@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Loops HR - Performance Appraisal Suite', 'breadcrumb' => 'Appraisal System'])
+@extends('layouts.app', ['title' => request('tab') === 'self' ? 'Loops HR - My Appraisals' : 'Loops HR - Team Appraisals', 'breadcrumb' => request('tab') === 'self' ? 'My Appraisals' : 'Team Appraisals'])
 
 @section('content')
 @php
@@ -51,7 +51,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-                Performance Appraisals
+                {{ request('tab') === 'self' ? 'My Appraisals' : 'Team Appraisals' }}
             </h1>
             <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
                 Select an appraisal review track to view evaluation cycles, submission progress, and team rosters.
