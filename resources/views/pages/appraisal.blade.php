@@ -396,16 +396,6 @@
                             </div>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Start Date *</label>
-                        <input type="date" name="start_date" required
-                               class="w-full px-3 py-2 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white">
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">End Date *</label>
-                        <input type="date" name="end_date" required
-                               class="w-full px-3 py-2 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white">
-                    </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
