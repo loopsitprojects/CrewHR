@@ -42,6 +42,10 @@ Route::get('/my-usage-records', [MyUsageRecordsController::class, 'index'])->nam
 
 // Employees Directory
 Route::resource('employees', EmployeeController::class)->names('employee');
+Route::get('/designations', [App\Http\Controllers\DesignationController::class, 'index'])->name('designations.index');
+Route::post('/designations', [App\Http\Controllers\DesignationController::class, 'store'])->name('designations.store');
+Route::put('/designations/{id}', [App\Http\Controllers\DesignationController::class, 'update'])->name('designations.update');
+Route::delete('/designations/{id}', [App\Http\Controllers\DesignationController::class, 'destroy'])->name('designations.destroy');
 
 // Attendance Tracking & Multi-View Engine
 Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendance.index');
