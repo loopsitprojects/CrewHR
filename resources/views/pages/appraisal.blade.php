@@ -64,7 +64,7 @@
                         @click="showCycleModal = true"
                         class="inline-flex items-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-[0.99] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer">
                     <i class="ph-bold ph-plus text-sm"></i>
-                    <span>New Appraisal Cycle</span>
+                    <span>Activate & Send</span>
                 </button>
             </div>
         @endif
@@ -407,8 +407,8 @@
                         <i class="ph ph-calendar-plus text-lg"></i>
                     </div>
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Create Appraisal Cycle</h3>
-                        <p class="text-[11px] text-slate-400 font-medium">Configure review track, fiscal period, and evaluation window</p>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Activate & Send Appraisals</h3>
+                        <p class="text-[11px] text-slate-400 font-medium">Activate a cycle and send designation-matched appraisals to all employees</p>
                     </div>
                 </div>
                 <button type="button" @click="showCycleModal = false" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="ph ph-x text-lg"></i></button>
@@ -437,7 +437,7 @@
                         Cancel
                     </button>
                     <button type="submit" class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-5 py-2 rounded-xl text-xs font-semibold cursor-pointer">
-                        Create Cycle
+                        Activate & Send
                     </button>
                 </div>
             </form>
