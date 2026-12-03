@@ -435,16 +435,28 @@ function cyclePresetForm() {
     $cat = request('category');
     $isQuarterlyCat = $cat === 'quarterly';
     $catTitle = $isQuarterlyCat ? 'Quarterly Reviews' : 'Bi-Annual Reviews';
+    $selectedQuarter = $isQuarterlyCat ? request('quarter', 'all') : 'all';
 
-    $catSelf = ($myAppraisals ?? collect())->filter(function($app) use ($isQuarterlyCat) {
-        return $isQuarterlyCat ? (bool) $app->cycle?->isMidYear() : !$app->cycle?->isMidYear();
+    $matchesQuarter = function($app) use ($isQuarterlyCat, $selectedQuarter) {
+        if (!$isQuarterlyCat || $selectedQuarter === 'all') return true;
+        $q = 'Q1';
+        if ($app->cycle && preg_match('/\b(Q[1-4])\b/i', $app->cycle->name ?? '', $qm)) {
+            $q = strtoupper($qm[1]);
+        }
+        return $q === strtoupper($selectedQuarter);
+    };
+
+    $catSelf = ($myAppraisals ?? collect())->filter(function($app) use ($isQuarterlyCat, $matchesQuarter) {
+        $inCat = $isQuarterlyCat ? (bool) $app->cycle?->isMidYear() : !$app->cycle?->isMidYear();
+        return $inCat && $matchesQuarter($app);
     })->values();
 
     $catCurrent = $catSelf->firstWhere('cycle.status', 'Active') ?? $catSelf->first();
     $catPast = $catCurrent ? $catSelf->reject(fn($a) => $a->id === $catCurrent->id)->values() : collect();
 
-    $catRoster = ($appraisals ?? collect())->filter(function($app) use ($isQuarterlyCat) {
-        return $isQuarterlyCat ? (bool) $app->cycle?->isMidYear() : !$app->cycle?->isMidYear();
+    $catRoster = ($appraisals ?? collect())->filter(function($app) use ($isQuarterlyCat, $matchesQuarter) {
+        $inCat = $isQuarterlyCat ? (bool) $app->cycle?->isMidYear() : !$app->cycle?->isMidYear();
+        return $inCat && $matchesQuarter($app);
     })->values();
 @endphp
 <div class="space-y-6" x-data="{
@@ -470,6 +482,17 @@ function cyclePresetForm() {
             <span class="text-slate-300 dark:text-slate-700">/</span>
             <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{{ $catTitle }}</h1>
         </div>
+
+        @if($isQuarterlyCat)
+            <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 self-start sm:self-auto">
+                @foreach(['all' => 'All Quarters', 'Q1' => 'Q1', 'Q2' => 'Q2', 'Q3' => 'Q3', 'Q4' => 'Q4'] as $qKey => $qLabel)
+                    <a href="{{ route('appraisal.index', array_filter(['category' => 'quarterly', 'quarter' => $qKey === 'all' ? null : $qKey])) }}"
+                       class="px-3 py-1 rounded-lg text-xs font-semibold transition-all {{ $selectedQuarter === $qKey ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+                        {{ $qLabel }}
+                    </a>
+                @endforeach
+            </div>
+        @endif
     </div>
 
     <!-- Tabs & View Toggle -->
