@@ -281,6 +281,21 @@
                 ['code' => 'H2', 'title' => 'Half 2 (H2)', 'sub' => 'Oct – Mar (Year-End)'],
             ];
         }
+        $activeCycleNames = \Modules\Performance\Models\AppraisalCycle::where('status', 'Active')
+            ->whereHas('appraisals')
+            ->pluck('name')
+            ->map(fn($n) => strtoupper($n))
+            ->toArray();
+        $isChipSent = function($code) use ($activeCycleNames) {
+            $c = strtoupper($code);
+            $yr = (string) now()->year;
+            foreach ($activeCycleNames as $name) {
+                if (str_contains($name, $yr) && preg_match('/\b' . preg_quote($c, '/') . '\b/', $name)) {
+                    return true;
+                }
+            }
+            return false;
+        };
     @endphp
     <!-- Quick Send Appraisals by Quarter / Half Chip -->
     <div class="bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-5 shadow-xs space-y-3"
@@ -307,28 +322,30 @@
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
             @foreach($qsQuarterly as $qChip)
+                @php $qSent = $isChipSent($qChip['code']); @endphp
                 <button type="button"
                         @click="openQuickSend('{{ $qChip['code'] }}', 'quarterly', '{{ addslashes($qChip['sub'] ?? '') }}')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white dark:bg-blue-950/50 dark:hover:bg-blue-600 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 transition-all cursor-pointer">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer {{ $qSent ? 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white dark:bg-emerald-950/50 dark:hover:bg-emerald-600 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700' : 'bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white dark:bg-blue-950/50 dark:hover:bg-blue-600 dark:text-blue-300 border-blue-200/80 dark:border-blue-800/60' }}">
                     <span>{{ $qChip['code'] }}</span>
                     @if(!empty($qChip['sub']))
                         <span class="opacity-75 font-medium">&middot; {{ $qChip['sub'] }}</span>
                     @endif
-                    <i class="ph-bold ph-paper-plane-tilt text-xs ml-0.5"></i>
+                    <i class="ph-bold {{ $qSent ? 'ph-check-circle' : 'ph-paper-plane-tilt' }} text-xs ml-0.5"></i>
                 </button>
             @endforeach
 
             <span class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block"></span>
 
             @foreach($qsBiannual as $hChip)
+                @php $hSent = $isChipSent($hChip['code']); @endphp
                 <button type="button"
                         @click="openQuickSend('{{ $hChip['code'] }}', 'biannual', '{{ addslashes($hChip['sub'] ?? '') }}')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white dark:bg-indigo-950/50 dark:hover:bg-indigo-600 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60 transition-all cursor-pointer">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer {{ $hSent ? 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white dark:bg-emerald-950/50 dark:hover:bg-emerald-600 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700' : 'bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white dark:bg-indigo-950/50 dark:hover:bg-indigo-600 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-800/60' }}">
                     <span>{{ $hChip['code'] }}</span>
                     @if(!empty($hChip['sub']))
                         <span class="opacity-75 font-medium">&middot; {{ $hChip['sub'] }}</span>
                     @endif
-                    <i class="ph-bold ph-paper-plane-tilt text-xs ml-0.5"></i>
+                    <i class="ph-bold {{ $hSent ? 'ph-check-circle' : 'ph-paper-plane-tilt' }} text-xs ml-0.5"></i>
                 </button>
             @endforeach
         </div>
