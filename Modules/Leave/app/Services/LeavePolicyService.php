@@ -209,7 +209,20 @@ class LeavePolicyService
             ]);
         }
 
-        // 3. Medical / Sick Leave Rule: > 3 days requires Medical Certificate
+        // 3. Medical / Sick Leave Rules:
+        //    a) Can only be applied for today or previous days
+        //    b) > 3 days requires Medical Certificate
+        if ($typeCode === 'MEDICAL') {
+            $today = Carbon::today();
+            $start = Carbon::parse($data['start_date'])->startOfDay();
+            $end = Carbon::parse($data['end_date'])->startOfDay();
+            if ($start->gt($today) || $end->gt($today)) {
+                throw ValidationException::withMessages([
+                    'start_date' => 'Medical leave can only be applied for today or previous days.',
+                ]);
+            }
+        }
+
         if ($typeCode === 'MEDICAL' && $workingDays > 3) {
             $hasCertificate = !empty($data['medical_certificate_file']) || !empty($data['medical_certificate_path']);
             if (!$hasCertificate) {
