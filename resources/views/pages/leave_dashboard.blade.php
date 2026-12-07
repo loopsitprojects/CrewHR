@@ -1336,7 +1336,7 @@
                 <div class="bg-white dark:bg-[#111927] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] flex flex-col space-y-3">
                     <div class="flex items-center justify-between shrink-0">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-100 dark:border-amber-500/20">
+                            <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-500/20">
                                 <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
                             </div>
                             <div>
@@ -1344,7 +1344,7 @@
                                 <p class="text-[10px] text-slate-500 dark:text-slate-300 font-medium">Self-evaluations due</p>
                             </div>
                         </div>
-                        <span class="bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200/80 dark:border-amber-500/20 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <span class="bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-500/20 text-[10px] font-bold px-2 py-0.5 rounded-full">
                             {{ $pendingSelfAppraisals->count() }}
                         </span>
                     </div>
@@ -1357,13 +1357,13 @@
                                         {{ $pendingAppraisal->cycle->name ?? 'Performance Review' }}
                                     </div>
                                     @if(!empty($pendingAppraisal->cycle?->self_eval_deadline))
-                                        <div class="text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-0.5">
+                                        <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
                                             Due: {{ \Carbon\Carbon::parse($pendingAppraisal->cycle->self_eval_deadline)->format('d M Y') }}
                                         </div>
                                     @endif
                                 </div>
                                 <a href="{{ route('appraisal.show', $pendingAppraisal->id) }}"
-                                   class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition-colors">
+                                   class="shrink-0 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold transition-colors">
                                     Submit &rarr;
                                 </a>
                             </div>
