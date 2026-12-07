@@ -233,7 +233,7 @@
                 @endif
 
                 <!-- Group 2: EMPLOYEES & WORKFORCE SUITE -->
-                @if(($isModuleActive('Employee') && $canAccess('Employee')) || ($isModuleActive('Attendance') && $canAccess('Attendance')))
+                @if($isModuleActive('Employee') && $canAccess('Employee'))
                 @php $isEmployeesActive = request()->routeIs('employee.*', 'attendance.*'); @endphp
                 <div>
                     <button type="button" 
@@ -256,6 +256,16 @@
                             <i data-lucide="contact" class="w-3.5 h-3.5 shrink-0 text-indigo-400 dark:text-cyan-400"></i>
                             <span x-show="!sidebarCollapsed" x-cloak class="truncate">Employee Directory</span>
                             @if(request()->routeIs('employee.*'))
+                                <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
+                            @endif
+                        </a>
+                        <a href="{{ route('departments.index') }}" 
+                            title="Departments"
+                            :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
+                            class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('departments.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0 text-sky-400"></i>
+                            <span x-show="!sidebarCollapsed" x-cloak class="truncate">Departments</span>
+                            @if(request()->routeIs('departments.*'))
                                 <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
                             @endif
                         </a>

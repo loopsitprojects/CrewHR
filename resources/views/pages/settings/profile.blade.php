@@ -97,6 +97,11 @@
                     <input type="text" name="name" value="{{ old('name', $user->name ?? '') }}" class="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d] text-slate-900 dark:text-white rounded-xl text-xs font-bold p-2.5 focus:ring-2 focus:ring-rose-500/20" required>
                     @error('name') <span class="text-rose-500 text-[10px] mt-1 block">{{ $message }}</span> @enderror
                 </div>
+                <div>
+                    <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1">Username</label>
+                    <input type="text" name="username" value="{{ old('username', $user->username ?? '') }}" placeholder="e.g. shimal_f" class="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d] text-slate-900 dark:text-white rounded-xl text-xs font-bold p-2.5 focus:ring-2 focus:ring-rose-500/20">
+                    @error('username') <span class="text-rose-500 text-[10px] mt-1 block">{{ $message }}</span> @enderror
+                </div>
 
                 <div>
                     <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1">Email Address *</label>

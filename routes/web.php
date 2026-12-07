@@ -42,6 +42,12 @@ Route::get('/my-usage-records', [MyUsageRecordsController::class, 'index'])->nam
 
 // Employees Directory
 Route::resource('employees', EmployeeController::class)->names('employee');
+
+// Departments Submodule
+Route::get('/departments', [\App\Http\Controllers\DepartmentController::class, 'index'])->name('departments.index');
+Route::post('/departments', [\App\Http\Controllers\DepartmentController::class, 'store'])->name('departments.store');
+Route::put('/departments/{id}', [\App\Http\Controllers\DepartmentController::class, 'update'])->name('departments.update');
+Route::delete('/departments/{id}', [\App\Http\Controllers\DepartmentController::class, 'destroy'])->name('departments.destroy');
 Route::get('/designations', [App\Http\Controllers\DesignationController::class, 'index'])->name('designations.index');
 Route::post('/designations', [App\Http\Controllers\DesignationController::class, 'store'])->name('designations.store');
 Route::put('/designations/{id}', [App\Http\Controllers\DesignationController::class, 'update'])->name('designations.update');

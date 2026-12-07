@@ -7,6 +7,25 @@
     <a href="{{ route('employee.show', $employee->id) }}" class="text-slate-500 hover:text-blue-600 transition-colors">{{ $employee->user->name ?? 'Profile' }}</a>
     <span class="text-slate-300">/</span>
     <span class="text-blue-600 font-black">Edit Profile</span>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form select').forEach((select) => {
+        if (select.previousElementSibling && select.previousElementSibling.tagName === 'INPUT') return;
+        const search = document.createElement('input');
+        search.type = 'text';
+        search.placeholder = 'Search...';
+        search.className = 'w-full mb-1.5 h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
+        search.addEventListener('input', () => {
+            const q = search.value.toLowerCase();
+            Array.from(select.options).forEach((opt) => {
+                if (opt.value === '') { opt.hidden = false; return; }
+                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+            });
+        });
+        select.parentNode.insertBefore(search, select);
+    });
+});
+</script>
 @endsection
 
 @section('header_left')
@@ -20,6 +39,25 @@
             {{ $employee->user->name ?? 'Employee' }} &bull; {{ $employee->employee_id_number ?? $employee->employee_id }} &bull; {{ $employee->designation->name ?? 'Staff' }}
         </span>
     </div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form select').forEach((select) => {
+        if (select.previousElementSibling && select.previousElementSibling.tagName === 'INPUT') return;
+        const search = document.createElement('input');
+        search.type = 'text';
+        search.placeholder = 'Search...';
+        search.className = 'w-full mb-1.5 h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
+        search.addEventListener('input', () => {
+            const q = search.value.toLowerCase();
+            Array.from(select.options).forEach((opt) => {
+                if (opt.value === '') { opt.hidden = false; return; }
+                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+            });
+        });
+        select.parentNode.insertBefore(search, select);
+    });
+});
+</script>
 @endsection
 
 @section('header_actions')
@@ -30,6 +68,25 @@
         <i class="ph ph-floppy-disk text-sm"></i>
         <span>Update Profile & Save</span>
     </button>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form select').forEach((select) => {
+        if (select.previousElementSibling && select.previousElementSibling.tagName === 'INPUT') return;
+        const search = document.createElement('input');
+        search.type = 'text';
+        search.placeholder = 'Search...';
+        search.className = 'w-full mb-1.5 h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
+        search.addEventListener('input', () => {
+            const q = search.value.toLowerCase();
+            Array.from(select.options).forEach((opt) => {
+                if (opt.value === '') { opt.hidden = false; return; }
+                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+            });
+        });
+        select.parentNode.insertBefore(search, select);
+    });
+});
+</script>
 @endsection
 
 @php
@@ -1082,4 +1139,23 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form select').forEach((select) => {
+        if (select.previousElementSibling && select.previousElementSibling.tagName === 'INPUT') return;
+        const search = document.createElement('input');
+        search.type = 'text';
+        search.placeholder = 'Search...';
+        search.className = 'w-full mb-1.5 h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
+        search.addEventListener('input', () => {
+            const q = search.value.toLowerCase();
+            Array.from(select.options).forEach((opt) => {
+                if (opt.value === '') { opt.hidden = false; return; }
+                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+            });
+        });
+        select.parentNode.insertBefore(search, select);
+    });
+});
+</script>
 @endsection

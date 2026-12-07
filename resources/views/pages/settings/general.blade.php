@@ -225,8 +225,3 @@
     @csrf
     <input type="hidden" name="type" value="icon">
 </form>
-
-<!-- 3. Organization Departments & Structure -->
-<div id="organization-departments" class="pt-2">
-    @include('pages.settings.partials.departments_content')
-</div>

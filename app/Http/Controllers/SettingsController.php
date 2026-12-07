@@ -205,6 +205,7 @@ class SettingsController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
+            'username' => 'nullable|string|max:50|alpha_dash|unique:users,username,' . $user->id,
             'email' => 'required|email|unique:users,email,' . $user->id,
             'phone_number' => 'nullable|string|max:50',
             'emergency_contact' => 'nullable|string|max:100',
@@ -223,6 +224,7 @@ class SettingsController extends Controller
 
         $user->update([
             'name' => $request->name,
+            'username' => $request->username ?: null,
             'email' => $request->email,
         ]);
 

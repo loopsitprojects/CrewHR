@@ -4,7 +4,7 @@
     "Approvals": true,
     "Analytics": true,
     "Attendance": true,
-    "Payroll": true,
+    "Payroll": false,
     "Recruitment": false,
     "Performance": true,
     "Organization": false
