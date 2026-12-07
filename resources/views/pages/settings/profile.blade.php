@@ -250,9 +250,9 @@
             </div>
 
             <div class="pt-2 flex justify-end">
-                <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-rose-500/20 transition-all cursor-pointer">
+                <button type="submit" id="saveProfileBtn" onclick="const f=this.closest('form'); if(f.checkValidity()){ this.disabled=true; this.querySelector('.btn-label').textContent='Saving...'; f.submit(); }" class="bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-rose-500/20 transition-all cursor-pointer">
                     <i class="ph ph-floppy-disk text-sm"></i>
-                    <span>Save Profile Information</span>
+                    <span class="btn-label">Save Profile Information</span>
                 </button>
             </div>
         </form>
