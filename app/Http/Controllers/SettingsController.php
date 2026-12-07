@@ -222,11 +222,14 @@ class SettingsController extends Controller
             'profile_picture_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
         ]);
 
-        $user->update([
+        $userData = [
             'name' => $request->name,
-            'username' => $request->username ?: null,
             'email' => $request->email,
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'username')) {
+            $userData['username'] = $request->username ?: null;
+        }
+        $user->update($userData);
 
         if ($request->hasFile('profile_picture_file') && $user->employee) {
             $path = $request->file('profile_picture_file')->store('profile_pictures', 'public');
