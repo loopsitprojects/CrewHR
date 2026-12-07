@@ -281,11 +281,23 @@
                 ['code' => 'H2', 'title' => 'Half 2 (H2)', 'sub' => 'Oct – Mar (Year-End)'],
             ];
         }
-        $activeCycleNames = \Modules\Performance\Models\AppraisalCycle::where('status', 'Active')
+        $activeCyclesWithAppraisals = \Modules\Performance\Models\AppraisalCycle::where('status', 'Active')
             ->whereHas('appraisals')
+            ->with(['appraisals' => fn($q) => $q->select('id', 'cycle_id', 'template_id')->with('template:id,title')])
+            ->get();
+        $activeCycleNames = $activeCyclesWithAppraisals
             ->pluck('name')
             ->map(fn($n) => strtoupper($n))
             ->toArray();
+        $sentTemplateSummary = $activeCyclesWithAppraisals->flatMap(function($cycle) {
+            return $cycle->appraisals->groupBy('template_id')->map(function($group) use ($cycle) {
+                return [
+                    'cycle' => $cycle->name,
+                    'template' => $group->first()->template->title ?? 'Default Template',
+                    'count' => $group->count(),
+                ];
+            });
+        })->values();
         $isChipSent = function($code) use ($activeCycleNames) {
             $c = strtoupper($code);
             $yr = (string) now()->year;
@@ -349,6 +361,19 @@
                 </button>
             @endforeach
         </div>
+
+        @if($sentTemplateSummary->isNotEmpty())
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-semibold text-slate-500 dark:text-slate-400">Sent templates:</span>
+                @foreach($sentTemplateSummary as $item)
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 font-medium">
+                        <i class="ph-bold ph-file-text text-xs"></i>
+                        <span>{{ $item['template'] }}</span>
+                        <span class="font-bold">({{ $item['count'] }})</span>
+                    </span>
+                @endforeach
+            </div>
+        @endif
 
         <!-- Quick Send Confirmation Modal -->
         <div x-show="showQuickSendModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
