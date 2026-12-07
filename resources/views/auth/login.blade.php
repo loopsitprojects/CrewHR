@@ -151,14 +151,14 @@
 
                 <!-- Manager (Amber Dot) -->
                 <button type="button" 
-                        @click="loginVal = 'arosh'" 
-                        :class="loginVal === 'arosh' ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-50/60 dark:bg-amber-500/10' : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 hover:bg-slate-100/80 dark:bg-[#0c1322] dark:hover:bg-[#141e33]'"
+                        @click="loginVal = 'madara'" 
+                        :class="loginVal === 'madara' ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-50/60 dark:bg-amber-500/10' : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 hover:bg-slate-100/80 dark:bg-[#0c1322] dark:hover:bg-[#141e33]'"
                         class="p-2.5 rounded-xl border text-left transition-all cursor-pointer group shadow-2xs">
                     <div class="flex items-center gap-1.5 mb-1">
                         <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
                         <span class="font-extrabold text-slate-900 dark:text-slate-100 text-xs">Manager</span>
                     </div>
-                    <span class="text-[10px] text-slate-500 dark:text-slate-400 block truncate font-mono">arosh / arosh@loopshr.com</span>
+                    <span class="text-[10px] text-slate-500 dark:text-slate-400 block truncate font-mono">madara / madara@loopsintegrated.com</span>
                 </button>
 
                 <!-- Employee (Emerald Dot) -->
