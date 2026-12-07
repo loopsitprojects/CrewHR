@@ -434,27 +434,58 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5" x-data="{
+                    desSearch: '',
+                    allDesignations: @js($designations->map(fn($d) => ['id' => (string)$d->id, 'name' => $d->name])->values()),
+                    get searchResults() {
+                        const q = this.desSearch.toLowerCase().trim();
+                        if (!q) return [];
+                        return this.allDesignations.filter(d => d.name.toLowerCase().includes(q) && !editForm.designation_ids.includes(d.id));
+                    },
+                    addDes(id) {
+                        if (!editForm.designation_ids.includes(id)) editForm.designation_ids.push(id);
+                        this.desSearch = '';
+                    },
+                    removeDes(id) {
+                        editForm.designation_ids = editForm.designation_ids.filter(i => i !== id);
+                    },
+                    getDesName(id) {
+                        const found = this.allDesignations.find(d => d.id === String(id));
+                        return found ? found.name : id;
+                    }
+                }">
                     <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Target Designations (Select Multiple)</label>
-                        <div class="max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 bg-slate-50/80 dark:bg-slate-800/60 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                            @foreach($designations as $des)
-                                <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-800 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                    <input type="checkbox" name="designation_ids[]" value="{{ $des->id }}" x-model="editForm.designation_ids" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                                    <span class="truncate">{{ $des->name }}</span>
-                                </label>
-                            @endforeach
+                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Search & Add Designations</label>
+                        <div class="relative">
+                            <input type="text" x-model="desSearch" placeholder="Type to search designations..."
+                                   class="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/25">
+                            <div x-show="searchResults.length > 0" x-cloak
+                                 class="mt-1.5 max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-[#111927] shadow-lg divide-y divide-slate-100 dark:divide-slate-800">
+                                <template x-for="d in searchResults" :key="d.id">
+                                    <button type="button" @click="addDes(d.id)"
+                                            class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-between cursor-pointer">
+                                        <span x-text="d.name"></span>
+                                        <span class="text-[10px] text-blue-600 dark:text-blue-400 font-bold">+ Add</span>
+                                    </button>
+                                </template>
+                            </div>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Target Department (Optional)</label>
-                        <select name="department_id" x-model="editForm.department_id" class="w-full border-slate-200 dark:border-slate-700 rounded-xl p-3 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold">
-                            <option value="">Any Department</option>
-                            @foreach($departments as $dept)
-                                <option value="{{ $dept->id }}">{{ $dept->name }}</option>
-                            @endforeach
-                        </select>
+                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Added Designations (<span x-text="editForm.designation_ids.length"></span>)</label>
+                        <div class="min-h-[42px] border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 bg-slate-50/80 dark:bg-slate-800/60 flex flex-wrap gap-1.5 items-start">
+                            <template x-if="editForm.designation_ids.length === 0">
+                                <span class="text-xs text-slate-400 font-normal">No designations added yet. Search on the left to add.</span>
+                            </template>
+                            <template x-for="id in editForm.designation_ids" :key="id">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60">
+                                    <input type="hidden" name="designation_ids[]" :value="id">
+                                    <span x-text="getDesName(id)"></span>
+                                    <button type="button" @click="removeDes(id)" class="text-blue-500 hover:text-rose-500 cursor-pointer">&times;</button>
+                                </span>
+                            </template>
+                        </div>
                     </div>
                 </div>
 
@@ -617,27 +648,59 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5" x-data="{
+                    desSearch: '',
+                    selectedIds: [],
+                    allDesignations: @js($designations->map(fn($d) => ['id' => (string)$d->id, 'name' => $d->name])->values()),
+                    get searchResults() {
+                        const q = this.desSearch.toLowerCase().trim();
+                        if (!q) return [];
+                        return this.allDesignations.filter(d => d.name.toLowerCase().includes(q) && !this.selectedIds.includes(d.id));
+                    },
+                    addDes(id) {
+                        if (!this.selectedIds.includes(id)) this.selectedIds.push(id);
+                        this.desSearch = '';
+                    },
+                    removeDes(id) {
+                        this.selectedIds = this.selectedIds.filter(i => i !== id);
+                    },
+                    getDesName(id) {
+                        const found = this.allDesignations.find(d => d.id === String(id));
+                        return found ? found.name : id;
+                    }
+                }">
                     <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Target Designations (Select Multiple)</label>
-                        <div class="max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 bg-slate-50/80 dark:bg-slate-800/60 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                            @foreach($designations as $des)
-                                <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-800 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                    <input type="checkbox" name="designation_ids[]" value="{{ $des->id }}" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                                    <span class="truncate">{{ $des->name }}</span>
-                                </label>
-                            @endforeach
+                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Search & Add Designations</label>
+                        <div class="relative">
+                            <input type="text" x-model="desSearch" placeholder="Type to search designations..."
+                                   class="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/25">
+                            <div x-show="searchResults.length > 0" x-cloak
+                                 class="mt-1.5 max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-[#111927] shadow-lg divide-y divide-slate-100 dark:divide-slate-800">
+                                <template x-for="d in searchResults" :key="d.id">
+                                    <button type="button" @click="addDes(d.id)"
+                                            class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-between cursor-pointer">
+                                        <span x-text="d.name"></span>
+                                        <span class="text-[10px] text-blue-600 dark:text-blue-400 font-bold">+ Add</span>
+                                    </button>
+                                </template>
+                            </div>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Target Department (Optional)</label>
-                        <select name="department_id" class="w-full border-slate-200 dark:border-slate-700 rounded-xl p-3 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold">
-                            <option value="">Any Department</option>
-                            @foreach($departments as $dept)
-                                <option value="{{ $dept->id }}">{{ $dept->name }}</option>
-                            @endforeach
-                        </select>
+                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Added Designations (<span x-text="selectedIds.length"></span>)</label>
+                        <div class="min-h-[42px] border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 bg-slate-50/80 dark:bg-slate-800/60 flex flex-wrap gap-1.5 items-start">
+                            <template x-if="selectedIds.length === 0">
+                                <span class="text-xs text-slate-400 font-normal">No designations added yet. Search on the left to add.</span>
+                            </template>
+                            <template x-for="id in selectedIds" :key="id">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60">
+                                    <input type="hidden" name="designation_ids[]" :value="id">
+                                    <span x-text="getDesName(id)"></span>
+                                    <button type="button" @click="removeDes(id)" class="text-blue-500 hover:text-rose-500 cursor-pointer">&times;</button>
+                                </span>
+                            </template>
+                        </div>
                     </div>
                 </div>
 
