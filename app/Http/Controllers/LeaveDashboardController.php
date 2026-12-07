@@ -47,6 +47,7 @@ class LeaveDashboardController extends Controller
 
         $leaveBalances = EmployeeLeaveBalance::with('leaveType')
             ->where('employee_id', $employee->id ?? 1)
+            ->where('year', $year)
             ->whereHas('leaveType', function($q) {
                 $q->where('is_active', true);
             })
