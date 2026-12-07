@@ -33,7 +33,7 @@ class ApprovalController extends Controller
 
         $role = match($activeEmployee->system_role ?? '') {
             'HR Lead' => 'HR Lead',
-            'Manager (Team Approvals)', 'HOD / Manager' => 'HOD / Manager',
+            'Manager', 'Manager (Team Approvals)', 'HOD / Manager' => 'HOD / Manager',
             'Super (Admin)', 'Super Admin' => 'Super (Admin)',
             default => 'Employee',
         };
@@ -42,7 +42,7 @@ class ApprovalController extends Controller
             $sessionRole = session('current_role');
             $role = match($sessionRole) {
                 'HR Lead' => 'HR Lead',
-                'Manager (Team Approvals)', 'HOD / Manager' => 'HOD / Manager',
+                'Manager', 'Manager (Team Approvals)', 'HOD / Manager' => 'HOD / Manager',
                 'Employee' => 'Employee',
                 default => 'Super (Admin)',
             };
@@ -226,7 +226,7 @@ class ApprovalController extends Controller
             $sessionRole = session('current_role');
             $role = match($sessionRole) {
                 'HR Lead' => 'HR Lead',
-                'Manager (Team Approvals)', 'HOD / Manager' => 'HOD / Manager',
+                'Manager', 'Manager (Team Approvals)', 'HOD / Manager' => 'HOD / Manager',
                 'Employee' => 'Employee',
                 default => 'Super (Admin)',
             };
@@ -311,7 +311,7 @@ class ApprovalController extends Controller
             $sessionRole = session('current_role');
             $role = match($sessionRole) {
                 'HR Lead' => 'HR Lead',
-                'Manager (Team Approvals)', 'HOD / Manager' => 'HOD / Manager',
+                'Manager', 'Manager (Team Approvals)', 'HOD / Manager' => 'HOD / Manager',
                 'Employee' => 'Employee',
                 default => 'Super (Admin)',
             };
