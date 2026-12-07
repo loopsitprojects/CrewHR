@@ -1355,10 +1355,14 @@ class AppraisalController extends Controller
         $request->validate([
             'code' => 'required|string|max:20',
             'category' => 'required|in:quarterly,biannual',
+            'year' => 'nullable|integer|min:2020|max:2100',
+            'performance_period' => 'nullable|string|max:100',
+            'self_eval_deadline' => 'nullable|date',
+            'manager_eval_deadline' => 'nullable|date',
         ]);
 
         $code = strtoupper($request->code);
-        $year = $request->input('year', now()->year);
+        $year = (int) $request->input('year', now()->year);
         $cycleType = $request->category === 'quarterly' ? 'mid_year' : 'year_end';
         $cycleName = "FY {$year}/" . ($year + 1) . " {$code} Performance Review";
 
@@ -1368,16 +1372,22 @@ class AppraisalController extends Controller
                 'cycle_type' => $cycleType,
                 'financial_year' => "FY {$year}/" . ($year + 1),
                 'review_period' => $cycleType === 'mid_year' ? 'Mid-Year' : 'Year-End',
+                'performance_period' => $request->input('performance_period'),
                 'start_date' => now()->toDateString(),
-                'end_date' => now()->addMonth()->toDateString(),
+                'end_date' => $request->input('manager_eval_deadline') ?: now()->addMonth()->toDateString(),
+                'self_eval_deadline' => $request->input('self_eval_deadline') ?: now()->addDays(14)->toDateString(),
+                'manager_eval_deadline' => $request->input('manager_eval_deadline') ?: now()->addDays(28)->toDateString(),
                 'allow_increments' => $cycleType === 'year_end',
                 'status' => 'Active',
             ]
         );
 
-        if ($cycle->status !== 'Active') {
-            $cycle->update(['status' => 'Active']);
-        }
+        $cycle->update(array_filter([
+            'status' => 'Active',
+            'performance_period' => $request->input('performance_period') ?: null,
+            'self_eval_deadline' => $request->input('self_eval_deadline') ?: null,
+            'manager_eval_deadline' => $request->input('manager_eval_deadline') ?: null,
+        ], fn($v) => $v !== null));
 
         $count = self::initializeAppraisalsForActiveEmployees($cycle);
 

@@ -262,40 +262,128 @@
     </div>
 
     @if(in_array($role, ['Super Admin', 'HR Lead']) && request('tab') !== 'self')
+    @php
+        $qsQuarterlyJson = \Illuminate\Support\Facades\DB::table('settings')->where('key', 'appraisal_quarterly_categories')->value('value');
+        $qsBiannualJson = \Illuminate\Support\Facades\DB::table('settings')->where('key', 'appraisal_biannual_categories')->value('value');
+        $qsQuarterly = json_decode($qsQuarterlyJson ?: '[]', true);
+        if (empty($qsQuarterly)) {
+            $qsQuarterly = [
+                ['code' => 'Q1', 'title' => 'Quarter 1 (Q1)', 'sub' => 'Apr – Jun'],
+                ['code' => 'Q2', 'title' => 'Quarter 2 (Q2)', 'sub' => 'Jul – Sep'],
+                ['code' => 'Q3', 'title' => 'Quarter 3 (Q3)', 'sub' => 'Oct – Dec'],
+                ['code' => 'Q4', 'title' => 'Quarter 4 (Q4)', 'sub' => 'Jan – Mar'],
+            ];
+        }
+        $qsBiannual = json_decode($qsBiannualJson ?: '[]', true);
+        if (empty($qsBiannual)) {
+            $qsBiannual = [
+                ['code' => 'H1', 'title' => 'Half 1 (H1)', 'sub' => 'Apr – Sep (Mid-Year)'],
+                ['code' => 'H2', 'title' => 'Half 2 (H2)', 'sub' => 'Oct – Mar (Year-End)'],
+            ];
+        }
+    @endphp
     <!-- Quick Send Appraisals by Quarter / Half Chip -->
-    <div class="bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-5 shadow-xs space-y-3">
+    <div class="bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-5 shadow-xs space-y-3"
+         x-data="{
+             showQuickSendModal: false,
+             qsCode: '',
+             qsCategory: 'quarterly',
+             qsPeriod: '',
+             qsYear: '{{ now()->year }}',
+             qsSelfDeadline: '{{ now()->addDays(14)->toDateString() }}',
+             qsManagerDeadline: '{{ now()->addDays(28)->toDateString() }}',
+             openQuickSend(code, category, period) {
+                 this.qsCode = code;
+                 this.qsCategory = category;
+                 this.qsPeriod = period;
+                 this.showQuickSendModal = true;
+             }
+         }">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">Quick Send Appraisals</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Click any period chip to send designation-matched appraisal templates to all employees.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Select a period chip to set submission deadlines and send designation-matched templates to all employees.</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-            @foreach(['Q1', 'Q2', 'Q3', 'Q4'] as $qChip)
-                <form method="POST" action="{{ route('appraisal.cycles.quick-send') }}" onsubmit="return confirm('Send {{ $qChip }} ({{ now()->year }}) appraisals to all employees based on their designation templates?');">
-                    @csrf
-                    <input type="hidden" name="code" value="{{ $qChip }}">
-                    <input type="hidden" name="category" value="quarterly">
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white dark:bg-blue-950/50 dark:hover:bg-blue-600 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 transition-all cursor-pointer">
-                        <span>{{ $qChip }}</span>
-                        <i class="ph-bold ph-paper-plane-tilt text-xs"></i>
-                    </button>
-                </form>
+            @foreach($qsQuarterly as $qChip)
+                <button type="button"
+                        @click="openQuickSend('{{ $qChip['code'] }}', 'quarterly', '{{ addslashes($qChip['sub'] ?? '') }}')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white dark:bg-blue-950/50 dark:hover:bg-blue-600 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 transition-all cursor-pointer">
+                    <span>{{ $qChip['code'] }}</span>
+                    @if(!empty($qChip['sub']))
+                        <span class="opacity-75 font-medium">&middot; {{ $qChip['sub'] }}</span>
+                    @endif
+                    <i class="ph-bold ph-paper-plane-tilt text-xs ml-0.5"></i>
+                </button>
             @endforeach
 
             <span class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block"></span>
 
-            @foreach(['H1', 'H2'] as $hChip)
-                <form method="POST" action="{{ route('appraisal.cycles.quick-send') }}" onsubmit="return confirm('Send {{ $hChip }} ({{ now()->year }}) Bi-Annual appraisals to all employees based on their designation templates?');">
-                    @csrf
-                    <input type="hidden" name="code" value="{{ $hChip }}">
-                    <input type="hidden" name="category" value="biannual">
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white dark:bg-indigo-950/50 dark:hover:bg-indigo-600 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60 transition-all cursor-pointer">
-                        <span>{{ $hChip }}</span>
-                        <i class="ph-bold ph-paper-plane-tilt text-xs"></i>
-                    </button>
-                </form>
+            @foreach($qsBiannual as $hChip)
+                <button type="button"
+                        @click="openQuickSend('{{ $hChip['code'] }}', 'biannual', '{{ addslashes($hChip['sub'] ?? '') }}')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white dark:bg-indigo-950/50 dark:hover:bg-indigo-600 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60 transition-all cursor-pointer">
+                    <span>{{ $hChip['code'] }}</span>
+                    @if(!empty($hChip['sub']))
+                        <span class="opacity-75 font-medium">&middot; {{ $hChip['sub'] }}</span>
+                    @endif
+                    <i class="ph-bold ph-paper-plane-tilt text-xs ml-0.5"></i>
+                </button>
             @endforeach
+        </div>
+
+        <!-- Quick Send Confirmation Modal -->
+        <div x-show="showQuickSendModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+            <div @click.away="showQuickSendModal = false" class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">
+                            Send <span x-text="qsCode"></span> Appraisals
+                        </h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400" x-text="qsPeriod ? ('Period: ' + qsPeriod) : 'Designation-matched templates'"></p>
+                    </div>
+                    <button type="button" @click="showQuickSendModal = false" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="ph ph-x text-lg"></i></button>
+                </div>
+
+                <form method="POST" action="{{ route('appraisal.cycles.quick-send') }}" class="space-y-4 text-xs font-semibold">
+                    @csrf
+                    <input type="hidden" name="code" :value="qsCode">
+                    <input type="hidden" name="category" :value="qsCategory">
+                    <input type="hidden" name="performance_period" :value="qsPeriod">
+
+                    <div>
+                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Year</label>
+                        <select name="year" x-model="qsYear" class="w-full px-3 py-2 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white">
+                            @for($y = now()->year - 1; $y <= now()->year + 2; $y++)
+                                <option value="{{ $y }}">{{ $y }}</option>
+                            @endfor
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Self-Eval Deadline</label>
+                            <input type="date" name="self_eval_deadline" x-model="qsSelfDeadline" required
+                                   class="w-full px-3 py-2 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Manager Deadline</label>
+                            <input type="date" name="manager_eval_deadline" x-model="qsManagerDeadline" required
+                                   class="w-full px-3 py-2 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white">
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50 text-[11px] text-blue-700 dark:text-blue-300 font-medium">
+                        Each active employee will automatically receive the template mapped to their designation in <strong>Appraisal Templates</strong>.
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button type="button" @click="showQuickSendModal = false" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                        <button type="submit" class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-4 py-2 rounded-xl cursor-pointer">Send Appraisals</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
     @endif
