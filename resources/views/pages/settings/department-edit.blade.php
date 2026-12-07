@@ -94,32 +94,113 @@
                         <input type="text" name="code" value="{{ old('code', $department->code) }}" class="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d] text-slate-900 dark:text-white rounded-xl text-xs font-bold uppercase p-3 focus:ring-2 focus:ring-indigo-500/20" required>
                     </div>
 
-                    <div>
+                    @php
+                        $deptStaffList = $department->employees->map(fn($e) => [
+                            'id' => $e->id,
+                            'name' => $e->user->name ?? ('Employee #' . $e->id),
+                            'designation' => $e->designation->name ?? 'Staff',
+                            'is_manager' => $e->system_role === 'Manager (Team Approvals)',
+                        ])->values();
+                        $initialHod = $department->employees->first(fn($e) => $department->hod_name && ($e->user->name ?? '') === $department->hod_name);
+                    @endphp
+
+                    <div x-data="{
+                        open: false,
+                        q: '',
+                        staff: @js($deptStaffList),
+                        selectedId: '{{ $initialHod?->id ?? '' }}',
+                        get selectedLabel() {
+                            const f = this.staff.find(s => s.id == this.selectedId);
+                            return f ? (f.name + ' (' + f.designation + ')') : '-- Select HOD from Department --';
+                        },
+                        get filtered() {
+                            if (!this.q) return this.staff;
+                            const s = this.q.toLowerCase();
+                            return this.staff.filter(i => (i.name + ' ' + i.designation).toLowerCase().includes(s));
+                        }
+                    }" @click.away="open = false" class="relative">
                         <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Head of Department (HOD)</label>
-                        <select name="hod_employee_id" class="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d] text-slate-900 dark:text-white rounded-xl text-xs font-bold p-3 focus:ring-2 focus:ring-indigo-500/20">
-                            <option value="">-- Select HOD from Department --</option>
-                            @foreach($department->employees as $emp)
-                                <option value="{{ $emp->id }}" {{ ($department->hod_name && ($emp->user->name ?? '') === $department->hod_name) ? 'selected' : '' }}>
-                                    {{ $emp->user->name ?? 'Employee #' . $emp->id }} ({{ $emp->designation->name ?? 'Staff' }})
-                                </option>
-                            @endforeach
-                        </select>
+                        <input type="hidden" name="hod_employee_id" :value="selectedId">
+                        <button type="button" @click="open = !open" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d] text-slate-900 dark:text-white rounded-xl text-xs font-bold p-3 flex items-center justify-between text-left cursor-pointer">
+                            <span class="truncate" x-text="selectedLabel"></span>
+                            <span class="text-slate-400 text-[10px]">&#9662;</span>
+                        </button>
+                        <div x-show="open" x-cloak class="absolute z-50 mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden">
+                            <input type="text" x-model="q" placeholder="Search HOD..." class="w-full h-9 px-3 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700 focus:outline-none">
+                            <div class="max-h-44 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                                <button type="button" @click="selectedId = ''; open = false" class="w-full text-left px-3 py-2 text-xs text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">-- None --</button>
+                                <template x-for="emp in filtered" :key="emp.id">
+                                    <button type="button" @click="selectedId = emp.id; open = false" class="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer" x-text="emp.name + ' (' + emp.designation + ')'"></button>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Department Managers (Select from Department Staff)</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d]">
-                        @forelse($department->employees as $emp)
-                            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
-                                <input type="checkbox" name="manager_ids[]" value="{{ $emp->id }}"
-                                    {{ $emp->system_role === 'Manager (Team Approvals)' ? 'checked' : '' }}
-                                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                                <span class="truncate">{{ $emp->user->name ?? 'Employee #' . $emp->id }}</span>
-                            </label>
-                        @empty
-                            <span class="text-xs text-slate-400 col-span-full">No employees assigned to this department yet.</span>
-                        @endforelse
+                <div x-data="{
+                    open: false,
+                    q: '',
+                    staff: @js($deptStaffList),
+                    selectedIds: @js($deptStaffList->where('is_manager', true)->pluck('id')->values()),
+                    pendingId: '',
+                    get pendingLabel() {
+                        const f = this.staff.find(s => s.id == this.pendingId);
+                        return f ? (f.name + ' (' + f.designation + ')') : 'Select employee to add as Manager...';
+                    },
+                    get filtered() {
+                        const avail = this.staff.filter(s => !this.selectedIds.includes(s.id));
+                        if (!this.q) return avail;
+                        const s = this.q.toLowerCase();
+                        return avail.filter(i => (i.name + ' ' + i.designation).toLowerCase().includes(s));
+                    },
+                    addManager() {
+                        if (this.pendingId && !this.selectedIds.includes(Number(this.pendingId))) {
+                            this.selectedIds.push(Number(this.pendingId));
+                            this.pendingId = '';
+                        }
+                    },
+                    removeManager(id) {
+                        this.selectedIds = this.selectedIds.filter(i => i !== id);
+                    },
+                    getName(id) {
+                        const f = this.staff.find(s => s.id == id);
+                        return f ? f.name : ('Employee #' + id);
+                    }
+                }">
+                    <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Department Managers</label>
+                    <template x-for="id in selectedIds" :key="'hid-' + id">
+                        <input type="hidden" name="manager_ids[]" :value="id">
+                    </template>
+                    <input type="hidden" name="manager_ids_present" value="1">
+
+                    <div class="flex flex-wrap gap-1.5 mb-2" x-show="selectedIds.length > 0">
+                        <template x-for="id in selectedIds" :key="'chip-' + id">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold">
+                                <span x-text="getName(id)"></span>
+                                <button type="button" @click="removeManager(id)" class="text-indigo-400 hover:text-rose-500 cursor-pointer">&times;</button>
+                            </span>
+                        </template>
+                    </div>
+
+                    <div class="flex items-center gap-2" @click.away="open = false">
+                        <div class="relative flex-1">
+                            <button type="button" @click="open = !open" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d] text-slate-900 dark:text-white rounded-xl text-xs font-bold p-3 flex items-center justify-between text-left cursor-pointer">
+                                <span class="truncate" x-text="pendingLabel"></span>
+                                <span class="text-slate-400 text-[10px]">&#9662;</span>
+                            </button>
+                            <div x-show="open" x-cloak class="absolute z-50 mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden">
+                                <input type="text" x-model="q" placeholder="Search department staff..." class="w-full h-9 px-3 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700 focus:outline-none">
+                                <div class="max-h-44 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                                    <template x-for="emp in filtered" :key="emp.id">
+                                        <button type="button" @click="pendingId = emp.id; open = false" class="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer" x-text="emp.name + ' (' + emp.designation + ')'"></button>
+                                    </template>
+                                    <div x-show="filtered.length === 0" class="px-3 py-2 text-xs text-slate-400">No matching staff</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" @click="addManager()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 cursor-pointer">
+                            + Add Manager
+                        </button>
                     </div>
                 </div>
 
