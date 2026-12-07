@@ -96,7 +96,30 @@
 
                     <div>
                         <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Head of Department (HOD)</label>
-                        <input type="text" name="hod_name" value="{{ old('hod_name', $department->hod_name) }}" placeholder="e.g. Arosh Perera" class="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d] text-slate-900 dark:text-white rounded-xl text-xs font-bold p-3 focus:ring-2 focus:ring-indigo-500/20">
+                        <select name="hod_employee_id" class="w-full border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d] text-slate-900 dark:text-white rounded-xl text-xs font-bold p-3 focus:ring-2 focus:ring-indigo-500/20">
+                            <option value="">-- Select HOD from Department --</option>
+                            @foreach($department->employees as $emp)
+                                <option value="{{ $emp->id }}" {{ ($department->hod_name && ($emp->user->name ?? '') === $department->hod_name) ? 'selected' : '' }}>
+                                    {{ $emp->user->name ?? 'Employee #' . $emp->id }} ({{ $emp->designation->name ?? 'Staff' }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Department Managers (Select from Department Staff)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e2d4d]">
+                        @forelse($department->employees as $emp)
+                            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" name="manager_ids[]" value="{{ $emp->id }}"
+                                    {{ $emp->system_role === 'Manager (Team Approvals)' ? 'checked' : '' }}
+                                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                <span class="truncate">{{ $emp->user->name ?? 'Employee #' . $emp->id }}</span>
+                            </label>
+                        @empty
+                            <span class="text-xs text-slate-400 col-span-full">No employees assigned to this department yet.</span>
+                        @endforelse
                     </div>
                 </div>
 

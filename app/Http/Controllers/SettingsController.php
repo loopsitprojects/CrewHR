@@ -656,13 +656,42 @@ class SettingsController extends Controller
     {
         $this->authorizeAdminOrHr();
 
-        $request->validate(['name' => 'required|string', 'code' => 'required|string']);
+        $request->validate([
+            'name' => 'required|string',
+            'code' => 'required|string',
+            'hod_employee_id' => 'nullable|exists:employees,id',
+            'manager_ids' => 'nullable|array',
+            'manager_ids.*' => 'exists:employees,id',
+        ]);
 
         $dept = Department::findOrFail($id);
+        $hodName = $request->hod_name ?? $dept->hod_name;
+
+        if ($request->filled('hod_employee_id')) {
+            $hodEmp = Employee::with('user')->find($request->hod_employee_id);
+            if ($hodEmp) {
+                $hodName = $hodEmp->user->name ?? $hodName;
+                Employee::where('department_id', $dept->id)->update(['hod_id' => $hodEmp->id]);
+            }
+        }
+
+        if ($request->has('manager_ids')) {
+            $managerIds = $request->input('manager_ids', []);
+            Employee::where('department_id', $dept->id)
+                ->where('system_role', 'Manager (Team Approvals)')
+                ->whereNotIn('id', $managerIds)
+                ->update(['system_role' => 'Employee']);
+            if (!empty($managerIds)) {
+                Employee::where('department_id', $dept->id)
+                    ->whereIn('id', $managerIds)
+                    ->update(['system_role' => 'Manager (Team Approvals)']);
+            }
+        }
+
         $dept->update([
             'name' => $request->name,
             'code' => strtoupper($request->code),
-            'hod_name' => $request->hod_name ?? $dept->hod_name,
+            'hod_name' => $hodName,
             'description' => $request->description,
         ]);
 
