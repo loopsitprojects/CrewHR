@@ -444,10 +444,7 @@
                                 <option value="Employee" {{ $currentRole == 'Employee' ? 'selected' : '' }}>Employee</option>
                                 <option value="Manager" {{ $currentRole == 'Manager' ? 'selected' : '' }}>Manager</option>
                                 <option value="HR Manager" {{ $currentRole == 'HR Manager' ? 'selected' : '' }}>HR Manager</option>
-                                <option value="HR Staff" {{ $currentRole == 'HR Staff' ? 'selected' : '' }}>HR Staff</option>
-                                <option value="Accountant" {{ $currentRole == 'Accountant' ? 'selected' : '' }}>Accountant</option>
-                                <option value="Admin" {{ $currentRole == 'Admin' ? 'selected' : '' }}>Admin</option>
-                                <option value="Super (Admin)" {{ $currentRole == 'Super (Admin)' ? 'selected' : '' }}>Super (Admin)</option>
+                                <option value="Super (Admin)" {{ in_array($currentRole, ['Super (Admin)', 'Super Admin']) ? 'selected' : '' }}>Super Admin</option>
                             </select>
                         </div>
 
@@ -468,29 +465,37 @@
                                 <span>Reporting Person (Manager / Supervisor)</span>
                                 <span class="text-[10px] text-slate-400 font-normal">Optional</span>
                             </label>
-                            <select name="reporting_person_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
-                                <option value="">None (Reports Directly to HOD)</option>
-                                @foreach($reportingPersons as $rep)
-                                    <option value="{{ $rep->id }}" {{ old('reporting_person_id', $employee->reporting_person_id) == $rep->id ? 'selected' : '' }}>
-                                        {{ $rep->user->name ?? 'User' }} &bull; {{ $rep->designation->name ?? 'Role' }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <div x-data="{ q: '' }" class="space-y-1.5">
+                                <input type="text" x-model="q" placeholder="Search reporting person..." class="w-full h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                                <select name="reporting_person_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
+                                    <option value="">None (Reports Directly to HOD)</option>
+                                    @foreach($reportingPersons as $rep)
+                                        @php $repLabel = ($rep->user->name ?? 'User') . ' • ' . ($rep->designation->name ?? 'Role'); @endphp
+                                        <option value="{{ $rep->id }}" x-show="!q || '{{ strtolower(addslashes($repLabel)) }}'.includes(q.toLowerCase())" {{ old('reporting_person_id', $employee->reporting_person_id) == $rep->id ? 'selected' : '' }}>
+                                            {{ $repLabel }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
 
-                        <div>
+                        <div x-data="{ q: '' }">
                             <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1.5 flex items-center justify-between">
                                 <span>Head of Department (HOD) <span class="text-rose-500 font-black">*</span></span>
                                 <span class="text-[10px] text-blue-600 dark:text-blue-400 font-normal">Department Head</span>
                             </label>
-                            <select name="hod_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
-                                <option value="">Select Department HOD</option>
-                                @foreach($reportingPersons as $rep)
-                                    <option value="{{ $rep->id }}" {{ old('hod_id', $employee->hod_id) == $rep->id ? 'selected' : '' }}>
-                                        {{ $rep->user->name ?? 'User' }} &bull; {{ $rep->designation->name ?? 'Role' }} ({{ $rep->department->name ?? 'General' }})
-                                    </option>
-                                @endforeach
-                            </select>
+                            <div class="space-y-1.5">
+                                <input type="text" x-model="q" placeholder="Search HOD..." class="w-full h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                                <select name="hod_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
+                                    <option value="">Select Department HOD</option>
+                                    @foreach($reportingPersons as $rep)
+                                        @php $hodLabel = ($rep->user->name ?? 'User') . ' • ' . ($rep->designation->name ?? 'Role') . ' (' . ($rep->department->name ?? 'General') . ')'; @endphp
+                                        <option value="{{ $rep->id }}" x-show="!q || '{{ strtolower(addslashes($hodLabel)) }}'.includes(q.toLowerCase())" {{ old('hod_id', $employee->hod_id) == $rep->id ? 'selected' : '' }}>
+                                            {{ $hodLabel }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
 
                         <div>

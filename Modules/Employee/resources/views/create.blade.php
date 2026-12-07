@@ -272,10 +272,9 @@
                     <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1.5">System Role *</label>
                     <select name="system_role" class="w-full border-purple-200 dark:border-purple-500/30 rounded-xl text-xs font-bold bg-purple-50/70 dark:bg-purple-950/40 text-purple-900 dark:text-purple-300 p-2.5 focus:ring-2 focus:ring-purple-500/20">
                         <option value="Employee" selected>Employee</option>
-                        <option value="Reporting Manager">Reporting Manager</option>
-                        <option value="Manager (Team Approvals)">Manager (Team Approvals)</option>
-                        <option value="HR Lead">HR Lead</option>
-                        <option value="Super (Admin)">Super (Admin)</option>
+                        <option value="Manager">Manager</option>
+                        <option value="HR Manager">HR Manager</option>
+                        <option value="Super (Admin)">Super Admin</option>
                     </select>
                 </div>
 
@@ -319,6 +318,7 @@
 
                 <!-- Head of Department (HOD) -->
                 <div x-data="{
+                    q: '',
                     hods: @js($reportingPersons->map(fn($rp) => ['id' => $rp->id, 'name' => $rp->user->name ?? 'HOD', 'designation' => $rp->designation->name ?? 'Staff', 'department' => $rp->department->name ?? ''])),
                     selectedHodId: '{{ old('hod_id') }}',
                     get selectedHodDetails() {
@@ -330,11 +330,13 @@
                         <span>Head of Department (HOD) <span class="text-rose-500 font-black">*</span></span>
                         <span class="text-[10px] text-blue-600 dark:text-blue-400 font-normal">Department Head</span>
                     </label>
+                    <input type="text" x-model="q" placeholder="Search HOD..." class="w-full mb-1.5 h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                     <select name="hod_id" x-model="selectedHodId" class="w-full border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400">
                         <option value="">Select Department HOD</option>
                         @foreach($reportingPersons as $rp)
-                            <option value="{{ $rp->id }}" {{ old('hod_id') == $rp->id ? 'selected' : '' }}>
-                                {{ $rp->user->name ?? 'HOD' }} — {{ $rp->designation->name ?? 'Staff' }} ({{ $rp->department->name ?? 'General' }})
+                            @php $hodLabel = ($rp->user->name ?? 'HOD') . ' — ' . ($rp->designation->name ?? 'Staff') . ' (' . ($rp->department->name ?? 'General') . ')'; @endphp
+                            <option value="{{ $rp->id }}" x-show="!q || '{{ strtolower(addslashes($hodLabel)) }}'.includes(q.toLowerCase())" {{ old('hod_id') == $rp->id ? 'selected' : '' }}>
+                                {{ $hodLabel }}
                             </option>
                         @endforeach
                     </select>
