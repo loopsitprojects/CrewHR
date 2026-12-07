@@ -1,33 +1,6 @@
 @extends('layouts.app', ['title' => 'Loops HR - Leave Management Dashboard', 'breadcrumb' => 'Dashboard'])
 
 @section('content')
-@if(isset($pendingSelfAppraisals) && $pendingSelfAppraisals->isNotEmpty())
-<div class="mb-4 space-y-2">
-    @foreach($pendingSelfAppraisals as $pendingAppraisal)
-        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-                </div>
-                <div>
-                    <div class="text-xs font-black text-amber-900 dark:text-amber-200">
-                        Action Required: Pending Self-Appraisal ({{ $pendingAppraisal->cycle->name ?? 'Performance Review' }})
-                    </div>
-                    <div class="text-[11px] font-medium text-amber-700 dark:text-amber-400">
-                        Please complete and submit your self-evaluation.
-                        @if(!empty($pendingAppraisal->cycle?->self_eval_deadline))
-                            Deadline: {{ \Carbon\Carbon::parse($pendingAppraisal->cycle->self_eval_deadline)->format('d M Y') }}
-                        @endif
-                    </div>
-                </div>
-            </div>
-            <a href="{{ route('appraisal.show', $pendingAppraisal->id) }}" class="shrink-0 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-all text-center">
-                Complete Appraisal →
-            </a>
-        </div>
-    @endforeach
-</div>
-@endif
 @php
     $balancesByCode = collect($leaveBalances ?? [])->keyBy(function($b) {
         return strtoupper($b->leaveType->code ?? '');
