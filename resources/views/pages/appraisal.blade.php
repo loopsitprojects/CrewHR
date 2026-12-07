@@ -356,45 +356,6 @@
         </div>
     </div>
 
-    @if(in_array($role, ['Super Admin', 'HR Lead']) && request('tab') !== 'self')
-    <!-- Quick Send Appraisals by Quarter / Half Chip -->
-    <div class="bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-5 shadow-xs space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Quick Send Appraisals</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Click any period chip to send designation-matched appraisal templates to all employees.</p>
-            </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-            @foreach(['Q1', 'Q2', 'Q3', 'Q4'] as $qChip)
-                <form method="POST" action="{{ route('appraisal.cycles.quick-send') }}" onsubmit="return confirm('Send {{ $qChip }} ({{ now()->year }}) appraisals to all employees based on their designation templates?');">
-                    @csrf
-                    <input type="hidden" name="code" value="{{ $qChip }}">
-                    <input type="hidden" name="category" value="quarterly">
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white dark:bg-blue-950/50 dark:hover:bg-blue-600 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 transition-all cursor-pointer">
-                        <span>{{ $qChip }}</span>
-                        <i class="ph-bold ph-paper-plane-tilt text-xs"></i>
-                    </button>
-                </form>
-            @endforeach
-
-            <span class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block"></span>
-
-            @foreach(['H1', 'H2'] as $hChip)
-                <form method="POST" action="{{ route('appraisal.cycles.quick-send') }}" onsubmit="return confirm('Send {{ $hChip }} ({{ now()->year }}) Bi-Annual appraisals to all employees based on their designation templates?');">
-                    @csrf
-                    <input type="hidden" name="code" value="{{ $hChip }}">
-                    <input type="hidden" name="category" value="biannual">
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white dark:bg-indigo-950/50 dark:hover:bg-indigo-600 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60 transition-all cursor-pointer">
-                        <span>{{ $hChip }}</span>
-                        <i class="ph-bold ph-paper-plane-tilt text-xs"></i>
-                    </button>
-                </form>
-            @endforeach
-        </div>
-    </div>
-    @endif
-
     <!-- ========================================================= -->
     <!-- MODAL: Create Appraisal Cycle                             -->
     <!-- ========================================================= -->
