@@ -47,6 +47,27 @@
     }
 }">
 
+    @if($appStatus === 'pending_self_eval' && $isEmployeeHimself)
+        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <i class="ph ph-clipboard-text text-lg"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-black text-amber-900 dark:text-amber-200">
+                        Action Required: Pending Self-Appraisal ({{ $appraisal->cycle->name ?? 'Performance Review' }})
+                    </div>
+                    <div class="text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                        Please complete and submit your self-evaluation.
+                        @if(!empty($appraisal->cycle?->self_eval_deadline))
+                            Deadline: {{ \Carbon\Carbon::parse($appraisal->cycle->self_eval_deadline)->format('d M Y') }}
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <!-- Status & Policy Indicators -->
     @if($isAdminOrHr)
         <div class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
