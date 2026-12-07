@@ -466,7 +466,15 @@ class LeaveDashboardController extends Controller
 
         $allLeaveTypes = LeaveType::orderBy('id')->get();
 
+        $pendingSelfAppraisals = $employee
+            ? \App\Models\Appraisal::with('cycle')
+                ->where('employee_id', $employee->id)
+                ->where('status', 'pending_self_eval')
+                ->get()
+            : collect();
+
         return view('pages.leave_dashboard', compact(
+            'pendingSelfAppraisals',
             'employee', 
             'leaveBalances', 
             'myLeaveHistory',
