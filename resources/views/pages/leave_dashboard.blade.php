@@ -1364,7 +1364,7 @@
                                 </div>
                                 <a href="{{ route('appraisal.show', $pendingAppraisal->id) }}"
                                    class="shrink-0 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold transition-colors">
-                                    Submit &rarr;
+                                    View &rarr;
                                 </a>
                             </div>
                         @endforeach
