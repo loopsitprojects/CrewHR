@@ -403,10 +403,13 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Templates to Send</label>
+                    <div x-data="{ allSelected: true, toggleAll() { this.allSelected = !this.allSelected; this.$refs.tplList.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = this.allSelected); } }">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-slate-700 dark:text-slate-300">Templates to Send</label>
+                            <button type="button" @click="toggleAll()" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer" x-text="allSelected ? 'Deselect All' : 'Select All'"></button>
+                        </div>
                         @php $qsActiveTemplates = \Modules\Performance\Models\AppraisalTemplate::where('is_active', true)->orderBy('title')->get(); @endphp
-                        <div class="max-h-36 overflow-y-auto space-y-1.5 p-2.5 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60">
+                        <div x-ref="tplList" class="max-h-36 overflow-y-auto space-y-1.5 p-2.5 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60">
                             @forelse($qsActiveTemplates as $tpl)
                                 <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
                                     <input type="checkbox" name="template_ids[]" value="{{ $tpl->id }}" checked
