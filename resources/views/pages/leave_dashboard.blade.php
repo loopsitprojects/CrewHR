@@ -1331,6 +1331,47 @@
                 </div>
             </div>
 
+            <!-- Pending Appraisals Card (Shown if employee has pending self-evaluations) -->
+            @if(isset($pendingSelfAppraisals) && $pendingSelfAppraisals->isNotEmpty())
+                <div class="bg-white dark:bg-[#111927] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] flex flex-col space-y-3">
+                    <div class="flex items-center justify-between shrink-0">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-100 dark:border-amber-500/20">
+                                <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Pending Appraisals</h3>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-300 font-medium">Self-evaluations due</p>
+                            </div>
+                        </div>
+                        <span class="bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200/80 dark:border-amber-500/20 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                            {{ $pendingSelfAppraisals->count() }}
+                        </span>
+                    </div>
+
+                    <div class="space-y-2">
+                        @foreach($pendingSelfAppraisals as $pendingAppraisal)
+                            <div class="bg-slate-50/80 hover:bg-slate-100/80 dark:bg-[#0f172a] dark:hover:bg-[#182338] border border-slate-200/70 dark:border-slate-800 p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs transition-all">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 dark:text-slate-100 truncate text-xs">
+                                        {{ $pendingAppraisal->cycle->name ?? 'Performance Review' }}
+                                    </div>
+                                    @if(!empty($pendingAppraisal->cycle?->self_eval_deadline))
+                                        <div class="text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-0.5">
+                                            Due: {{ \Carbon\Carbon::parse($pendingAppraisal->cycle->self_eval_deadline)->format('d M Y') }}
+                                        </div>
+                                    @endif
+                                </div>
+                                <a href="{{ route('appraisal.show', $pendingAppraisal->id) }}"
+                                   class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition-colors">
+                                    Submit &rarr;
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <!-- Events & Birthdays Card (Shown only if there are events, holidays, or birthdays) -->
             <div x-show="hasEventsOrBirthdays()" 
                  x-cloak
