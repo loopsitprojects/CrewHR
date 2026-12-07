@@ -1089,7 +1089,7 @@ class AppraisalController extends Controller
     /**
      * Initialize appraisals for active employees when templates are enabled or cycles start.
      */
-    public static function initializeAppraisalsForActiveEmployees(?AppraisalCycle $cycle = null, ?AppraisalTemplate $specificTemplate = null): int
+    public static function initializeAppraisalsForActiveEmployees(?AppraisalCycle $cycle = null, ?AppraisalTemplate $specificTemplate = null, ?array $templateIds = null): int
     {
         if (!$cycle) {
             $cycle = AppraisalCycle::where('status', 'Active')->latest()->first() ?? AppraisalCycle::latest()->first();
@@ -1099,7 +1099,11 @@ class AppraisalController extends Controller
             return 0;
         }
 
-        $activeTemplates = AppraisalTemplate::with('criteria')->where('is_active', true)->get();
+        $activeTemplatesQuery = AppraisalTemplate::with('criteria')->where('is_active', true);
+        if ($templateIds !== null) {
+            $activeTemplatesQuery->whereIn('id', $templateIds);
+        }
+        $activeTemplates = $activeTemplatesQuery->get();
         if ($activeTemplates->isEmpty()) {
             return 0;
         }
@@ -1359,6 +1363,8 @@ class AppraisalController extends Controller
             'performance_period' => 'nullable|string|max:100',
             'self_eval_deadline' => 'nullable|date',
             'manager_eval_deadline' => 'nullable|date',
+            'template_ids' => 'nullable|array',
+            'template_ids.*' => 'integer|exists:appraisal_templates,id',
         ]);
 
         $code = strtoupper($request->code);
@@ -1389,7 +1395,7 @@ class AppraisalController extends Controller
             'manager_eval_deadline' => $request->input('manager_eval_deadline') ?: null,
         ], fn($v) => $v !== null));
 
-        $count = self::initializeAppraisalsForActiveEmployees($cycle);
+        $count = self::initializeAppraisalsForActiveEmployees($cycle, null, $request->input('template_ids'));
 
         return back()->with('success', "Appraisals for {$code} ({$year}) sent to {$count} employees based on their designation templates.");
     }

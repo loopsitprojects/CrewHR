@@ -416,6 +416,22 @@
                         </div>
                     </div>
 
+                    <div>
+                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Templates to Send</label>
+                        @php $qsActiveTemplates = \Modules\Performance\Models\AppraisalTemplate::where('is_active', true)->orderBy('title')->get(); @endphp
+                        <div class="max-h-36 overflow-y-auto space-y-1.5 p-2.5 rounded-xl border border-[#e2e8f0] dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60">
+                            @forelse($qsActiveTemplates as $tpl)
+                                <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
+                                    <input type="checkbox" name="template_ids[]" value="{{ $tpl->id }}" checked
+                                           class="rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500">
+                                    <span>{{ $tpl->title }}</span>
+                                </label>
+                            @empty
+                                <p class="text-[11px] text-slate-400">No active templates found.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
                     <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50 text-[11px] text-blue-700 dark:text-blue-300 font-medium">
                         Each active employee will automatically receive the template mapped to their designation in <strong>Appraisal Templates</strong>.
                     </div>
