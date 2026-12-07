@@ -938,7 +938,7 @@
                         <select name="covering_employee_id" x-model="coveringEmployeeId"
                                 class="w-full appearance-none [background-image:none]! bg-slate-100/90 dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 py-2.5 pl-3.5 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                             <option value="">Select covering colleague...</option>
-                            @foreach($colleagues as $c)
+                            @foreach(($colleagues ?? collect())->where('department_id', $employee->department_id ?? null)->where('id', '!=', $employee->id ?? null) as $c)
                                 <option value="{{ $c->id }}">{{ $c->user->name ?? $c->first_name }} ({{ $c->department->name ?? 'Colleague' }})</option>
                             @endforeach
                         </select>

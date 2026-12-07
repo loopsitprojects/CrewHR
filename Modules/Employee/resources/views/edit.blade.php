@@ -10,19 +10,86 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form select').forEach((select) => {
-        if (select.previousElementSibling && select.previousElementSibling.tagName === 'INPUT') return;
+        if (select.dataset.searchableInit) return;
+        select.dataset.searchableInit = '1';
+        select.classList.add('hidden');
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative w-full';
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 flex items-center justify-between gap-2 text-left cursor-pointer';
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'truncate';
+        const chevron = document.createElement('span');
+        chevron.innerHTML = '&#9662;';
+        chevron.className = 'text-slate-400 text-[10px] shrink-0';
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(chevron);
+        wrapper.appendChild(trigger);
+
+        const panel = document.createElement('div');
+        panel.className = 'hidden absolute z-50 mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl overflow-hidden';
+
         const search = document.createElement('input');
         search.type = 'text';
         search.placeholder = 'Search...';
-        search.className = 'w-full mb-1.5 h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
-        search.addEventListener('input', () => {
-            const q = search.value.toLowerCase();
+        search.className = 'w-full h-9 px-3 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border-b border-slate-200 dark:border-white/10 focus:outline-none';
+        panel.appendChild(search);
+
+        const list = document.createElement('div');
+        list.className = 'max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5';
+        panel.appendChild(list);
+        wrapper.appendChild(panel);
+
+        const syncLabel = () => {
+            const opt = select.options[select.selectedIndex];
+            labelSpan.textContent = opt ? opt.text : 'Select...';
+        };
+
+        const renderOptions = (q = '') => {
+            list.innerHTML = '';
+            const query = q.toLowerCase();
             Array.from(select.options).forEach((opt) => {
-                if (opt.value === '') { opt.hidden = false; return; }
-                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+                if (query && !opt.text.toLowerCase().includes(query)) return;
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.textContent = opt.text;
+                item.className = 'w-full text-left px-3 py-2 text-xs font-semibold hover:bg-blue-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer ' + (opt.selected ? 'bg-blue-50/70 dark:bg-slate-800 text-blue-600 dark:text-blue-400' : '');
+                item.addEventListener('click', () => {
+                    select.value = opt.value;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                    syncLabel();
+                    panel.classList.add('hidden');
+                });
+                list.appendChild(item);
             });
+        };
+
+        syncLabel();
+        select.addEventListener('change', syncLabel);
+
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = panel.classList.contains('hidden');
+            document.querySelectorAll('.searchable-select-panel').forEach(p => p.classList.add('hidden'));
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                search.value = '';
+                renderOptions('');
+                setTimeout(() => search.focus(), 10);
+            }
         });
-        select.parentNode.insertBefore(search, select);
+        panel.classList.add('searchable-select-panel');
+        search.addEventListener('input', () => renderOptions(search.value));
+        panel.addEventListener('click', (e) => e.stopPropagation());
+    });
+
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.searchable-select-panel').forEach(p => p.classList.add('hidden'));
     });
 });
 </script>
@@ -42,19 +109,86 @@ document.addEventListener('DOMContentLoaded', () => {
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form select').forEach((select) => {
-        if (select.previousElementSibling && select.previousElementSibling.tagName === 'INPUT') return;
+        if (select.dataset.searchableInit) return;
+        select.dataset.searchableInit = '1';
+        select.classList.add('hidden');
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative w-full';
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 flex items-center justify-between gap-2 text-left cursor-pointer';
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'truncate';
+        const chevron = document.createElement('span');
+        chevron.innerHTML = '&#9662;';
+        chevron.className = 'text-slate-400 text-[10px] shrink-0';
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(chevron);
+        wrapper.appendChild(trigger);
+
+        const panel = document.createElement('div');
+        panel.className = 'hidden absolute z-50 mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl overflow-hidden';
+
         const search = document.createElement('input');
         search.type = 'text';
         search.placeholder = 'Search...';
-        search.className = 'w-full mb-1.5 h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
-        search.addEventListener('input', () => {
-            const q = search.value.toLowerCase();
+        search.className = 'w-full h-9 px-3 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border-b border-slate-200 dark:border-white/10 focus:outline-none';
+        panel.appendChild(search);
+
+        const list = document.createElement('div');
+        list.className = 'max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5';
+        panel.appendChild(list);
+        wrapper.appendChild(panel);
+
+        const syncLabel = () => {
+            const opt = select.options[select.selectedIndex];
+            labelSpan.textContent = opt ? opt.text : 'Select...';
+        };
+
+        const renderOptions = (q = '') => {
+            list.innerHTML = '';
+            const query = q.toLowerCase();
             Array.from(select.options).forEach((opt) => {
-                if (opt.value === '') { opt.hidden = false; return; }
-                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+                if (query && !opt.text.toLowerCase().includes(query)) return;
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.textContent = opt.text;
+                item.className = 'w-full text-left px-3 py-2 text-xs font-semibold hover:bg-blue-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer ' + (opt.selected ? 'bg-blue-50/70 dark:bg-slate-800 text-blue-600 dark:text-blue-400' : '');
+                item.addEventListener('click', () => {
+                    select.value = opt.value;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                    syncLabel();
+                    panel.classList.add('hidden');
+                });
+                list.appendChild(item);
             });
+        };
+
+        syncLabel();
+        select.addEventListener('change', syncLabel);
+
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = panel.classList.contains('hidden');
+            document.querySelectorAll('.searchable-select-panel').forEach(p => p.classList.add('hidden'));
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                search.value = '';
+                renderOptions('');
+                setTimeout(() => search.focus(), 10);
+            }
         });
-        select.parentNode.insertBefore(search, select);
+        panel.classList.add('searchable-select-panel');
+        search.addEventListener('input', () => renderOptions(search.value));
+        panel.addEventListener('click', (e) => e.stopPropagation());
+    });
+
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.searchable-select-panel').forEach(p => p.classList.add('hidden'));
     });
 });
 </script>
@@ -71,19 +205,86 @@ document.addEventListener('DOMContentLoaded', () => {
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form select').forEach((select) => {
-        if (select.previousElementSibling && select.previousElementSibling.tagName === 'INPUT') return;
+        if (select.dataset.searchableInit) return;
+        select.dataset.searchableInit = '1';
+        select.classList.add('hidden');
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative w-full';
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 flex items-center justify-between gap-2 text-left cursor-pointer';
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'truncate';
+        const chevron = document.createElement('span');
+        chevron.innerHTML = '&#9662;';
+        chevron.className = 'text-slate-400 text-[10px] shrink-0';
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(chevron);
+        wrapper.appendChild(trigger);
+
+        const panel = document.createElement('div');
+        panel.className = 'hidden absolute z-50 mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl overflow-hidden';
+
         const search = document.createElement('input');
         search.type = 'text';
         search.placeholder = 'Search...';
-        search.className = 'w-full mb-1.5 h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
-        search.addEventListener('input', () => {
-            const q = search.value.toLowerCase();
+        search.className = 'w-full h-9 px-3 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border-b border-slate-200 dark:border-white/10 focus:outline-none';
+        panel.appendChild(search);
+
+        const list = document.createElement('div');
+        list.className = 'max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5';
+        panel.appendChild(list);
+        wrapper.appendChild(panel);
+
+        const syncLabel = () => {
+            const opt = select.options[select.selectedIndex];
+            labelSpan.textContent = opt ? opt.text : 'Select...';
+        };
+
+        const renderOptions = (q = '') => {
+            list.innerHTML = '';
+            const query = q.toLowerCase();
             Array.from(select.options).forEach((opt) => {
-                if (opt.value === '') { opt.hidden = false; return; }
-                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+                if (query && !opt.text.toLowerCase().includes(query)) return;
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.textContent = opt.text;
+                item.className = 'w-full text-left px-3 py-2 text-xs font-semibold hover:bg-blue-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer ' + (opt.selected ? 'bg-blue-50/70 dark:bg-slate-800 text-blue-600 dark:text-blue-400' : '');
+                item.addEventListener('click', () => {
+                    select.value = opt.value;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                    syncLabel();
+                    panel.classList.add('hidden');
+                });
+                list.appendChild(item);
             });
+        };
+
+        syncLabel();
+        select.addEventListener('change', syncLabel);
+
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = panel.classList.contains('hidden');
+            document.querySelectorAll('.searchable-select-panel').forEach(p => p.classList.add('hidden'));
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                search.value = '';
+                renderOptions('');
+                setTimeout(() => search.focus(), 10);
+            }
         });
-        select.parentNode.insertBefore(search, select);
+        panel.classList.add('searchable-select-panel');
+        search.addEventListener('input', () => renderOptions(search.value));
+        panel.addEventListener('click', (e) => e.stopPropagation());
+    });
+
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.searchable-select-panel').forEach(p => p.classList.add('hidden'));
     });
 });
 </script>
@@ -522,37 +723,29 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <span>Reporting Person (Manager / Supervisor)</span>
                                 <span class="text-[10px] text-slate-400 font-normal">Optional</span>
                             </label>
-                            <div x-data="{ q: '' }" class="space-y-1.5">
-                                <input type="text" x-model="q" placeholder="Search reporting person..." class="w-full h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-                                <select name="reporting_person_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
-                                    <option value="">None (Reports Directly to HOD)</option>
-                                    @foreach($reportingPersons as $rep)
-                                        @php $repLabel = ($rep->user->name ?? 'User') . ' • ' . ($rep->designation->name ?? 'Role'); @endphp
-                                        <option value="{{ $rep->id }}" x-show="!q || '{{ strtolower(addslashes($repLabel)) }}'.includes(q.toLowerCase())" {{ old('reporting_person_id', $employee->reporting_person_id) == $rep->id ? 'selected' : '' }}>
-                                            {{ $repLabel }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
+                            <select name="reporting_person_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
+                                <option value="">None (Reports Directly to HOD)</option>
+                                @foreach($reportingPersons as $rep)
+                                    <option value="{{ $rep->id }}" {{ old('reporting_person_id', $employee->reporting_person_id) == $rep->id ? 'selected' : '' }}>
+                                        {{ $rep->user->name ?? 'User' }} &bull; {{ $rep->designation->name ?? 'Role' }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
 
-                        <div x-data="{ q: '' }">
+                        <div>
                             <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1.5 flex items-center justify-between">
                                 <span>Head of Department (HOD) <span class="text-rose-500 font-black">*</span></span>
                                 <span class="text-[10px] text-blue-600 dark:text-blue-400 font-normal">Department Head</span>
                             </label>
-                            <div class="space-y-1.5">
-                                <input type="text" x-model="q" placeholder="Search HOD..." class="w-full h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-                                <select name="hod_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
-                                    <option value="">Select Department HOD</option>
-                                    @foreach($reportingPersons as $rep)
-                                        @php $hodLabel = ($rep->user->name ?? 'User') . ' • ' . ($rep->designation->name ?? 'Role') . ' (' . ($rep->department->name ?? 'General') . ')'; @endphp
-                                        <option value="{{ $rep->id }}" x-show="!q || '{{ strtolower(addslashes($hodLabel)) }}'.includes(q.toLowerCase())" {{ old('hod_id', $employee->hod_id) == $rep->id ? 'selected' : '' }}>
-                                            {{ $hodLabel }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
+                            <select name="hod_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
+                                <option value="">Select Department HOD</option>
+                                @foreach($reportingPersons as $rep)
+                                    <option value="{{ $rep->id }}" {{ old('hod_id', $employee->hod_id) == $rep->id ? 'selected' : '' }}>
+                                        {{ $rep->user->name ?? 'User' }} &bull; {{ $rep->designation->name ?? 'Role' }} ({{ $rep->department->name ?? 'General' }})
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <div>
@@ -1142,19 +1335,86 @@ document.addEventListener('DOMContentLoaded', () => {
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form select').forEach((select) => {
-        if (select.previousElementSibling && select.previousElementSibling.tagName === 'INPUT') return;
+        if (select.dataset.searchableInit) return;
+        select.dataset.searchableInit = '1';
+        select.classList.add('hidden');
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative w-full';
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 flex items-center justify-between gap-2 text-left cursor-pointer';
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'truncate';
+        const chevron = document.createElement('span');
+        chevron.innerHTML = '&#9662;';
+        chevron.className = 'text-slate-400 text-[10px] shrink-0';
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(chevron);
+        wrapper.appendChild(trigger);
+
+        const panel = document.createElement('div');
+        panel.className = 'hidden absolute z-50 mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-xl overflow-hidden';
+
         const search = document.createElement('input');
         search.type = 'text';
         search.placeholder = 'Search...';
-        search.className = 'w-full mb-1.5 h-8 border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
-        search.addEventListener('input', () => {
-            const q = search.value.toLowerCase();
+        search.className = 'w-full h-9 px-3 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border-b border-slate-200 dark:border-white/10 focus:outline-none';
+        panel.appendChild(search);
+
+        const list = document.createElement('div');
+        list.className = 'max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5';
+        panel.appendChild(list);
+        wrapper.appendChild(panel);
+
+        const syncLabel = () => {
+            const opt = select.options[select.selectedIndex];
+            labelSpan.textContent = opt ? opt.text : 'Select...';
+        };
+
+        const renderOptions = (q = '') => {
+            list.innerHTML = '';
+            const query = q.toLowerCase();
             Array.from(select.options).forEach((opt) => {
-                if (opt.value === '') { opt.hidden = false; return; }
-                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+                if (query && !opt.text.toLowerCase().includes(query)) return;
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.textContent = opt.text;
+                item.className = 'w-full text-left px-3 py-2 text-xs font-semibold hover:bg-blue-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer ' + (opt.selected ? 'bg-blue-50/70 dark:bg-slate-800 text-blue-600 dark:text-blue-400' : '');
+                item.addEventListener('click', () => {
+                    select.value = opt.value;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                    syncLabel();
+                    panel.classList.add('hidden');
+                });
+                list.appendChild(item);
             });
+        };
+
+        syncLabel();
+        select.addEventListener('change', syncLabel);
+
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = panel.classList.contains('hidden');
+            document.querySelectorAll('.searchable-select-panel').forEach(p => p.classList.add('hidden'));
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                search.value = '';
+                renderOptions('');
+                setTimeout(() => search.focus(), 10);
+            }
         });
-        select.parentNode.insertBefore(search, select);
+        panel.classList.add('searchable-select-panel');
+        search.addEventListener('input', () => renderOptions(search.value));
+        panel.addEventListener('click', (e) => e.stopPropagation());
+    });
+
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.searchable-select-panel').forEach(p => p.classList.add('hidden'));
     });
 });
 </script>
