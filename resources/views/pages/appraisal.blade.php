@@ -53,9 +53,6 @@
             <h1 class="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
                 {{ request('tab') === 'self' ? 'My Appraisals' : 'Team Appraisals' }}
             </h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                Select an appraisal review track to view evaluation cycles, submission progress, and team rosters.
-            </p>
         </div>
 
         @if(in_array($role, ['Super Admin', 'HR Lead']))
@@ -70,94 +67,40 @@
         @endif
     </div>
 
-    <!-- 2. Two Primary Review Track Cards (Equal 2-Column Grid on Desktop) -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <!-- 2. Two Primary Review Track Cards (Compact Eye-Catching Style) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
 
         <!-- Card 1: Quarterly Reviews -->
         <div @click="window.location.href = '{{ route('appraisal.index', array_filter(['category' => 'quarterly', 'tab' => request('tab')])) }}'"
-             class="group bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-6 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/70 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-5">
-            <div class="space-y-4">
-                <!-- Top row: Icon badge on left, Appraisals pill on right -->
-                <div class="flex items-center justify-between gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800/60 flex items-center justify-center shrink-0">
-                        <i class="ph ph-calendar-check text-xl"></i>
-                    </div>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 tabular-nums">
-                        4 Appraisals
-                    </span>
+             class="group bg-white dark:bg-[#111927] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:border-blue-400 dark:hover:border-blue-600 flex flex-col justify-between gap-4 transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10 dark:hover:shadow-black/50 active:scale-[0.99]">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-sky-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/25">
+                    <i class="ph ph-calendar-check text-xl"></i>
                 </div>
-
-                <!-- Title + Status Pill -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                            Quarterly Reviews
-                        </h2>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/60">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Active</span>
-                        </span>
-                    </div>
-                    <p class="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Click to view all quarterly &amp; mid-year appraisals, KPI evaluations, and progress reviews.
-                    </p>
-                </div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                    Quarterly Reviews
+                </h2>
             </div>
 
-            <!-- Divider + Footer Row -->
-            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
-                <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
-                    <i class="ph ph-clock text-sm text-slate-400"></i>
-                    <span>FY 2026/2027 Mid-Year Review</span>
-                </div>
-                <span class="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                    <span>Open Page</span>
-                    <span aria-hidden="true">&rarr;</span>
-                </span>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end text-xs leading-none">
+                <span class="font-bold text-blue-600 dark:text-blue-400 shrink-0 group-hover:translate-x-0.5 transition-transform">Open &rarr;</span>
             </div>
         </div>
 
         <!-- Card 2: Bi-Annual Reviews -->
         <div @click="window.location.href = '{{ route('appraisal.index', array_filter(['category' => 'biannual', 'tab' => request('tab')])) }}'"
-             class="group bg-white dark:bg-[#111927] rounded-2xl border border-[#e2e8f0] dark:border-slate-800 p-6 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/70 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-5">
-            <div class="space-y-4">
-                <!-- Top row: Icon badge on left, Appraisals pill on right -->
-                <div class="flex items-center justify-between gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center shrink-0">
-                        <i class="ph ph-chart-line-up text-xl"></i>
-                    </div>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 tabular-nums">
-                        2 Appraisals
-                    </span>
+             class="group bg-white dark:bg-[#111927] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:border-indigo-400 dark:hover:border-indigo-600 flex flex-col justify-between gap-4 transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 dark:hover:shadow-black/50 active:scale-[0.99]">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/25">
+                    <i class="ph ph-chart-line-up text-xl"></i>
                 </div>
-
-                <!-- Title + Status Pill -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                            Bi-Annual Reviews
-                        </h2>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                            <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                            <span>Year-End</span>
-                        </span>
-                    </div>
-                    <p class="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Click to view all bi-annual &amp; year-end appraisals, final band scoring, promotions, and salary increments.
-                    </p>
-                </div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                    Bi-Annual Reviews
+                </h2>
             </div>
 
-            <!-- Divider + Footer Row -->
-            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
-                <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium">
-                    <i class="ph ph-clock text-sm text-slate-400"></i>
-                    <span>FY 2026/2027 Year-End Review</span>
-                </div>
-                <span class="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                    <span>Open Page</span>
-                    <span aria-hidden="true">&rarr;</span>
-                </span>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-end text-xs leading-none">
+                <span class="font-bold text-indigo-600 dark:text-indigo-400 shrink-0 group-hover:translate-x-0.5 transition-transform">Open &rarr;</span>
             </div>
         </div>
 

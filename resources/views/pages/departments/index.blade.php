@@ -88,10 +88,6 @@
                 <input type="text" name="name" required class="w-full rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Code</label>
-                <input type="text" name="code" class="w-full rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs">
-            </div>
-            <div>
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Head of Department (HOD)</label>
                 <select name="hod_employee_id" class="w-full rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs">
                     <option value="">-- Select HOD --</option>
@@ -133,10 +129,6 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Department Name *</label>
                 <input type="text" id="edit_dept_name" name="name" required class="w-full rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Code</label>
-                <input type="text" id="edit_dept_code" name="code" class="w-full rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs">
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Head of Department (HOD)</label>

@@ -68,10 +68,10 @@
           role: '{{ session('current_role', 'Super (Admin)') }}', 
           theme: localStorage.getItem('theme') || 'light',
           sidebarCollapsed: localStorage.getItem('sidebarCollapsed') !== null ? (localStorage.getItem('sidebarCollapsed') === 'true') : false,
-          activeContext: '{{ request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'approvals.index', 'analytics.index') ? 'leave' : (request()->routeIs('appraisal.*') ? 'appraisal' : (request()->routeIs('employee.*', 'attendance.*', 'payroll.*', 'recruitment.*') ? 'employees' : 'none')) }}',
+          activeContext: '{{ request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'attendance.*', 'approvals.index', 'analytics.index') ? 'leave' : (request()->routeIs('appraisal.*') ? 'appraisal' : (request()->routeIs('employee.*', 'payroll.*', 'recruitment.*') ? 'employees' : 'none')) }}',
           openModules: {
-              leave: {{ request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'my-usage-records.*', 'approvals.index', 'analytics.index') ? 'true' : 'false' }},
-              employees: {{ request()->routeIs('employee.*', 'attendance.*') ? 'true' : 'false' }},
+              leave: {{ request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'my-usage-records.*', 'attendance.*', 'approvals.index', 'analytics.index') ? 'true' : 'false' }},
+              employees: {{ request()->routeIs('employee.*') ? 'true' : 'false' }},
               payroll: {{ request()->routeIs('payroll.*') ? 'true' : 'false' }},
               recruitment: {{ request()->routeIs('recruitment.*') ? 'true' : 'false' }},
               performance: {{ request()->routeIs('appraisal.*') ? 'true' : 'false' }},
@@ -152,7 +152,7 @@
             <nav class="p-2.5 space-y-3">
                 <!-- Group 1: LEAVE MANAGEMENT SUITE -->
                 @if(($isModuleActive('Leave') && $canAccess('Leave')) || $canAccess('Approvals') || $canAccess('Analytics'))
-                @php $isLeaveActive = request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'my-usage-records.*', 'approvals.index', 'analytics.index'); @endphp
+                @php $isLeaveActive = request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'my-usage-records.*', 'attendance.*', 'approvals.index', 'analytics.index'); @endphp
                 <div>
                     <button type="button" 
                             @click="toggleModule('leave')" 

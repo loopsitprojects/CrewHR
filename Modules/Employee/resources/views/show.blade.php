@@ -71,13 +71,12 @@
             <!-- CARD 1: Personal & Contact Details -->
             <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 shadow-sm space-y-4 transition-colors">
                 <div class="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.06] pb-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400 border border-blue-200/60 dark:border-blue-500/30 flex items-center justify-center shrink-0">
-                            <i data-lucide="user" class="w-4 h-4"></i>
-                        </div>
+                    <div class="flex items-center gap-3">
+                        <img src="{{ $employee->profile_picture ? asset($employee->profile_picture) : ('https://ui-avatars.com/api/?name=' . urlencode($employee->user->name ?? 'Employee') . '&background=0D8ABC&color=fff&size=128') }}"
+                             alt="{{ $employee->user->name ?? 'Employee' }}"
+                             class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-white/15 shrink-0 shadow-sm">
                         <div>
                             <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Personal & Contact Details</h3>
-                            <p class="text-[11px] text-slate-400">Identity, demographic & direct reachability records</p>
                         </div>
                     </div>
 
@@ -199,7 +198,6 @@
                         </div>
                         <div>
                             <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Employment & Role Details</h3>
-                            <p class="text-[11px] text-slate-400">Organizational placement, contract terms & statutory registration</p>
                         </div>
                     </div>
                 </div>
@@ -410,7 +408,6 @@
                         </div>
                         <div>
                             <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Financial & Bank Details</h3>
-                            <p class="text-[11px] text-slate-400">Salary remittance account</p>
                         </div>
                     </div>
 
@@ -480,7 +477,6 @@
                         </div>
                         <div>
                             <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Education & Experience</h3>
-                            <p class="text-[11px] text-slate-400">Academic & career credentials</p>
                         </div>
                     </div>
                     @if($isHrOrAdmin || Auth::id() === $employee->user_id)
@@ -588,7 +584,6 @@
                 </div>
                 <div>
                     <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Compensation & Statutory Payroll</h3>
-                    <p class="text-[11px] text-slate-400">Earnings architecture & statutory deductions</p>
                 </div>
             </div>
             <div class="flex items-center gap-3 text-xs font-bold">

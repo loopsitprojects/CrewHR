@@ -484,12 +484,12 @@
         @endphp
         <div class="space-y-4">
             <!-- Month & Year Filter Bar -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                <form method="GET" action="{{ route('attendance.index') }}" class="flex items-center gap-3">
+            <div class="bg-white dark:bg-[#111927] rounded-2xl border border-slate-200/80 dark:border-slate-800/90 px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <form method="GET" action="{{ route('attendance.index') }}" class="flex flex-wrap items-center gap-4">
                     <input type="hidden" name="tab" value="my_attendance">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-slate-500">Month:</span>
-                        <select name="month" onchange="this.form.submit()" class="pl-3 pr-8 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-bold text-slate-600 dark:text-slate-400">Month:</span>
+                        <select name="month" onchange="this.form.submit()" class="pl-3.5 pr-9 min-w-[120px] py-1.5 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#182235] border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer transition-colors">
                             @for($m = 1; $m <= 12; $m++)
                                 <option value="{{ $m }}" {{ (int)($month ?? now()->month) === $m ? 'selected' : '' }}>
                                     {{ \Carbon\Carbon::create()->month($m)->format('F') }}
@@ -497,9 +497,9 @@
                             @endfor
                         </select>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-slate-500">Year:</span>
-                        <select name="year" onchange="this.form.submit()" class="pl-3 pr-8 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-bold text-slate-600 dark:text-slate-400">Year:</span>
+                        <select name="year" onchange="this.form.submit()" class="pl-3.5 pr-9 min-w-[88px] py-1.5 rounded-xl text-xs font-bold bg-slate-50 dark:bg-[#182235] border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer tabular-nums transition-colors">
                             @for($y = now()->year + 1; $y >= now()->year - 3; $y--)
                                 <option value="{{ $y }}" {{ (int)($year ?? now()->year) === $y ? 'selected' : '' }}>
                                     {{ $y }}
@@ -511,69 +511,69 @@
             </div>
 
             @if($myMatrixItem)
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
-                    <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
-                        <span class="text-slate-400 font-extrabold uppercase mr-1">Legend:</span>
-                        <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">P: Present</span>
-                        <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">L: Late</span>
-                        <span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">HD: Half Day</span>
-                        <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded">LV: Leave</span>
-                        <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded">H: Holiday</span>
-                        <span class="bg-slate-200 text-slate-600 px-2 py-0.5 rounded">WO: Week Off</span>
-                        <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded">A: Absent</span>
+                <div class="bg-white dark:bg-[#111927] rounded-2xl border border-slate-200/80 dark:border-slate-800/90 p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#162032] px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                        <span class="text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider text-[10px] mr-1.5">Legend:</span>
+                        <span class="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-md">P: Present</span>
+                        <span class="bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-md">L: Late</span>
+                        <span class="bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 px-2.5 py-0.5 rounded-md">HD: Half Day</span>
+                        <span class="bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 px-2.5 py-0.5 rounded-md">LV: Leave</span>
+                        <span class="bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 px-2.5 py-0.5 rounded-md">H: Holiday</span>
+                        <span class="bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-500/30 px-2.5 py-0.5 rounded-md">WO: Week Off</span>
+                        <span class="bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 px-2.5 py-0.5 rounded-md">A: Absent</span>
                     </div>
 
-                    <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+                    <div class="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-xl">
                         <table class="w-full text-left text-xs border-collapse">
-                            <thead class="bg-slate-100 text-slate-600 font-black border-b border-slate-200">
+                            <thead class="bg-slate-100/90 dark:bg-[#162032] text-slate-600 dark:text-slate-300 font-extrabold border-b border-slate-200 dark:border-slate-800">
                                 <tr>
-                                    <th class="p-2.5 sticky left-0 z-10 bg-slate-100 min-w-[140px] border-r border-slate-200">Employee</th>
+                                    <th class="p-3 sticky left-0 z-10 bg-slate-100/95 dark:bg-[#162032] min-w-[148px] border-r border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider">Employee</th>
                                     @foreach($monthDays as $mDay)
-                                        <th class="p-1 text-center min-w-[28px] border-r border-slate-200 {{ $mDay['is_weekend'] ? 'bg-slate-200/70 text-slate-400' : '' }}">
-                                            <div class="text-[9px] uppercase">{{ $mDay['day_name'][0] }}</div>
-                                            <div class="text-[11px]">{{ $mDay['day'] }}</div>
+                                        <th class="p-1.5 text-center min-w-[30px] border-r border-slate-200/70 dark:border-slate-800/80 tabular-nums {{ $mDay['is_weekend'] ? 'bg-slate-200/60 dark:bg-[#121a2a] text-slate-500 dark:text-slate-400' : '' }}">
+                                            <div class="text-[9px] uppercase font-bold opacity-80">{{ $mDay['day_name'][0] }}</div>
+                                            <div class="text-[11px] font-bold">{{ $mDay['day'] }}</div>
                                         </th>
                                     @endforeach
-                                    <th class="p-2 text-center bg-emerald-50 text-emerald-800 font-extrabold border-r border-slate-200 min-w-[45px]">Pres</th>
-                                    <th class="p-2 text-center bg-amber-50 text-amber-800 font-extrabold border-r border-slate-200 min-w-[45px]">Late</th>
-                                    <th class="p-2 text-center bg-purple-50 text-purple-800 font-extrabold border-r border-slate-200 min-w-[45px]">Leave</th>
-                                    <th class="p-2 text-center bg-blue-50 text-blue-800 font-extrabold border-r border-slate-200 min-w-[50px]">Hours</th>
-                                    <th class="p-2 text-center bg-indigo-50 text-indigo-800 font-extrabold min-w-[45px]">OT</th>
+                                    <th class="p-2.5 text-center bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-extrabold border-r border-slate-200/70 dark:border-slate-800 min-w-[48px] text-[11px]">Pres</th>
+                                    <th class="p-2.5 text-center bg-amber-500/10 text-amber-700 dark:text-amber-300 font-extrabold border-r border-slate-200/70 dark:border-slate-800 min-w-[48px] text-[11px]">Late</th>
+                                    <th class="p-2.5 text-center bg-purple-500/10 text-purple-700 dark:text-purple-300 font-extrabold border-r border-slate-200/70 dark:border-slate-800 min-w-[48px] text-[11px]">Leave</th>
+                                    <th class="p-2.5 text-center bg-sky-500/10 text-sky-700 dark:text-sky-300 font-extrabold border-r border-slate-200/70 dark:border-slate-800 min-w-[56px] text-[11px]">Hours</th>
+                                    <th class="p-2.5 text-center bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-extrabold min-w-[50px] text-[11px]">OT</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="p-2.5 sticky left-0 z-10 bg-white border-r border-slate-200">
-                                        <div class="font-bold text-slate-900 truncate max-w-[130px]">{{ $myMatrixItem['employee']->user->name ?? 'Employee' }}</div>
-                                        <div class="text-[10px] text-slate-400 truncate">{{ $myMatrixItem['employee']->employee_id_number }}</div>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                                <tr class="hover:bg-slate-50/70 dark:hover:bg-[#182235]/60 transition-colors">
+                                    <td class="p-3 sticky left-0 z-10 bg-white dark:bg-[#111927] border-r border-slate-200 dark:border-slate-800">
+                                        <div class="font-bold text-slate-900 dark:text-slate-100 truncate max-w-[136px]">{{ $myMatrixItem['employee']->user->name ?? 'Employee' }}</div>
+                                        <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate tabular-nums">{{ $myMatrixItem['employee']->employee_id_number }}</div>
                                     </td>
                                     @foreach($monthDays as $mDay)
                                         @php
                                             $d = $mDay['day'];
-                                            $dayInfo = $myMatrixItem['days'][$d] ?? ['code' => '-', 'badge' => 'text-slate-300'];
+                                            $dayInfo = $myMatrixItem['days'][$d] ?? ['code' => '-', 'badge' => 'text-slate-400'];
                                             $code = $dayInfo['code'];
                                             $badgeStyle = match($code) {
-                                                'P' => 'bg-emerald-100 text-emerald-800 font-bold',
-                                                'L' => 'bg-amber-100 text-amber-800 font-bold',
-                                                'HD' => 'bg-indigo-100 text-indigo-800 font-bold',
-                                                'LV' => 'bg-purple-100 text-purple-800 font-bold',
-                                                'H' => 'bg-blue-100 text-blue-800 font-bold',
-                                                'WO' => 'bg-slate-100 text-slate-400',
-                                                'A' => 'bg-rose-100 text-rose-700 font-bold',
-                                                default => 'text-slate-300'
+                                                'P' => 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-bold',
+                                                'L' => 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold',
+                                                'HD' => 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 font-bold',
+                                                'LV' => 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-bold',
+                                                'H' => 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 font-bold',
+                                                'WO' => 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/25 font-semibold',
+                                                'A' => 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 font-bold',
+                                                default => 'text-slate-400 dark:text-slate-600'
                                             };
                                         @endphp
-                                        <td class="p-0.5 text-center border-r border-slate-200/60 cursor-default select-none {{ $mDay['is_weekend'] ? 'bg-slate-50/50' : '' }}" title="{{ $dayInfo['status'] ?? '' }}">
-                                            <div class="w-6 h-6 mx-auto rounded flex items-center justify-center text-[10px] {{ $badgeStyle }}">
+                                        <td class="p-1 text-center border-r border-slate-200/60 dark:border-slate-800/70 cursor-default select-none {{ $mDay['is_weekend'] ? 'bg-slate-50/60 dark:bg-[#0e1523]/70' : '' }}" title="{{ $dayInfo['status'] ?? '' }}">
+                                            <div class="w-6 h-6 mx-auto rounded-md flex items-center justify-center text-[10px] {{ $badgeStyle }}">
                                                 {{ $code }}
                                             </div>
                                         </td>
                                     @endforeach
-                                    <td class="p-2 text-center font-bold text-emerald-700 bg-emerald-50/30 border-r border-slate-200">{{ $myMatrixItem['present_days'] }}</td>
-                                    <td class="p-2 text-center font-bold text-amber-700 bg-amber-50/30 border-r border-slate-200">{{ $myMatrixItem['late_days'] }}</td>
-                                    <td class="p-2 text-center font-bold text-purple-700 bg-purple-50/30 border-r border-slate-200">{{ $myMatrixItem['leave_days'] }}</td>
-                                    <td class="p-2 text-center font-black text-blue-700 bg-blue-50/30 border-r border-slate-200">{{ $myMatrixItem['total_hours'] }}h</td>
-                                    <td class="p-2 text-center font-black text-indigo-700 bg-indigo-50/30">{{ $myMatrixItem['total_ot_hours'] }}h</td>
+                                    <td class="p-2.5 text-center font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/5 border-r border-slate-200/70 dark:border-slate-800 tabular-nums">{{ $myMatrixItem['present_days'] }}</td>
+                                    <td class="p-2.5 text-center font-bold text-amber-700 dark:text-amber-300 bg-amber-500/5 border-r border-slate-200/70 dark:border-slate-800 tabular-nums">{{ $myMatrixItem['late_days'] }}</td>
+                                    <td class="p-2.5 text-center font-bold text-purple-700 dark:text-purple-300 bg-purple-500/5 border-r border-slate-200/70 dark:border-slate-800 tabular-nums">{{ $myMatrixItem['leave_days'] }}</td>
+                                    <td class="p-2.5 text-center font-extrabold text-sky-700 dark:text-sky-300 bg-sky-500/5 border-r border-slate-200/70 dark:border-slate-800 tabular-nums">{{ $myMatrixItem['total_hours'] }}h</td>
+                                    <td class="p-2.5 text-center font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-500/5 tabular-nums">{{ $myMatrixItem['total_ot_hours'] }}h</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -581,59 +581,70 @@
                 </div>
             @endif
             <!-- Personal Logs Table -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h3 class="text-sm font-black text-slate-800">My Monthly Attendance Log</h3>
-                    <button @click="adjustmentModalOpen = true" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer">
+            <div class="bg-white dark:bg-[#111927] rounded-2xl border border-slate-200/80 dark:border-slate-800/90 p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+                    <h3 class="text-sm font-black text-slate-900 dark:text-slate-100 tracking-tight">My Monthly Attendance Log</h3>
+                    <button @click="adjustmentModalOpen = true" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
                         <i class="ph ph-plus-circle text-sm"></i>
                         <span>Request Regularization</span>
                     </button>
                 </div>
 
-                <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
-                    <table class="w-full text-left text-xs font-semibold text-slate-600">
-                        <thead class="bg-slate-50 text-slate-400 uppercase text-[10px] font-extrabold border-b border-slate-200">
+                <div class="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-xl">
+                    <table class="w-full text-left text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <thead class="bg-slate-50 dark:bg-[#162032] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-extrabold tracking-wider border-b border-slate-200 dark:border-slate-800">
                             <tr>
-                                <th class="p-3">Date</th>
-                                <th class="p-3 text-center">Clock In</th>
-                                <th class="p-3 text-center">Clock Out</th>
-                                <th class="p-3 text-center">Regular Hours</th>
-                                <th class="p-3 text-center">Overtime Hours</th>
-                                <th class="p-3 text-center">Total Hours</th>
-                                <th class="p-3 text-right">Status</th>
+                                <th class="px-4 py-3">Date</th>
+                                <th class="px-4 py-3 text-center">Clock In</th>
+                                <th class="px-4 py-3 text-center">Clock Out</th>
+                                <th class="px-4 py-3 text-center">Regular Hours</th>
+                                <th class="px-4 py-3 text-center">Overtime Hours</th>
+                                <th class="px-4 py-3 text-center">Total Hours</th>
+                                <th class="px-4 py-3 text-right">Status</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
                             @forelse($myMonthlyAttendances as $myAtt)
-                                <tr class="monthly-timesheet-row hover:bg-slate-50/60 transition-colors"
+                                @php
+                                    $statusText = strtolower((string)($myAtt->status ?? ''));
+                                    $statusPillClass = match(true) {
+                                        str_contains($statusText, 'present') => 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+                                        str_contains($statusText, 'late') => 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+                                        str_contains($statusText, 'absent') => 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+                                        str_contains($statusText, 'leave') => 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
+                                        default => 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
+                                    };
+                                @endphp
+                                <tr class="monthly-timesheet-row hover:bg-slate-50/80 dark:hover:bg-[#182235]/80 transition-colors"
                                 data-search="{{ strtolower(trim(($emp->user->name ?? '') . ' ' . ($emp->employee_id_number ?? '') . ' ' . ($emp->biometric_id ?? ''))) }}">
-                                    <td class="p-3 font-bold text-slate-900">
+                                    <td class="px-4 py-3 font-bold text-slate-900 dark:text-slate-100">
                                         {{ Carbon\Carbon::parse($myAtt->date)->format('D, M d, Y') }}
                                     </td>
-                                    <td class="p-3 text-center font-bold text-slate-800">
+                                    <td class="px-4 py-3 text-center font-bold text-slate-800 dark:text-slate-200 tabular-nums">
                                         {{ $myAtt->clock_in ? Carbon\Carbon::parse($myAtt->clock_in)->format('h:i A') : '—' }}
                                     </td>
-                                    <td class="p-3 text-center font-bold text-slate-800">
+                                    <td class="px-4 py-3 text-center font-bold text-slate-800 dark:text-slate-200 tabular-nums">
                                         {{ $myAtt->clock_out ? Carbon\Carbon::parse($myAtt->clock_out)->format('h:i A') : '—' }}
                                     </td>
-                                    <td class="p-3 text-center text-slate-600">
+                                    <td class="px-4 py-3 text-center text-slate-600 dark:text-slate-300 tabular-nums">
                                         {{ $myAtt->regular_hours }}h
                                     </td>
-                                    <td class="p-3 text-center font-bold text-indigo-600">
+                                    <td class="px-4 py-3 text-center font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
                                         {{ $myAtt->total_ot_hours > 0 ? '+'.$myAtt->total_ot_hours.'h' : '0' }}
                                     </td>
-                                    <td class="p-3 text-center font-black text-slate-900">
+                                    <td class="px-4 py-3 text-center font-extrabold text-slate-900 dark:text-white tabular-nums">
                                         {{ $myAtt->total_hours }}h
                                     </td>
-                                    <td class="p-3 text-right">
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black border {{ $myAtt->status_badge_class }}">
-                                            ● {{ $myAtt->status }}
+                                    <td class="px-4 py-3 text-right">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $statusPillClass }}">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                            {{ $myAtt->status }}
                                         </span>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="p-8 text-center text-slate-400 text-xs">
+                                    <td colspan="7" class="p-8 text-center text-slate-400 dark:text-slate-500 text-xs">
                                         No attendance records logged for this month yet.
                                     </td>
                                 </tr>

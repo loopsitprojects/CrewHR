@@ -59,10 +59,10 @@
         $subtext = match($code) {
             'CASUAL' => $formatNum($avail) . ' of ' . $formatNum($allocated) . ' left',
             'MEDICAL' => $formatNum($avail) . ' of ' . $formatNum($allocated) . ' left',
-            'ANNUAL' => $formatNum($avail) . ' left',
+            'ANNUAL' => $formatNum($avail) . ' of ' . $formatNum($allocated) . ' left',
             'LIEU' => $formatNum($avail) . ' to use',
             'SHORT' => $shortLeftThisMonth . ' left this month',
-            'DUTY' => 'Late start or off-site',
+            'DUTY' => $formatNum($avail) . ' of ' . $formatNum($allocated) . ' left',
             'NIGHT_SHIFT_RECOVERY' => 'Late stay concession',
             'HOSPITALISATION' => $formatNum($avail) . ' of ' . $formatNum($allocated) . ' left',
             'ELECTION' => 'Half day to vote',
@@ -870,177 +870,113 @@
     };
 @endphp
 
-    <!-- Top Leave Summary Cards (6 Quotas - Sleek Linear Micro-Meters with Ambient Drop Shadows) -->
+    <!-- DASHBOARD MAIN VIEW (Hidden when Apply for leave is open) -->
+    <div x-show="!applyLeaveModal" class="space-y-4">
+    <!-- Top Leave Summary Cards (Dynamic from active leave_types) -->
     <div class="shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        
-        <!-- 1. Annual Leave -->
-        <div @click="openApplyModal('ANNUAL', true)"
-             class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] hover:border-sky-300 dark:hover:border-sky-700 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0 border border-sky-100 dark:border-sky-500/30 shadow-2xs">
-                    <i data-lucide="plane" class="w-4 h-4"></i>
+        @foreach($sortedLeaveTypes as $lt)
+            @php
+                $code = strtoupper($lt->code ?? ('TYPE_' . $lt->id));
+                $cardData = $code === 'SHORT'
+                    ? $shortData
+                    : $getQuotaData($code, (int)($lt->days ?? 0), 'days');
+                $unitLabel = $code === 'SHORT' ? '/ month' : 'days left';
+                $cardTitle = $code === 'MEDICAL' ? 'Medical Leave' : $lt->name;
+
+                $theme = match($code) {
+                    'ANNUAL' => [
+                        'icon' => 'plane',
+                        'hoverBorder' => 'hover:border-sky-300 dark:hover:border-sky-700',
+                        'iconBox' => 'bg-sky-50 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-100 dark:border-sky-500/30',
+                        'badge' => 'text-[#1E3A8A] dark:text-sky-300 bg-[#E0F2FE] dark:bg-sky-500/20 border-sky-200/80 dark:border-sky-400/30',
+                        'bar' => 'bg-sky-400 dark:bg-sky-500',
+                    ],
+                    'CASUAL' => [
+                        'icon' => 'calendar-check',
+                        'hoverBorder' => 'hover:border-purple-300 dark:hover:border-purple-700',
+                        'iconBox' => 'bg-purple-50 dark:bg-purple-500/20 text-purple-600 dark:text-purple-300 border-purple-100 dark:border-purple-500/30',
+                        'badge' => 'text-[#581C87] dark:text-purple-300 bg-[#F3E8FF] dark:bg-purple-500/20 border-purple-200/80 dark:border-purple-400/30',
+                        'bar' => 'bg-purple-400 dark:bg-purple-500',
+                    ],
+                    'MEDICAL' => [
+                        'icon' => 'activity',
+                        'hoverBorder' => 'hover:border-emerald-300 dark:hover:border-emerald-700',
+                        'iconBox' => 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/30',
+                        'badge' => 'text-[#064E3B] dark:text-emerald-300 bg-[#D1FAE5] dark:bg-emerald-500/20 border-emerald-200/80 dark:border-emerald-400/30',
+                        'bar' => 'bg-emerald-400 dark:bg-emerald-500',
+                    ],
+                    'SHORT' => [
+                        'icon' => 'clock',
+                        'hoverBorder' => 'hover:border-amber-300 dark:hover:border-amber-700',
+                        'iconBox' => 'bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-100 dark:border-amber-500/30',
+                        'badge' => 'text-[#78350F] dark:text-amber-200 bg-[#FEF3C7] dark:bg-amber-500/20 border-amber-200/80 dark:border-amber-400/30',
+                        'bar' => 'bg-amber-400 dark:bg-amber-500',
+                    ],
+                    'DUTY' => [
+                        'icon' => 'briefcase',
+                        'hoverBorder' => 'hover:border-indigo-300 dark:hover:border-indigo-700',
+                        'iconBox' => 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border-indigo-100 dark:border-indigo-500/30',
+                        'badge' => 'text-[#312E81] dark:text-indigo-300 bg-[#E0E7FF] dark:bg-indigo-500/20 border-indigo-200/80 dark:border-indigo-400/30',
+                        'bar' => 'bg-indigo-400 dark:bg-indigo-500',
+                    ],
+                    'LIEU' => [
+                        'icon' => 'refresh-cw',
+                        'hoverBorder' => 'hover:border-teal-300 dark:hover:border-teal-700',
+                        'iconBox' => 'bg-teal-50 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300 border-teal-100 dark:border-teal-500/30',
+                        'badge' => 'text-[#134E4A] dark:text-teal-300 bg-[#CCFBF1] dark:bg-teal-500/20 border-teal-200/80 dark:border-teal-400/30',
+                        'bar' => 'bg-teal-400 dark:bg-teal-500',
+                    ],
+                    'MATERNITY' => [
+                        'icon' => 'heart',
+                        'hoverBorder' => 'hover:border-pink-300 dark:hover:border-pink-700',
+                        'iconBox' => 'bg-pink-50 dark:bg-pink-500/20 text-pink-600 dark:text-pink-300 border-pink-100 dark:border-pink-500/30',
+                        'badge' => 'text-[#831843] dark:text-pink-300 bg-[#FCE7F3] dark:bg-pink-500/20 border-pink-200/80 dark:border-pink-400/30',
+                        'bar' => 'bg-pink-400 dark:bg-pink-500',
+                    ],
+                    'PATERNITY' => [
+                        'icon' => 'users',
+                        'hoverBorder' => 'hover:border-cyan-300 dark:hover:border-cyan-700',
+                        'iconBox' => 'bg-cyan-50 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border-cyan-100 dark:border-cyan-500/30',
+                        'badge' => 'text-[#164E63] dark:text-cyan-300 bg-[#CFFAFE] dark:bg-cyan-500/20 border-cyan-200/80 dark:border-cyan-400/30',
+                        'bar' => 'bg-cyan-400 dark:bg-cyan-500',
+                    ],
+                    default => [
+                        'icon' => 'calendar',
+                        'hoverBorder' => 'hover:border-slate-300 dark:hover:border-slate-600',
+                        'iconBox' => 'bg-slate-50 dark:bg-slate-500/20 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-500/30',
+                        'badge' => 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-500/20 border-slate-200 dark:border-slate-400/30',
+                        'bar' => 'bg-slate-400 dark:bg-slate-500',
+                    ],
+                };
+            @endphp
+
+            <div @click="openApplyModal('{{ $code }}', true)"
+                 class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] {{ $theme['hoverBorder'] }} flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl {{ $theme['iconBox'] }} flex items-center justify-center shrink-0 border shadow-2xs">
+                        <i data-lucide="{{ $theme['icon'] }}" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate leading-none">{{ $cardTitle }}</span>
                 </div>
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate leading-none">Annual Leave</span>
-            </div>
 
-            <div class="my-2.5 flex items-center gap-2">
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-none tracking-tight">{{ $annualData['available'] }}</span>
-                <span class="text-[10px] font-bold text-[#1E3A8A] dark:text-sky-300 bg-[#E0F2FE] dark:bg-sky-500/20 px-2 py-0.5 rounded-full border border-sky-200/80 dark:border-sky-400/30 leading-none inline-flex items-center shadow-xs">days left</span>
-            </div>
+                <div class="my-2.5 flex items-center gap-2">
+                    <span class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-none tracking-tight">{{ $cardData['available'] }}</span>
+                    <span class="text-[10px] font-bold {{ $theme['badge'] }} px-2 py-0.5 rounded-full border leading-none inline-flex items-center shadow-xs">{{ $unitLabel }}</span>
+                </div>
 
-            <div class="space-y-1.5 pt-0.5">
-                <div class="py-1.5">
-                    <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden shadow-inner">
-                        <div class="h-full bg-sky-400 dark:bg-sky-500 rounded-full transition-all duration-500" style="width: {{ $annualData['pct'] }}%"></div>
+                <div class="space-y-1.5 pt-0.5">
+                    <div class="py-1.5">
+                        <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden shadow-inner">
+                            <div class="h-full {{ $theme['bar'] }} rounded-full transition-all duration-500" style="width: {{ $cardData['pct'] }}%"></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] leading-none">
+                        <span class="font-bold text-slate-800 dark:text-slate-100">{{ $cardData['used'] }} <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">used</span></span>
+                        <span class="font-bold text-slate-800 dark:text-slate-100">{{ $cardData['pct'] }}% <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">left</span></span>
                     </div>
                 </div>
-                <div class="flex items-center justify-between text-[11px] leading-none">
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $annualData['used'] }} <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">used</span></span>
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $annualData['pct'] }}% <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">left</span></span>
-                </div>
             </div>
-        </div>
-
-        <!-- 2. Casual Leave -->
-        <div @click="openApplyModal('CASUAL', true)"
-             class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] hover:border-purple-300 dark:hover:border-purple-700 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-500/20 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0 border border-purple-100 dark:border-purple-500/30 shadow-2xs">
-                    <i data-lucide="calendar-check" class="w-4 h-4"></i>
-                </div>
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate leading-none">Casual Leave</span>
-            </div>
-
-            <div class="my-2.5 flex items-center gap-2">
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-none tracking-tight">{{ $casualData['available'] }}</span>
-                <span class="text-[10px] font-bold text-[#581C87] dark:text-purple-300 bg-[#F3E8FF] dark:bg-purple-500/20 px-2 py-0.5 rounded-full border border-purple-200/80 dark:border-purple-400/30 leading-none inline-flex items-center shadow-xs">days left</span>
-            </div>
-
-            <div class="space-y-1.5 pt-0.5">
-                <div class="py-1.5">
-                    <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden shadow-inner">
-                        <div class="h-full bg-purple-400 dark:bg-purple-500 rounded-full transition-all duration-500" style="width: {{ $casualData['pct'] }}%"></div>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] leading-none">
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $casualData['used'] }} <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">used</span></span>
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $casualData['pct'] }}% <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">left</span></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. Medical Leave -->
-        <div @click="openApplyModal('MEDICAL', true)"
-             class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] hover:border-emerald-300 dark:hover:border-emerald-700 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0 border border-emerald-100 dark:border-emerald-500/30 shadow-2xs">
-                    <i data-lucide="activity" class="w-4 h-4"></i>
-                </div>
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate leading-none">Medical Leave</span>
-            </div>
-
-            <div class="my-2.5 flex items-center gap-2">
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-none tracking-tight">{{ $medicalData['available'] }}</span>
-                <span class="text-[10px] font-bold text-[#064E3B] dark:text-emerald-300 bg-[#D1FAE5] dark:bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-400/30 leading-none inline-flex items-center shadow-xs">days left</span>
-            </div>
-
-            <div class="space-y-1.5 pt-0.5">
-                <div class="py-1.5">
-                    <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden shadow-inner">
-                        <div class="h-full bg-emerald-400 dark:bg-emerald-500 rounded-full transition-all duration-500" style="width: {{ $medicalData['pct'] }}%"></div>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] leading-none">
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $medicalData['used'] }} <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">used</span></span>
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $medicalData['pct'] }}% <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">left</span></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 4. Short Leave -->
-        <div @click="openApplyModal('SHORT', true)"
-             class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] hover:border-amber-300 dark:hover:border-amber-700 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0 border border-amber-100 dark:border-amber-500/30 shadow-2xs">
-                    <i data-lucide="clock" class="w-4 h-4"></i>
-                </div>
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate leading-none">Short Leave</span>
-            </div>
-
-            <div class="my-2.5 flex items-center gap-2">
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-none tracking-tight">{{ $shortData['available'] }}</span>
-                <span class="text-[10px] font-bold text-[#78350F] dark:text-amber-200 bg-[#FEF3C7] dark:bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-200/80 dark:border-amber-400/30 leading-none inline-flex items-center shadow-xs">/ month</span>
-            </div>
-
-            <div class="space-y-1.5 pt-0.5">
-                <div class="py-1.5">
-                    <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden shadow-inner">
-                        <div class="h-full bg-amber-400 dark:bg-amber-500 rounded-full transition-all duration-500" style="width: {{ $shortData['pct'] }}%"></div>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] leading-none">
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $shortData['used'] }} <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">used</span></span>
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $shortData['pct'] }}% <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">left</span></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 5. Duty Leave -->
-        <div @click="openApplyModal('DUTY', true)"
-             class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] hover:border-indigo-300 dark:hover:border-indigo-700 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-500/30 shadow-2xs">
-                    <i data-lucide="briefcase" class="w-4 h-4"></i>
-                </div>
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate leading-none">Duty Leave</span>
-            </div>
-
-            <div class="my-2.5 flex items-center gap-2">
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-none tracking-tight">{{ $dutyData['available'] }}</span>
-                <span class="text-[10px] font-bold text-[#312E81] dark:text-indigo-300 bg-[#E0E7FF] dark:bg-indigo-500/20 px-2 py-0.5 rounded-full border border-indigo-200/80 dark:border-indigo-400/30 leading-none inline-flex items-center shadow-xs">days left</span>
-            </div>
-
-            <div class="space-y-1.5 pt-0.5">
-                <div class="py-1.5">
-                    <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden shadow-inner">
-                        <div class="h-full bg-indigo-400 dark:bg-indigo-500 rounded-full transition-all duration-500" style="width: {{ $dutyData['pct'] }}%"></div>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] leading-none">
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $dutyData['used'] }} <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">used</span></span>
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $dutyData['pct'] }}% <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">left</span></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 6. Lieu Leave -->
-        <div @click="openApplyModal('LIEU', true)"
-             class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] hover:border-teal-300 dark:hover:border-teal-700 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300 flex items-center justify-center shrink-0 border border-teal-100 dark:border-teal-500/30 shadow-2xs">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                </div>
-                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate leading-none">Lieu Leave</span>
-            </div>
-
-            <div class="my-2.5 flex items-center gap-2">
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-none tracking-tight">{{ $lieuData['available'] }}</span>
-                <span class="text-[10px] font-bold text-[#134E4A] dark:text-teal-300 bg-[#CCFBF1] dark:bg-teal-500/20 px-2 py-0.5 rounded-full border border-teal-200/80 dark:border-teal-400/30 leading-none inline-flex items-center shadow-xs">days left</span>
-            </div>
-
-            <div class="space-y-1.5 pt-0.5">
-                <div class="py-1.5">
-                    <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden shadow-inner">
-                        <div class="h-full bg-teal-400 dark:bg-teal-500 rounded-full transition-all duration-500" style="width: {{ $lieuData['pct'] }}%"></div>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] leading-none">
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $lieuData['used'] }} <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">used</span></span>
-                    <span class="font-bold text-slate-800 dark:text-slate-100">{{ $lieuData['pct'] }}% <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-300">left</span></span>
-                </div>
-            </div>
-        </div>
-
+        @endforeach
     </div>
 
     <!-- Main Grid Section -->
@@ -1664,27 +1600,27 @@
     </div>
     </template>
 
+    </div>
+    <!-- END DASHBOARD MAIN VIEW -->
 
-    <!-- APPLY FOR LEAVE MODAL (COMPACT ADAPTIVE - NO SCROLLBAR) -->
-        <template x-teleport="body">
+    <!-- APPLY FOR LEAVE VIEW (FULL WORKSPACE PAGE, DOES NOT OVERLAP NAVBAR) -->
     <div x-show="applyLeaveModal" 
          x-cloak 
-         class="fixed inset-0 !m-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/70 dark:bg-black/80 backdrop-blur-md overflow-hidden"
-         x-transition:enter="transition ease-out duration-300"
+         class="w-full"
+         x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @keydown.escape.window="applyLeaveModal = false">
-        <div class="bg-white dark:bg-[#111622] text-slate-800 dark:text-slate-100 rounded-2xl max-w-5xl w-full p-4 sm:p-5 lg:p-6 shadow-2xl border border-slate-200/90 dark:border-slate-800 my-auto relative max-h-[96vh] flex flex-col overflow-hidden" 
-             @click.away="applyLeaveModal = false"
-             x-transition:enter="transition cubic-bezier(0.16, 1, 0.3, 1) duration-300 transform"
-             x-transition:enter-start="opacity-0 scale-95 translate-y-3"
-             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-200 transform"
-             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-             x-transition:leave-end="opacity-0 scale-95 translate-y-3">
+        <div class="bg-white dark:bg-[#111622] text-slate-800 dark:text-slate-100 w-full rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 lg:p-8 relative flex flex-col shadow-sm" 
+             x-transition:enter="transition ease-out duration-200 transform"
+             x-transition:enter-start="opacity-0 translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150 transform"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 translate-y-2">
             
             <!-- Close Button Top Right -->
             <button @click="applyLeaveModal = false" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 z-20">
@@ -1728,93 +1664,226 @@
                             <p class="text-[11px] text-slate-500 dark:text-slate-400">Every rule is checked as you fill this in.</p>
                         </div>
 
-                        <!-- Leave Type Selection (Shows respective leave or all leaves) -->
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Leave Type <span class="text-rose-500 font-black">*</span></label>
-                                <template x-if="restrictedLeaveType">
-                                    <button type="button" 
-                                            @click="restrictedLeaveType = null" 
-                                            class="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1">
-                                        <span>Show all leave types</span>
-                                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-                                    </button>
-                                </template>
-                            </div>
-
-                            <!-- Grid of leave types -->
-                            <div class="grid gap-1.5 pt-0.5" :class="restrictedLeaveType ? 'grid-cols-1 sm:grid-cols-2 max-w-sm' : 'grid-cols-2 sm:grid-cols-3'">
-                                <template x-for="item in displayedLeaveTypes" :key="item.code">
-                                    <div @click="selectLeaveType(item.code, item.id)"
-                                         :class="selectedLeaveTypeCode === item.code 
-                                            ? 'bg-blue-50/80 dark:bg-[#192742] border-blue-500 dark:border-blue-400 ring-2 ring-blue-500/25 dark:ring-blue-400/25 shadow-sm text-blue-950 dark:text-white' 
-                                            : 'bg-white hover:bg-slate-50/80 dark:bg-[#131c2d] dark:hover:bg-[#19243a] border-slate-200/90 hover:border-blue-300 dark:border-slate-800 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 shadow-2xs'"
-                                         class="px-2.5 py-2 rounded-xl border text-left cursor-pointer leave-select-card flex flex-col justify-between min-h-[50px] relative overflow-hidden group">
-                                        
-                                        <!-- Active indicator check badge -->
-                                        <template x-if="selectedLeaveTypeCode === item.code">
-                                            <div class="absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[9px] font-black shadow-xs">
-                                                ✓
-                                            </div>
-                                        </template>
-
-                                        <div class="flex items-center gap-1.5 pr-4">
-                                            <span class="w-2 h-2 rounded-full shrink-0 shadow-xs" :class="item.dotColor"></span>
-                                            <span class="text-[11px] font-bold truncate leading-tight" :class="selectedLeaveTypeCode === item.code ? 'text-blue-950 dark:text-blue-100 font-extrabold' : 'text-slate-800 dark:text-slate-200'" x-text="item.name"></span>
-                                        </div>
-
-                                        <!-- Prominent Bold Number of Leaves Text -->
-                                        <div class="pl-3.5 mt-0.5">
-                                            <span class="text-xs sm:text-[13px] font-black tracking-tight leading-tight block truncate" 
-                                                  :class="selectedLeaveTypeCode === item.code ? 'text-blue-600 dark:text-blue-400 font-black' : 'text-slate-800 dark:text-slate-200 font-black'" 
-                                                  x-text="item.subtext"></span>
+                        <!-- Reference Image 1 Top Grid: Fields (9 cols) + No Days Counter (3 cols) -->
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#131c2d] grid grid-cols-1 sm:grid-cols-12">
+                            <div class="sm:col-span-9 p-3.5 space-y-2.5 sm:border-r border-slate-200 dark:border-slate-700/80">
+                                <!-- Row 1: Leave Year & Leave Type -->
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                    <div class="sm:col-span-4">
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Leave Year</label>
+                                        <div class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 tabular-nums">
+                                            {{ now()->year }}
                                         </div>
                                     </div>
-                                </template>
+                                    <div class="sm:col-span-8">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leave Type <span class="text-rose-500 font-black">*</span></label>
+                                            <template x-if="restrictedLeaveType">
+                                                <button type="button" @click="restrictedLeaveType = null" class="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                                                    Show all
+                                                </button>
+                                            </template>
+                                        </div>
+                                        <template x-if="restrictedLeaveType">
+                                            <div class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-white"
+                                                 x-text="((leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode)?.name || 'Leave') + ' (' + ((leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode)?.subtext || '') + ')'">
+                                            </div>
+                                        </template>
+                                        <template x-if="!restrictedLeaveType">
+                                            <select x-model="selectedLeaveTypeCode"
+                                                    @change="const found = (leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode); if (found) selectLeaveType(found.code, found.id);"
+                                                    class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+                                                <template x-for="item in displayedLeaveTypes" :key="item.code">
+                                                    <option :value="item.code" x-text="item.name + ' (' + item.subtext + ')'"></option>
+                                                </template>
+                                            </select>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- Row 2: From Date & To Date -->
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                    <div class="sm:col-span-6 relative" x-data="{
+                                        open: false,
+                                        viewYear: new Date().getFullYear(),
+                                        viewMonth: new Date().getMonth(),
+                                        init() {
+                                            this.$watch('open', v => {
+                                                if (v && targetStartDate) {
+                                                    const [y, m] = targetStartDate.split('-').map(Number);
+                                                    if (y && m) { this.viewYear = y; this.viewMonth = m - 1; }
+                                                }
+                                            });
+                                        },
+                                        get monthLabel() {
+                                            return new Date(this.viewYear, this.viewMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                                        },
+                                        get daysGrid() {
+                                            const firstDay = new Date(this.viewYear, this.viewMonth, 1).getDay();
+                                            const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
+                                            const prevDays = new Date(this.viewYear, this.viewMonth, 0).getDate();
+                                            const cells = [];
+                                            for (let i = firstDay - 1; i >= 0; i--) {
+                                                cells.push({ day: prevDays - i, current: false, date: null });
+                                            }
+                                            for (let d = 1; d <= daysInMonth; d++) {
+                                                const mm = String(this.viewMonth + 1).padStart(2, '0');
+                                                const dd = String(d).padStart(2, '0');
+                                                cells.push({ day: d, current: true, date: `${this.viewYear}-${mm}-${dd}` });
+                                            }
+                                            while (cells.length < 42) {
+                                                cells.push({ day: cells.length - (firstDay + daysInMonth) + 1, current: false, date: null });
+                                            }
+                                            return cells;
+                                        },
+                                        prevMonth() { if (this.viewMonth === 0) { this.viewMonth = 11; this.viewYear--; } else { this.viewMonth--; } },
+                                        nextMonth() { if (this.viewMonth === 11) { this.viewMonth = 0; this.viewYear++; } else { this.viewMonth++; } },
+                                        formatDisplay(val) {
+                                            if (!val) return 'Select date';
+                                            const [y, m, d] = val.split('-');
+                                            return `${m}/${d}/${y}`;
+                                        }
+                                    }" @click.outside="open = false">
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">From <span class="text-rose-500 font-black">*</span></label>
+                                        <input type="hidden" name="start_date" :value="targetStartDate" required>
+                                        <button type="button" @click="open = !open"
+                                                class="w-full flex items-center justify-between bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 hover:border-blue-400 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500 tabular-nums cursor-pointer">
+                                            <span x-text="formatDisplay(targetStartDate)"></span>
+                                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                                        </button>
+
+                                        <!-- Big Clean Calendar Popover -->
+                                        <div x-show="open" x-transition
+                                             class="absolute left-0 top-full mt-2 z-50 w-72 p-4 rounded-2xl bg-white dark:bg-[#162032] border border-slate-200 dark:border-slate-700 shadow-2xl">
+                                            <div class="flex items-center justify-between mb-3">
+                                                <button type="button" @click="prevMonth()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer">&lsaquo;</button>
+                                                <span class="text-xs font-bold text-slate-800 dark:text-white" x-text="monthLabel"></span>
+                                                <button type="button" @click="nextMonth()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer">&rsaquo;</button>
+                                            </div>
+                                            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+                                                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                                            </div>
+                                            <div class="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
+                                                <template x-for="(cell, idx) in daysGrid" :key="idx">
+                                                    <button type="button"
+                                                            :disabled="!cell.current"
+                                                            @click="if (cell.date) { targetStartDate = cell.date; if (selectedLeaveTypeCode === 'SHORT' || isHalfDay || !targetEndDate || targetEndDate < targetStartDate) { targetEndDate = targetStartDate; } open = false; }"
+                                                            :class="!cell.current ? 'text-slate-300 dark:text-slate-600 cursor-default' : (targetStartDate === cell.date ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer')"
+                                                            class="h-8 w-8 mx-auto rounded-lg flex items-center justify-center transition-colors"
+                                                            x-text="cell.day"></button>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="sm:col-span-6 relative" x-data="{
+                                        open: false,
+                                        viewYear: new Date().getFullYear(),
+                                        viewMonth: new Date().getMonth(),
+                                        init() {
+                                            this.$watch('open', v => {
+                                                const ref = targetEndDate || targetStartDate;
+                                                if (v && ref) {
+                                                    const [y, m] = ref.split('-').map(Number);
+                                                    if (y && m) { this.viewYear = y; this.viewMonth = m - 1; }
+                                                }
+                                            });
+                                        },
+                                        get monthLabel() {
+                                            return new Date(this.viewYear, this.viewMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                                        },
+                                        get daysGrid() {
+                                            const firstDay = new Date(this.viewYear, this.viewMonth, 1).getDay();
+                                            const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
+                                            const prevDays = new Date(this.viewYear, this.viewMonth, 0).getDate();
+                                            const cells = [];
+                                            for (let i = firstDay - 1; i >= 0; i--) {
+                                                cells.push({ day: prevDays - i, current: false, date: null });
+                                            }
+                                            for (let d = 1; d <= daysInMonth; d++) {
+                                                const mm = String(this.viewMonth + 1).padStart(2, '0');
+                                                const dd = String(d).padStart(2, '0');
+                                                cells.push({ day: d, current: true, date: `${this.viewYear}-${mm}-${dd}` });
+                                            }
+                                            while (cells.length < 42) {
+                                                cells.push({ day: cells.length - (firstDay + daysInMonth) + 1, current: false, date: null });
+                                            }
+                                            return cells;
+                                        },
+                                        prevMonth() { if (this.viewMonth === 0) { this.viewMonth = 11; this.viewYear--; } else { this.viewMonth--; } },
+                                        nextMonth() { if (this.viewMonth === 11) { this.viewMonth = 0; this.viewYear++; } else { this.viewMonth++; } },
+                                        formatDisplay(val) {
+                                            if (!val) return 'Select date';
+                                            const [y, m, d] = val.split('-');
+                                            return `${m}/${d}/${y}`;
+                                        }
+                                    }" @click.outside="open = false">
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">To <span class="text-rose-500 font-black">*</span></label>
+                                        <input type="hidden"
+                                               :name="(selectedLeaveTypeCode === 'SHORT' || selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY' || isHalfDay) ? 'end_date_view' : 'end_date'"
+                                               :value="targetEndDate">
+                                        <button type="button"
+                                                :disabled="selectedLeaveTypeCode === 'SHORT' || selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY' || isHalfDay"
+                                                @click="open = !open"
+                                                class="w-full flex items-center justify-between bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 hover:border-blue-400 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500 tabular-nums cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                            <span x-text="formatDisplay(targetEndDate)"></span>
+                                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                                        </button>
+
+                                        <!-- Big Clean Calendar Popover -->
+                                        <div x-show="open" x-transition
+                                             class="absolute left-0 top-full mt-2 z-50 w-72 p-4 rounded-2xl bg-white dark:bg-[#162032] border border-slate-200 dark:border-slate-700 shadow-2xl">
+                                            <div class="flex items-center justify-between mb-3">
+                                                <button type="button" @click="prevMonth()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer">&lsaquo;</button>
+                                                <span class="text-xs font-bold text-slate-800 dark:text-white" x-text="monthLabel"></span>
+                                                <button type="button" @click="nextMonth()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer">&rsaquo;</button>
+                                            </div>
+                                            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+                                                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                                            </div>
+                                            <div class="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
+                                                <template x-for="(cell, idx) in daysGrid" :key="idx">
+                                                    <button type="button"
+                                                            :disabled="!cell.current"
+                                                            @click="if (cell.date) { targetEndDate = cell.date; open = false; }"
+                                                            :class="!cell.current ? 'text-slate-300 dark:text-slate-600 cursor-default' : (targetEndDate === cell.date ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer')"
+                                                            class="h-8 w-8 mx-auto rounded-lg flex items-center justify-center transition-colors"
+                                                            x-text="cell.day"></button>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Row 3: Duration (Full Day / Half Day) -->
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5" x-show="selectedLeaveTypeCode !== 'SHORT' && selectedLeaveTypeCode !== 'NIGHT_SHIFT_RECOVERY'">
+                                    <div class="sm:col-span-6">
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Duration</label>
+                                        <select :value="isHalfDay ? 'half' : 'full'"
+                                                @change="isHalfDay = ($event.target.value === 'half'); if (isHalfDay) targetEndDate = targetStartDate;"
+                                                class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+                                            <option value="full">Full Day</option>
+                                            <option value="half">Half Day (0.5 days)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right 3 cols: Leave Application Result / No Days -->
+                            <div class="sm:col-span-3 p-4 flex flex-col items-center justify-center text-center bg-slate-50/80 dark:bg-[#162032]/80 border-t sm:border-t-0 border-slate-200 dark:border-slate-700/80 rounded-b-xl sm:rounded-b-none sm:rounded-r-xl space-y-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leave Application Result</span>
+                                <span class="text-lg sm:text-xl font-black tracking-tight tabular-nums leading-tight"
+                                      :class="isHalfDay || selectedLeaveTypeCode === 'SHORT' ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400'"
+                                      x-text="formatFinalResultDuration()"></span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                                      x-text="(leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode)?.name || 'Leave'"></span>
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold leading-tight" x-text="formatFinalResultDate()"></span>
                             </div>
                         </div>
 
-                        <!-- Dates Row: FIRST DAY and LAST DAY -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
-                                    <i data-lucide="calendar" class="w-3 h-3 text-slate-400"></i>
-                                    <span>First day <span class="text-rose-500 font-black">*</span></span>
-                                </label>
-                                <input type="date" name="start_date" x-model="targetStartDate" 
-                                       @change="
-                                           if (selectedLeaveTypeCode === 'SHORT' || isHalfDay || !targetEndDate || targetEndDate < targetStartDate) {
-                                               targetEndDate = targetStartDate;
-                                           }
-                                       "
-                                       class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600 focus:border-amber-500 dark:focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-400 transition-all" required>
-                            </div>
-
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
-                                    <i data-lucide="calendar" class="w-3 h-3 text-slate-400"></i>
-                                    <span>Last day <span class="text-rose-500 font-black">*</span></span>
-                                </label>
-                                <input type="date" 
-                                       :name="(selectedLeaveTypeCode === 'SHORT' || selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY' || isHalfDay) ? 'end_date_view' : 'end_date'" 
-                                       x-model="targetEndDate" 
-                                       :disabled="selectedLeaveTypeCode === 'SHORT' || selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY' || isHalfDay"
-                                       class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600 focus:border-amber-500 dark:focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
-                            </div>
-                        </div>
-
-                        <!-- Half Day & Short Leave Options -->
                         <div class="space-y-2">
-                            <!-- Half Day Toggle -->
-                            <div x-show="selectedLeaveTypeCode !== 'SHORT' && selectedLeaveTypeCode !== 'NIGHT_SHIFT_RECOVERY'" class="p-2 bg-slate-50/80 dark:bg-[#182030]/60 rounded-lg border border-slate-200/90 dark:border-slate-800 space-y-1.5">
+                            <div x-show="selectedLeaveTypeCode !== 'SHORT' && selectedLeaveTypeCode !== 'NIGHT_SHIFT_RECOVERY' && isHalfDay" class="p-2 bg-slate-50/80 dark:bg-[#182030]/60 rounded-lg border border-slate-200/90 dark:border-slate-800 space-y-1.5">
                                 <div class="flex items-center justify-between">
-                                    <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                                        <input type="checkbox" x-model="isHalfDay" 
-                                               @change="if (isHalfDay) targetEndDate = targetStartDate;" 
-                                               class="rounded bg-white dark:bg-[#111622] border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-amber-400/30 w-3.5 h-3.5">
-                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Apply as Half Day (0.5 days)</span>
-                                    </label>
-                                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold" x-show="isHalfDay">Single date application</span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Single date application</span>
                                 </div>
 
                                 <div x-show="isHalfDay" class="grid grid-cols-2 gap-2 pt-0.5">
@@ -1947,7 +2016,12 @@
                                         @change="coveringEmployeeName = employeesMap[coveringEmployeeId] || ''"
                                         class="w-full appearance-none bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600 focus:border-amber-500 dark:focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer">
                                     <option value="" class="bg-white dark:bg-[#141b29] text-slate-400">Choose colleague...</option>
-                                    @foreach(($allEmployees ?? collect())->where('department_id', $employee->department_id ?? null)->where('id', '!=', $employee->id ?? null) as $empOpt)
+                                    @php
+                                        $otherEmployees = ($allEmployees ?? collect())->where('id', '!=', $employee->id ?? null);
+                                        $deptColleagues = $otherEmployees->where('department_id', $employee->department_id ?? null);
+                                        $coveringOptions = $deptColleagues->isNotEmpty() ? $deptColleagues : $otherEmployees;
+                                    @endphp
+                                    @foreach($coveringOptions as $empOpt)
                                         <option value="{{ $empOpt->id }}" class="bg-white dark:bg-[#141b29] text-slate-800 dark:text-white">
                                             {{ $empOpt->user->name ?? 'Employee' }} ({{ $empOpt->employee_id_number }})
                                         </option>
@@ -2048,42 +2122,6 @@
                                 </div>
 
                             </div>
-
-                            <!-- Final Applied Leave Result Section -->
-                            <div class="p-3 bg-slate-50 dark:bg-[#182030] border border-slate-200/90 dark:border-slate-800 rounded-xl space-y-2">
-                                <div class="flex items-center justify-between pb-1 border-b border-slate-200/80 dark:border-slate-800/80">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                        <h4 class="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Leave Application Result</h4>
-                                    </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
-                                          x-text="(leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode)?.name || 'Leave'"></span>
-                                </div>
-
-                                <!-- Number of Days in coloured bold text -->
-                                <div class="py-1">
-                                    <div class="text-base sm:text-lg font-black tracking-tight"
-                                         :class="isHalfDay || selectedLeaveTypeCode === 'SHORT' ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400'"
-                                         x-text="formatFinalResultDuration()">
-                                    </div>
-                                    <div x-show="isHalfDay || selectedLeaveTypeCode === 'SHORT'" class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1 mt-0.5" style="display: none;">
-                                        <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                        <span x-text="formatFinalResultTimeSlot()"></span>
-                                    </div>
-                                </div>
-
-                                <!-- Date range in bottom -->
-                                <div class="flex items-center justify-between text-xs pt-1.5 border-t border-slate-200/80 dark:border-slate-800/80 text-slate-600 dark:text-slate-300">
-                                    <span class="flex items-center gap-1.5 font-semibold">
-                                        <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                                        <span x-text="formatFinalResultDate()"></span>
-                                    </span>
-                                    <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1" x-show="allChecksPass()">
-                                        <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                        Valid Schedule
-                                    </span>
-                                </div>
-                            </div>
                         </div>
 
                         <!-- Action Submit Section -->
@@ -2116,7 +2154,6 @@
             </form>
         </div>
     </div>
-    </template>
 
 
     <!-- Add Company Holiday Modal -->

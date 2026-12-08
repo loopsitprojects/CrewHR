@@ -802,8 +802,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <i class="ph ph-trend-up text-lg"></i>
                                 </span>
                                 <div>
-                                    <h3 class="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">DESIGNATION & CAREER GROWTH TRAJECTORY</h3>
-                                    <p class="text-[11px] font-semibold text-slate-400 dark:text-slate-500">Current active designation title and recorded promotions with salary increment tracking</p>
+                                    <h3 class="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">DESIGNATION & CAREER GROWTH</h3>
                                 </div>
                             </div>
                             <span class="text-[11px] font-bold px-3 py-1 rounded-full border transition-all"
@@ -811,61 +810,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5" :class="promotionDesig ? 'bg-emerald-500' : 'bg-slate-400'"></span>
                                 <span x-text="promotionDesig ? 'Promotion Tracked' : 'Active Role Only'"></span>
                             </span>
-                        </div>
-
-                        <!-- Visual Growth Pathway Timeline -->
-                        <div class="p-4 sm:p-5 rounded-xl bg-gradient-to-r from-blue-50/70 via-indigo-50/40 to-emerald-50/70 dark:from-blue-950/20 dark:via-indigo-950/15 dark:to-emerald-950/20 border border-slate-200/60 dark:border-white/[0.06]">
-                            <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4">
-                                
-                                <!-- Current Role Box -->
-                                <div class="flex items-center gap-3.5 bg-white dark:bg-slate-800/90 p-3.5 rounded-xl border border-blue-200/70 dark:border-blue-500/30 shadow-xs flex-1">
-                                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/50 flex items-center justify-center shrink-0">
-                                        <i class="ph ph-briefcase text-xl"></i>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
-                                            <span class="text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">Current Role</span>
-                                        </div>
-                                        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white truncate" x-text="currentDesigDisplay">
-                                            {{ $employee->designation->name ?? 'Current Designation' }}
-                                        </h4>
-                                        <p class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">Active Position</p>
-                                    </div>
-                                </div>
-
-                                <!-- Growth Arrow & Increment -->
-                                <div class="flex md:flex-col items-center justify-center gap-1.5 shrink-0 px-2 py-1">
-                                    <template x-if="parseFloat(incrementAmt) > 0">
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-700/50 shadow-2xs whitespace-nowrap">
-                                            + Rs. <span x-text="formatRs(incrementAmt)"></span>
-                                        </span>
-                                    </template>
-                                    <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-extrabold">
-                                        <span class="text-[10px] uppercase tracking-wider hidden sm:inline">Growth</span>
-                                        <i class="ph ph-arrow-right text-base"></i>
-                                    </div>
-                                </div>
-
-                                <!-- Promoted Role Box -->
-                                <div class="flex items-center gap-3.5 bg-white dark:bg-slate-800/90 p-3.5 rounded-xl border border-emerald-200/70 dark:border-emerald-500/30 shadow-xs flex-1 transition-all"
-                                     :class="promotionDesig ? 'ring-2 ring-emerald-500/20' : 'opacity-80'">
-                                    <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/50 flex items-center justify-center shrink-0">
-                                        <i class="ph ph-trend-up text-xl"></i>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="inline-block w-2 h-2 rounded-full" :class="promotionDesig ? 'bg-emerald-500' : 'bg-slate-400'"></span>
-                                            <span class="text-[10px] font-black uppercase tracking-wider" :class="promotionDesig ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'">Promoted Role</span>
-                                        </div>
-                                        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white truncate" x-text="promotionDesig || 'No promotion logged yet'">
-                                            {{ $employee->promotion_designation ?: 'No promotion logged yet' }}
-                                        </h4>
-                                        <p class="text-[11px] text-slate-400 dark:text-slate-500 font-medium" x-text="promotionDate ? ('Effective: ' + promotionDate) : (promotionDesig ? 'Effective date pending' : 'Next career milestone')"></p>
-                                    </div>
-                                </div>
-
-                            </div>
                         </div>
 
                         <!-- Fields Grid (Current Designation + Promotion Details) -->

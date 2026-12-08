@@ -90,6 +90,9 @@ class AttendanceAnalyticsService
             if ($inMins <= 9 * 60) {
                 $arriveBefore9Count++;
             }
+            if ($att->status === 'Late' || ($att->status !== 'Present' && $inMins > 9 * 60 + 30)) {
+                $lateDaysCount++;
+            }
 
             if ($att->clock_out) {
                 $out = Carbon::parse($att->clock_out);
@@ -101,18 +104,6 @@ class AttendanceAnalyticsService
                 if ($outMins >= 18 * 60 + 30) {
                     $past1830Count++;
                 }
-            }
-        }
-                $arriveBefore9Count++;
-            }
-            if ($att->status === 'Late' || ($att->status !== 'Present' && $inMins > 9 * 60 + 30)) {
-                $lateDaysCount++;
-            }
-            if ($outMins < 17 * 60) {
-                $earlyLeaveCount++;
-            }
-            if ($outMins >= 18 * 60 + 30) {
-                $past1830Count++;
             }
         }
 
