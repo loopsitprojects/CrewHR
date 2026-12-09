@@ -961,7 +961,7 @@
             @endphp
 
             <div @click="openApplyModal('{{ $code }}', true)"
-                 class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border border-slate-200 dark:border-slate-500/50 shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] {{ $theme['hoverBorder'] }} flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
+                 class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border {{ str_replace('hover:', '', $theme['hoverBorder']) }} shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl {{ $theme['iconBox'] }} flex items-center justify-center shrink-0 border shadow-2xs">
                         <i data-lucide="{{ $theme['icon'] }}" class="w-4 h-4"></i>
