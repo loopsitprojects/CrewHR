@@ -896,63 +896,63 @@
                 $theme = match($code) {
                     'ANNUAL' => [
                         'icon' => 'plane',
-                        'hoverBorder' => 'hover:border-sky-300 dark:hover:border-sky-700',
+                        'border' => 'border-sky-300 dark:border-sky-500/60',
                         'iconBox' => 'bg-sky-50 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-100 dark:border-sky-500/30',
                         'badge' => 'text-[#1E3A8A] dark:text-sky-300 bg-[#E0F2FE] dark:bg-sky-500/20 border-sky-200/80 dark:border-sky-400/30',
                         'bar' => 'bg-sky-400 dark:bg-sky-500',
                     ],
                     'CASUAL' => [
                         'icon' => 'calendar-check',
-                        'hoverBorder' => 'hover:border-purple-300 dark:hover:border-purple-700',
+                        'border' => 'border-purple-300 dark:border-purple-500/60',
                         'iconBox' => 'bg-purple-50 dark:bg-purple-500/20 text-purple-600 dark:text-purple-300 border-purple-100 dark:border-purple-500/30',
                         'badge' => 'text-[#581C87] dark:text-purple-300 bg-[#F3E8FF] dark:bg-purple-500/20 border-purple-200/80 dark:border-purple-400/30',
                         'bar' => 'bg-purple-400 dark:bg-purple-500',
                     ],
                     'MEDICAL' => [
                         'icon' => 'activity',
-                        'hoverBorder' => 'hover:border-emerald-300 dark:hover:border-emerald-700',
+                        'border' => 'border-emerald-300 dark:border-emerald-500/60',
                         'iconBox' => 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/30',
                         'badge' => 'text-[#064E3B] dark:text-emerald-300 bg-[#D1FAE5] dark:bg-emerald-500/20 border-emerald-200/80 dark:border-emerald-400/30',
                         'bar' => 'bg-emerald-400 dark:bg-emerald-500',
                     ],
                     'SHORT' => [
                         'icon' => 'clock',
-                        'hoverBorder' => 'hover:border-amber-300 dark:hover:border-amber-700',
+                        'border' => 'border-amber-300 dark:border-amber-500/60',
                         'iconBox' => 'bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-100 dark:border-amber-500/30',
                         'badge' => 'text-[#78350F] dark:text-amber-200 bg-[#FEF3C7] dark:bg-amber-500/20 border-amber-200/80 dark:border-amber-400/30',
                         'bar' => 'bg-amber-400 dark:bg-amber-500',
                     ],
                     'DUTY' => [
                         'icon' => 'briefcase',
-                        'hoverBorder' => 'hover:border-indigo-300 dark:hover:border-indigo-700',
+                        'border' => 'border-indigo-300 dark:border-indigo-500/60',
                         'iconBox' => 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border-indigo-100 dark:border-indigo-500/30',
                         'badge' => 'text-[#312E81] dark:text-indigo-300 bg-[#E0E7FF] dark:bg-indigo-500/20 border-indigo-200/80 dark:border-indigo-400/30',
                         'bar' => 'bg-indigo-400 dark:bg-indigo-500',
                     ],
                     'LIEU' => [
                         'icon' => 'refresh-cw',
-                        'hoverBorder' => 'hover:border-teal-300 dark:hover:border-teal-700',
+                        'border' => 'border-teal-300 dark:border-teal-500/60',
                         'iconBox' => 'bg-teal-50 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300 border-teal-100 dark:border-teal-500/30',
                         'badge' => 'text-[#134E4A] dark:text-teal-300 bg-[#CCFBF1] dark:bg-teal-500/20 border-teal-200/80 dark:border-teal-400/30',
                         'bar' => 'bg-teal-400 dark:bg-teal-500',
                     ],
                     'MATERNITY' => [
                         'icon' => 'heart',
-                        'hoverBorder' => 'hover:border-pink-300 dark:hover:border-pink-700',
+                        'border' => 'border-pink-300 dark:border-pink-500/60',
                         'iconBox' => 'bg-pink-50 dark:bg-pink-500/20 text-pink-600 dark:text-pink-300 border-pink-100 dark:border-pink-500/30',
                         'badge' => 'text-[#831843] dark:text-pink-300 bg-[#FCE7F3] dark:bg-pink-500/20 border-pink-200/80 dark:border-pink-400/30',
                         'bar' => 'bg-pink-400 dark:bg-pink-500',
                     ],
                     'PATERNITY' => [
                         'icon' => 'users',
-                        'hoverBorder' => 'hover:border-cyan-300 dark:hover:border-cyan-700',
+                        'border' => 'border-cyan-300 dark:border-cyan-500/60',
                         'iconBox' => 'bg-cyan-50 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border-cyan-100 dark:border-cyan-500/30',
                         'badge' => 'text-[#164E63] dark:text-cyan-300 bg-[#CFFAFE] dark:bg-cyan-500/20 border-cyan-200/80 dark:border-cyan-400/30',
                         'bar' => 'bg-cyan-400 dark:bg-cyan-500',
                     ],
                     default => [
                         'icon' => 'calendar',
-                        'hoverBorder' => 'hover:border-slate-300 dark:hover:border-slate-600',
+                        'border' => 'border-slate-300 dark:border-slate-500/60',
                         'iconBox' => 'bg-slate-50 dark:bg-slate-500/20 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-500/30',
                         'badge' => 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-500/20 border-slate-200 dark:border-slate-400/30',
                         'bar' => 'bg-slate-400 dark:bg-slate-500',
@@ -961,7 +961,7 @@
             @endphp
 
             <div @click="openApplyModal('{{ $code }}', true)"
-                 class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border {{ str_replace('hover:', '', $theme['hoverBorder']) }} shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
+                 class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border {{ $theme['border'] }} shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl {{ $theme['iconBox'] }} flex items-center justify-center shrink-0 border shadow-2xs">
                         <i data-lucide="{{ $theme['icon'] }}" class="w-4 h-4"></i>
