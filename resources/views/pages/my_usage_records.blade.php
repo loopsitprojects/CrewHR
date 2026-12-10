@@ -750,7 +750,7 @@
                     </div>
 
                     <!-- Line 2: Metadata Context -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60 dark:border-white/[0.06] text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
                         
                         <!-- Left: Reason | Covering Staff | Project -->
                         <div class="flex flex-wrap items-center gap-2 min-w-0">
