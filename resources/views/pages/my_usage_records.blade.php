@@ -529,16 +529,17 @@
                     <div class="relative inline-flex items-center">
                         <select name="month" onchange="window.updateShowcase(this.form)" 
                                 class="appearance-none [background-image:none]! bg-blue-500/10 hover:bg-blue-500/15 dark:bg-blue-500/20 dark:hover:bg-blue-500/25 border border-blue-500/20 dark:border-blue-400/20 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-xl py-1.5 pl-3.5 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs transition-all">
+                            <option value="all" {{ (string)$month === 'all' ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">All Months ({{ $year }})</option>
                             @foreach($monthsList as $mKey => $mName)
-                                <option value="{{ $mKey }}" {{ (string)$month === (string)$mKey ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">
-                                    @if($mKey == $currentMonth && $year == $currentYear)
-                                        Current Month ({{ \Carbon\Carbon::createFromDate($currentYear, $currentMonth, 1)->format('M Y') }})
-                                    @elseif($mKey === 'all')
-                                        All Months ({{ $year }})
-                                    @else
-                                        {{ $mName }} {{ $year }}
-                                    @endif
-                                </option>
+                                @if($mKey !== 'all')
+                                    <option value="{{ $mKey }}" {{ (string)$month === (string)$mKey ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">
+                                        @if($mKey == $currentMonth && $year == $currentYear)
+                                            Current Month ({{ \Carbon\Carbon::createFromDate($currentYear, $currentMonth, 1)->format('M Y') }})
+                                        @else
+                                            {{ $mName }} {{ $year }}
+                                        @endif
+                                    </option>
+                                @endif
                             @endforeach
                         </select>
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
