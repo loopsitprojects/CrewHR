@@ -170,6 +170,48 @@ class AttendanceController extends Controller
         ];
     }
 
+    public function syncFromHub(Request $request)
+    {
+        $token = env('ATTHUB_API_TOKEN');
+        if (!$token) {
+            return back()->with('error', 'ATTHUB_API_TOKEN is not configured in .env on the server.');
+        }
+
+        $month = (int) $request->input('month', now()->month);
+        $year = (int) $request->input('year', now()->year);
+        $from = \Carbon\Carbon::createFromDate($year, $month, 1)->toDateString();
+        $to = \Carbon\Carbon::createFromDate($year, $month, 1)->endOfMonth()->toDateString();
+        $baseUrl = rtrim(env('ATTHUB_API_URL', 'https://uat.loopsintegrated.co/atthub/api/attendance'), '/');
+
+        $page = 1;
+        $totalProcessed = 0;
+
+        do {
+            $response = \Illuminate\Support\Facades\Http::withToken($token)
+                ->acceptJson()
+                ->timeout(30)
+                ->get($baseUrl, ['from' => $from, 'to' => $to, 'page' => $page, 'per_page' => 200]);
+
+            if (!$response->successful()) {
+                return back()->with('error', 'Attendance Hub sync failed: HTTP ' . $response->status());
+            }
+
+            $json = $response->json();
+            $rows = $json['data'] ?? (is_array($json) && isset($json[0]) ? $json : []);
+            if (!empty($rows)) {
+                $webhookReq = Request::create('/api/attendance-webhook', 'POST', ['data' => $rows]);
+                $res = app(AttendanceWebhookController::class)->handle($webhookReq);
+                $resData = $res->getData(true);
+                $totalProcessed += (int) ($resData['processed'] ?? 0);
+            }
+
+            $lastPage = (int) ($json['meta']['last_page'] ?? $json['last_page'] ?? 1);
+            $page++;
+        } while ($page <= $lastPage && !empty($rows));
+
+        return back()->with('success', "Synced {$totalProcessed} attendance records from Attendance Hub for {$from} to {$to}.");
+    }
+
     public function index(Request $request)
     {
         $user = auth()->user();

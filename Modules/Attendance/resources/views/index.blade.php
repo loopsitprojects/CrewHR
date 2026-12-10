@@ -381,11 +381,16 @@
                 </form>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="window.location.reload()"
-                            class="bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer">
-                        <i class="ph ph-arrows-clockwise text-base"></i>
-                        <span>Sync Now</span>
-                    </button>
+                    <form method="POST" action="{{ route('attendance.sync_hub') }}" class="inline m-0">
+                        @csrf
+                        <input type="hidden" name="month" value="{{ $month }}">
+                        <input type="hidden" name="year" value="{{ $year }}">
+                        <button type="submit"
+                                class="bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer">
+                            <i class="ph ph-arrows-clockwise text-base"></i>
+                            <span>Sync Now</span>
+                        </button>
+                    </form>
                     <a href="{{ route('attendance.export_monthly', ['month' => $month, 'year' => $year, 'department_id' => $deptFilter]) }}" class="bg-blue-600 hover:bg-blue-700 text-white shadow-xs px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
                         <i class="ph ph-file-csv text-base"></i>
                         <span>Export Timesheet (CSV)</span>

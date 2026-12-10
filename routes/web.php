@@ -61,6 +61,7 @@ Route::delete('/designations/{id}', [App\Http\Controllers\DesignationController:
 
 // Attendance Tracking & Multi-View Engine
 Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendance.index');
+Route::post('/attendances/sync-hub', [AttendanceController::class, 'syncFromHub'])->name('attendance.sync_hub');
 Route::get('/attendances/employee/{employee}', [AttendanceController::class, 'showEmployee'])->name('attendance.employee_show');
 Route::post('/attendance/clock', [AttendanceController::class, 'clockToggle'])->name('attendance.clock_toggle');
 Route::post('/attendance/manual', [AttendanceController::class, 'storeManual'])->name('attendance.manual_store');
