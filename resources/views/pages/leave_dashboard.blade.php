@@ -1778,7 +1778,7 @@
                                                 <template x-for="(cell, idx) in daysGrid" :key="idx">
                                                     <button type="button"
                                                             :disabled="!cell.current"
-                                                            @click="if (cell.date) { targetStartDate = cell.date; if (selectedLeaveTypeCode === 'SHORT' || isHalfDay || !targetEndDate || targetEndDate < targetStartDate) { targetEndDate = targetStartDate; } open = false; }"
+                                                            @click="if (cell.date) { targetStartDate = cell.date; if (selectedLeaveTypeCode === 'SHORT' || isHalfDay || !targetEndDate || targetEndDate < targetStartDate) { targetEndDate = targetStartDate; } }"
                                                             :class="!cell.current ? 'text-slate-300 dark:text-slate-600 cursor-default' : ((targetStartDate === cell.date || targetEndDate === cell.date) ? 'bg-indigo-600 text-white font-bold shadow-sm' : (targetStartDate && targetEndDate && cell.date > targetStartDate && cell.date < targetEndDate ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200 font-semibold cursor-pointer' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'))"
                                                             class="h-8 w-8 mx-auto rounded-lg flex items-center justify-center transition-colors"
                                                             x-text="cell.day"></button>
@@ -1855,7 +1855,7 @@
                                                 <template x-for="(cell, idx) in daysGrid" :key="idx">
                                                     <button type="button"
                                                             :disabled="!cell.current"
-                                                            @click="if (cell.date) { targetEndDate = cell.date; open = false; }"
+                                                            @click="if (cell.date) { targetEndDate = cell.date; }"
                                                             :class="!cell.current ? 'text-slate-300 dark:text-slate-600 cursor-default' : ((targetStartDate === cell.date || targetEndDate === cell.date) ? 'bg-indigo-600 text-white font-bold shadow-sm' : (targetStartDate && targetEndDate && cell.date > targetStartDate && cell.date < targetEndDate ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200 font-semibold cursor-pointer' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'))"
                                                             class="h-8 w-8 mx-auto rounded-lg flex items-center justify-center transition-colors"
                                                             x-text="cell.day"></button>
