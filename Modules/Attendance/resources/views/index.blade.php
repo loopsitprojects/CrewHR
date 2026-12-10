@@ -381,6 +381,13 @@
                 </form>
 
                 <div class="flex flex-wrap items-center gap-2">
+                    @if(in_array($role ?? '', ['Super Admin', 'Super (Admin)', 'HR Lead']))
+                        <button type="button" onclick="window.location.reload()"
+                                class="bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer">
+                            <i class="ph ph-arrows-clockwise text-base"></i>
+                            <span>Sync Now</span>
+                        </button>
+                    @endif
                     <a href="{{ route('attendance.export_monthly', ['month' => $month, 'year' => $year, 'department_id' => $deptFilter]) }}" class="bg-blue-600 hover:bg-blue-700 text-white shadow-xs px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
                         <i class="ph ph-file-csv text-base"></i>
                         <span>Export Timesheet (CSV)</span>
