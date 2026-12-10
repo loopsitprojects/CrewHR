@@ -519,8 +519,9 @@
                     <div class="relative inline-flex items-center mr-1.5">
                         <select name="year" onchange="window.updateShowcase(this.form)"
                                 class="appearance-none [background-image:none]! bg-blue-500/10 hover:bg-blue-500/15 dark:bg-blue-500/20 dark:hover:bg-blue-500/25 border border-blue-500/20 dark:border-blue-400/20 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-xl py-1.5 pl-3 pr-7 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs transition-all">
+                            <option value="" {{ !$request->filled('year') ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">All Years</option>
                             @for($y = now()->year - 1; $y <= now()->year + 1; $y++)
-                                <option value="{{ $y }}" {{ (int)$year === $y ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">{{ $y }}</option>
+                                <option value="{{ $y }}" {{ $request->filled('year') && (int)$year === $y ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">{{ $y }}</option>
                             @endfor
                         </select>
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -529,7 +530,7 @@
                     <div class="relative inline-flex items-center">
                         <select name="month" onchange="window.updateShowcase(this.form)" 
                                 class="appearance-none [background-image:none]! bg-blue-500/10 hover:bg-blue-500/15 dark:bg-blue-500/20 dark:hover:bg-blue-500/25 border border-blue-500/20 dark:border-blue-400/20 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-xl py-1.5 pl-3.5 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs transition-all">
-                            <option value="all" {{ (string)$month === 'all' ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">All Months ({{ $year }})</option>
+                            <option value="all" {{ (string)$month === 'all' ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">All Months</option>
                             @foreach($monthsList as $mKey => $mName)
                                 @if($mKey !== 'all')
                                     <option value="{{ $mKey }}" {{ (string)$month === (string)$mKey ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">
