@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Modules\Employee\Models\Department;
 use Modules\Employee\Models\Designation;
+use Modules\Employee\Models\Employee;
 use Modules\Leave\Models\Holiday;
 use Modules\Leave\Models\LeaveType;
 use Modules\Leave\Models\DayType;
