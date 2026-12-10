@@ -2138,14 +2138,34 @@
                         </div>
 
                         <!-- Action Submit Section -->
-                        <div class="space-y-1.5 pt-2">
+                        @php
+                            $repMgrName = $employee?->reportingPerson?->user?->name ?? null;
+                            $deptHodName = $employee?->hod?->user?->name ?? null;
+                            $hasBothApprovers = $repMgrName && $deptHodName && $employee->reporting_person_id !== $employee->hod_id;
+                        @endphp
+                        <div class="space-y-2.5 pt-2">
+                            @if($hasBothApprovers)
+                                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#141c2c] border border-slate-200 dark:border-slate-800 space-y-1.5">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Send Approval To</div>
+                                    <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                                        <label class="flex items-center gap-1.5 p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182030] cursor-pointer">
+                                            <input type="radio" name="approval_target" value="manager" checked class="text-blue-600">
+                                            <span class="truncate font-semibold text-slate-700 dark:text-slate-200">{{ $repMgrName }}</span>
+                                        </label>
+                                        <label class="flex items-center gap-1.5 p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#182030] cursor-pointer">
+                                            <input type="radio" name="approval_target" value="hod" class="text-blue-600">
+                                            <span class="truncate font-semibold text-slate-700 dark:text-slate-200">{{ $deptHodName }}</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            @endif
                             <button type="submit"
                                     :disabled="!allChecksPass()"
                                     :class="!allChecksPass() 
                                         ? 'bg-slate-100 dark:bg-[#141c2c] text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-800 cursor-not-allowed shadow-none' 
                                         : 'btn-primary border-blue-400/40 cursor-pointer shadow-lg shadow-blue-600/30'"
                                     class="w-full py-2.5 px-4 font-black text-xs rounded-xl flex items-center justify-center gap-2 group transition-all">
-                                <span>Send to {{ $managerName }}</span>
+                                <span>Submit</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4 btn-icon-slide"></i>
                             </button>
 
