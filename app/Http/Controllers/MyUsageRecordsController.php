@@ -158,7 +158,7 @@ class MyUsageRecordsController extends Controller
         } elseif ($startDate || $endDate) {
             $month = 'all';
         } else {
-            $month = (string)$currentMonth;
+            $month = 'all';
         }
 
         // Ensure Leave Balances exist

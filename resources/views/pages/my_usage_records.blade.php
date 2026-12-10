@@ -227,15 +227,7 @@
                     <!-- Department Dropdown Filter -->
                     <form action="{{ route('my-usage-records.index') }}" method="GET" class="inline m-0">
                         <input type="hidden" name="scope" value="{{ $scope === 'my' ? 'all' : $scope }}">
-                        <div class="relative inline-flex items-center mr-1.5">
-                        <select name="year" onchange="window.updateShowcase(this.form)"
-                                class="appearance-none [background-image:none]! bg-blue-500/10 hover:bg-blue-500/15 dark:bg-blue-500/20 dark:hover:bg-blue-500/25 border border-blue-500/20 dark:border-blue-400/20 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-xl py-1.5 pl-3 pr-7 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs transition-all">
-                            @for($y = now()->year - 1; $y <= now()->year + 1; $y++)
-                                <option value="{{ $y }}" {{ (int)$year === $y ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">{{ $y }}</option>
-                            @endfor
-                        </select>
-                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
+                        <input type="hidden" name="year" value="{{ $year }}">
                         <input type="hidden" name="month" value="{{ $month }}">
                         <input type="hidden" name="status" value="{{ $status }}">
                         <div class="relative">
@@ -454,15 +446,7 @@
                         <input type="hidden" name="department_id" value="{{ $departmentId }}">
                     @endif
                     <input type="hidden" name="status" value="{{ $status }}">
-                    <div class="relative inline-flex items-center mr-1.5">
-                        <select name="year" onchange="window.updateShowcase(this.form)"
-                                class="appearance-none [background-image:none]! bg-blue-500/10 hover:bg-blue-500/15 dark:bg-blue-500/20 dark:hover:bg-blue-500/25 border border-blue-500/20 dark:border-blue-400/20 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-xl py-1.5 pl-3 pr-7 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs transition-all">
-                            @for($y = now()->year - 1; $y <= now()->year + 1; $y++)
-                                <option value="{{ $y }}" {{ (int)$year === $y ? 'selected' : '' }} class="bg-white dark:bg-[#161F32] text-slate-800 dark:text-slate-100">{{ $y }}</option>
-                            @endfor
-                        </select>
-                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
+                    <input type="hidden" name="year" value="{{ $year }}">
                     <input type="hidden" name="month" value="{{ $month }}">
                     @if($startDate)
                         <input type="hidden" name="start_date" value="{{ $startDate }}">
@@ -528,6 +512,10 @@
                     @if($departmentId && ($scope === 'all' || $scope === 'team'))
                         <input type="hidden" name="department_id" value="{{ $departmentId }}">
                     @endif
+                    @if($search)
+                        <input type="hidden" name="search" value="{{ $search }}">
+                    @endif
+
                     <div class="relative inline-flex items-center mr-1.5">
                         <select name="year" onchange="window.updateShowcase(this.form)"
                                 class="appearance-none [background-image:none]! bg-blue-500/10 hover:bg-blue-500/15 dark:bg-blue-500/20 dark:hover:bg-blue-500/25 border border-blue-500/20 dark:border-blue-400/20 text-blue-700 dark:text-blue-300 text-xs font-semibold rounded-xl py-1.5 pl-3 pr-7 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs transition-all">
@@ -537,13 +525,6 @@
                         </select>
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     </div>
-                    <input type="hidden" name="status" value="{{ $status }}">
-                    @if($leaveTypeId)
-                        <input type="hidden" name="leave_type_id" value="{{ $leaveTypeId }}">
-                    @endif
-                    @if($search)
-                        <input type="hidden" name="search" value="{{ $search }}">
-                    @endif
 
                     <div class="relative inline-flex items-center">
                         <select name="month" onchange="window.updateShowcase(this.form)" 
@@ -595,6 +576,11 @@
                     <span class="px-1.5 py-0.2 rounded-full text-[10px] tabular-nums {{ $status === 'rejected' ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold' : 'bg-black/[0.04] dark:bg-white/[0.1] text-slate-600 dark:text-slate-300' }}">{{ $counts['rejected'] }}</span>
                 </a>
 
+                <a href="{{ route('my-usage-records.index', array_filter(['scope' => $scope, 'employee_id' => $currEmpId, 'department_id' => $departmentId, 'status' => 'canceled', 'year' => $year, 'month' => $month, 'start_date' => $startDate, 'end_date' => $endDate, 'leave_type_id' => $leaveTypeId, 'search' => $search])) }}" 
+                   class="px-3 py-1.5 rounded-lg transition-all whitespace-nowrap flex items-center gap-1.5 {{ $status === 'canceled' ? 'bg-white dark:bg-white/[0.14] text-slate-800 dark:text-slate-200 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' }}">
+                    <span>Canceled</span>
+                    <span class="px-1.5 py-0.2 rounded-full text-[10px] tabular-nums {{ $status === 'canceled' ? 'bg-black/[0.04] dark:bg-white/[0.1] text-slate-700 dark:text-slate-300 font-bold' : 'bg-black/[0.04] dark:bg-white/[0.1] text-slate-600 dark:text-slate-300' }}">{{ $counts['canceled'] }}</span>
+                </a>
             </div>
 
             <!-- Right: Leave Type Dropdown (Apple HIG Pop-up) -->
