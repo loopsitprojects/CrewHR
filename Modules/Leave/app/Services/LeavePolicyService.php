@@ -188,6 +188,11 @@ class LeavePolicyService
         $newStartDate = $data['start_date'] ?? null;
         $newEndDate = $data['end_date'] ?? $newStartDate;
         $newIsHalfDay = !empty($data['is_half_day']) || ($data['concession_category'] ?? null) === 'half_day_off' || $workingDays === 0.5;
+        if ($leaveType->code === 'ANNUAL' && $newIsHalfDay) {
+            throw ValidationException::withMessages([
+                'is_half_day' => 'Annual Leave cannot be applied as a half day. Please apply for full day(s) or use Casual/Medical Leave for half days.',
+            ]);
+        }
         $newHalfDaySlot = $data['half_day_slot'] ?? 'Morning';
         $newIsShortLeave = !empty($data['is_short_leave']) || $typeCode === 'SHORT';
         $newShortLeaveSlot = $data['short_leave_slot'] ?? null;
