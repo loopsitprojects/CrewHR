@@ -16,6 +16,7 @@ class AppraisalCycle extends Model
         'end_date' => 'date',
         'self_eval_deadline' => 'date',
         'manager_eval_deadline' => 'date',
+        'hod_eval_deadline' => 'date',
         'performance_period_start' => 'date',
         'performance_period_end' => 'date',
         'allow_increments' => 'boolean',
@@ -43,14 +44,29 @@ class AppraisalCycle extends Model
     }
 
     /**
-     * Check if salary increments are allowed in this cycle.
+     * Check if this is a Quarterly cycle.
+     */
+    public function isQuarterly(): bool
+    {
+        return in_array($this->cycle_type, ['quarterly', 'mid_year'], true)
+            || str_contains(strtolower((string) $this->review_period), 'quarter');
+    }
+
+    /**
+     * Check if this is a Bi-Annual cycle.
+     */
+    public function isBiAnnual(): bool
+    {
+        return in_array($this->cycle_type, ['biannual', 'year_end'], true)
+            || str_contains(strtolower((string) $this->review_period), 'bi-annual')
+            || str_contains(strtolower((string) $this->review_period), 'biannual');
+    }
+
+    /**
+     * Check if salary increments are allowed in this cycle (manual HR control).
      */
     public function allowsIncrements(): bool
     {
-        if ($this->isMidYear()) {
-            return false;
-        }
-
         return (bool) ($this->allow_increments ?? true);
     }
 }

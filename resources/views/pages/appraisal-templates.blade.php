@@ -423,18 +423,10 @@
                         <input type="text" name="title" x-model="editForm.title" required placeholder="e.g. Senior Software Engineer KPI Template" class="w-full border-slate-200 dark:border-slate-700 rounded-xl p-3 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold">
                     </div>
 
-                    <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Applicable Classification <span class="text-rose-500">*</span></label>
-                        <select name="applicable_type" x-model="editForm.applicable_type" class="w-full border-slate-200 dark:border-slate-700 rounded-xl p-3 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold">
-                            <option value="Designation">Designation Specific</option>
-                            <option value="Department">Department Specific</option>
-                            <option value="Probation">Probationary Period</option>
-                            <option value="General">General / Organization-wide</option>
-                        </select>
-                    </div>
+                    <input type="hidden" name="applicable_type" value="Designation">
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5" x-data="{
+                <div class="space-y-3" x-data="{
                     desSearch: '',
                     allDesignations: @js($designations->map(fn($d) => ['id' => (string)$d->id, 'name' => $d->name])->values()),
                     get searchResults() {
@@ -476,7 +468,7 @@
                         <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Added Designations (<span x-text="editForm.designation_ids.length"></span>)</label>
                         <div class="min-h-[42px] border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 bg-slate-50/80 dark:bg-slate-800/60 flex flex-wrap gap-1.5 items-start">
                             <template x-if="editForm.designation_ids.length === 0">
-                                <span class="text-xs text-slate-400 font-normal">No designations added yet. Search on the left to add.</span>
+                                <span class="text-xs text-slate-400 font-normal">No designations added yet. Search above to add.</span>
                             </template>
                             <template x-for="id in editForm.designation_ids" :key="id">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60">
@@ -637,18 +629,10 @@
                         <input type="text" name="title" required placeholder="e.g. Senior Software Engineer KPI Template" class="w-full border-slate-200 dark:border-slate-700 rounded-xl p-3 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold">
                     </div>
 
-                    <div>
-                        <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Applicable Classification <span class="text-rose-500">*</span></label>
-                        <select name="applicable_type" class="w-full border-slate-200 dark:border-slate-700 rounded-xl p-3 bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white text-xs font-bold">
-                            <option value="Designation">Designation Specific</option>
-                            <option value="Department">Department Specific</option>
-                            <option value="Probation">Probationary Period</option>
-                            <option value="General">General / Organization-wide</option>
-                        </select>
-                    </div>
+                    <input type="hidden" name="applicable_type" value="Designation">
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5" x-data="{
+                <div class="space-y-3" x-data="{
                     desSearch: '',
                     selectedIds: [],
                     allDesignations: @js($designations->map(fn($d) => ['id' => (string)$d->id, 'name' => $d->name])->values()),
@@ -691,7 +675,7 @@
                         <label class="block text-slate-700 dark:text-slate-300 mb-1.5">Added Designations (<span x-text="selectedIds.length"></span>)</label>
                         <div class="min-h-[42px] border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 bg-slate-50/80 dark:bg-slate-800/60 flex flex-wrap gap-1.5 items-start">
                             <template x-if="selectedIds.length === 0">
-                                <span class="text-xs text-slate-400 font-normal">No designations added yet. Search on the left to add.</span>
+                                <span class="text-xs text-slate-400 font-normal">No designations added yet. Search above to add.</span>
                             </template>
                             <template x-for="id in selectedIds" :key="id">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60">

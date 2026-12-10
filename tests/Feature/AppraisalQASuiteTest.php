@@ -143,7 +143,7 @@ class AppraisalQASuiteTest extends TestCase
         $res->assertStatus(200);
         $res->assertDontSee('Secret draft manager note');
         $res->assertDontSee('Secret draft criteria comment');
-        $res->assertSee('Pending review');
+        $res->assertSee('Pending Manager / HOD review');
     }
 
     public function test_completed_appraisal_in_closed_cycle_is_viewable_but_upcoming_cycle_is_403(): void

@@ -512,11 +512,28 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="text-[11px] font-black opacity-60">{{ $showCompensation ? '04' : '03' }}</span>
                     <span>Bank & Qualifications</span>
                 </button>
+
+                <button type="button" @click="activeTab = 'leave_quotas'"
+                        :class="activeTab === 'leave_quotas' ? 'border-b-2 border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-400 font-bold' : 'border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 font-medium'"
+                        class="pb-3.5 px-1 text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer flex items-center gap-2">
+                    <span class="text-[11px] font-black opacity-60">{{ $showCompensation ? '05' : '04' }}</span>
+                    <span>Leave Quotas</span>
+                </button>
             </nav>
         </div>
 
         <!-- Form Element -->
-        <form id="editEmployeeForm" action="{{ route('employee.update', $employee->id) }}" method="POST" enctype="multipart/form-data" onsubmit="document.getElementById('saveLoadingOverlay').classList.remove('hidden');">
+        <form id="editEmployeeForm" action="{{ route('employee.update', $employee->id) }}" method="POST" enctype="multipart/form-data" novalidate onsubmit="document.getElementById('saveLoadingOverlay').classList.remove('hidden');">
+    @if ($errors->any())
+        <div class="mb-4 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs space-y-1">
+            <div class="font-bold">Please update the following required fields:</div>
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
             @csrf
             @method('PUT')
 
@@ -1257,6 +1274,72 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button type="submit" class="px-6 py-2.5 bg-[#0071E3] hover:bg-[#0077ED] active:scale-95 text-white text-xs font-bold rounded-xl shadow-sm shadow-blue-500/25 transition-all flex items-center gap-2 cursor-pointer">
                             <i class="ph ph-floppy-disk text-base"></i>
                             <span>Update Profile & Save</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 05: MANUAL LEAVE QUOTAS -->
+                <div x-show="activeTab === 'leave_quotas'" x-cloak class="space-y-6">
+                    @php
+                        $currentYear = now()->year;
+                        $activeLeaveTypes = \Modules\Leave\Models\LeaveType::where('is_active', true)
+                            ->get()
+                            ->reject(fn($lt) => strtoupper($lt->code ?? '') === 'HALF_DAY');
+                        $empBalances = \Modules\Leave\Models\EmployeeLeaveBalance::where('employee_id', $employee->id)
+                            ->where('year', $currentYear)
+                            ->get()
+                            ->keyBy('leave_type_id');
+                    @endphp
+
+                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.06] pb-3">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight uppercase">Manual Leave Quota Override ({{ $currentYear }})</h3>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Set custom annual leave allocations for this employee. Changes apply immediately for {{ $currentYear }}.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            @foreach($activeLeaveTypes as $lt)
+                                @php
+                                    $bal = $empBalances->get($lt->id);
+                                    $allocatedVal = $bal ? (float) $bal->allocated : (float) ($lt->days ?? 0);
+                                    $usedVal = $bal ? (float) $bal->used : 0;
+                                @endphp
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-[#111927] border border-slate-200/90 dark:border-slate-800 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ $lt->name }}</label>
+                                        <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">Used: {{ $usedVal }}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <input type="number" step="0.5" min="0"
+                                               name="leave_quotas[{{ $lt->id }}]"
+                                               value="{{ $allocatedVal }}"
+                                               class="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs font-bold text-slate-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                                        <span class="text-[11px] font-semibold text-slate-400 shrink-0">{{ strtoupper($lt->code ?? '') === 'SHORT' ? 'slots/mo' : 'days' }}</span>
+                                    </div>
+                                    @if(strtoupper($lt->code ?? '') === 'ANNUAL')
+                                        <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                                            <label class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Carried Forward (Max 5)</label>
+                                            <input type="number" step="0.5" min="0" max="5"
+                                                   name="leave_carried_forward[{{ $lt->id }}]"
+                                                   value="{{ $bal ? min(5, (float) ($bal->carried_forward ?? 0)) : 0 }}"
+                                                   class="w-20 h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs font-bold text-slate-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-white/[0.06]">
+                        <button type="button" @click="activeTab = 'bank_qualifications'; window.scrollTo({top: 0, behavior: 'smooth'})" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl border border-slate-200/70 dark:border-white/10 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95">
+                            <i class="ph ph-arrow-left"></i>
+                            <span>Back to Bank &amp; Qualifications</span>
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 bg-[#0071E3] hover:bg-[#0077ED] active:scale-95 text-white text-xs font-bold rounded-xl shadow-sm shadow-blue-500/25 transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="ph ph-floppy-disk text-base"></i>
+                            <span>Update Profile &amp; Save</span>
                         </button>
                     </div>
                 </div>

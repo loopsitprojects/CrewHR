@@ -322,121 +322,145 @@
                     </span>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <style>
-                        .no-row-hover tbody tr:hover,
-                        .no-row-hover tbody tr:hover > td {
-                            background-color: transparent !important;
-                        }
-                    </style>
-                    <table class="w-full text-left text-xs no-row-hover">
-                        <thead class="bg-slate-50/80 dark:bg-[#0b1019] text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800/80">
-                            <tr>
-                                <th class="p-4 pl-6 w-1/4">Evaluation Criteria</th>
-                                <th class="p-4 text-center w-20">Weightage</th>
-                                <th class="p-4 w-1/3">Employee Self-Evaluation</th>
-                                <th class="p-4 w-1/3 pr-6">Manager / HOD Final Review</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
-                            @foreach($appraisal->criteriaScores as $idx => $criterion)
-                                <tr class="hover:!bg-transparent">
-                                    <!-- Criteria info -->
-                                    <td class="p-4 pl-6 align-top">
-                                        <div class="font-extrabold text-slate-900 dark:text-white text-xs">
-                                            {{ $criterion->criteria_name }}
-                                        </div>
-                                        @if($criterion->criteria_description)
-                                            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                                                {{ $criterion->criteria_description }}
-                                            </p>
-                                        @endif
-                                    </td>
+                <!-- Separate Self-Evaluation & Manager/HOD Review Tabs -->
+                @php
+                    $defaultEvalSection = ($canEditManager || $canEditHod) && !$canEditSelf ? 'manager' : 'self';
+                @endphp
+                <div x-data="{ evalSection: '{{ $defaultEvalSection }}' }">
+                    <div class="px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 flex-wrap">
+                        <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+                            <button type="button" @click="evalSection = 'self'"
+                                    :class="evalSection === 'self' ? 'bg-white dark:bg-[#111927] text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 dark:text-slate-400'"
+                                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">
+                                1. Employee Self-Evaluation
+                            </button>
+                            <button type="button" @click="evalSection = 'manager'"
+                                    :class="evalSection === 'manager' ? 'bg-white dark:bg-[#111927] text-indigo-600 dark:text-indigo-400 shadow-xs' : 'text-slate-500 dark:text-slate-400'"
+                                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">
+                                2. Manager / HOD Review
+                            </button>
+                        </div>
+                        <span class="text-[11px] text-slate-400 dark:text-slate-500">
+                            {{ $appraisal->criteriaScores->count() }} Criteria &bull; 100% Weightage
+                        </span>
+                    </div>
 
-                                    <!-- Weightage -->
-                                    <td class="p-4 align-top text-center">
-                                        <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 font-semibold text-xs">
+                    <!-- SECTION 1: EMPLOYEE SELF-EVALUATION -->
+                    <div x-show="evalSection === 'self'" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                        @foreach($appraisal->criteriaScores as $criterion)
+                            <div class="p-5 sm:p-6 space-y-3">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ $criterion->criteria_name }}</h3>
+                                        @if($criterion->criteria_description)
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{{ $criterion->criteria_description }}</p>
+                                        @endif
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-bold text-xs shrink-0">
+                                        {{ number_format($criterion->weightage, 0) }}%
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-1">
+                                    <div class="md:col-span-4">
+                                        <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Self Rating (1–5)</label>
+                                        <select name="scores[{{ $criterion->id }}][self_rating]"
+                                                x-on:change="
+                                                    let item = scores.find(s => s.id == {{ $criterion->id }});
+                                                    if (item) item.self_rating = parseInt($event.target.value) || 0;
+                                                "
+                                                {{ $canEditSelf ? '' : 'disabled' }}
+                                                class="w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-80 disabled:cursor-not-allowed">
+                                            <option value="">Select Self Rating</option>
+                                            <option value="5" {{ $criterion->self_rating == 5 ? 'selected' : '' }}>5 - ⭐ Exceptional (Role Model)</option>
+                                            <option value="4" {{ $criterion->self_rating == 4 ? 'selected' : '' }}>4 - 🔵 Exceeds Expectations</option>
+                                            <option value="3" {{ $criterion->self_rating == 3 ? 'selected' : '' }}>3 - 🟡 Meets Expectations (Reliable)</option>
+                                            <option value="2" {{ $criterion->self_rating == 2 ? 'selected' : '' }}>2 - 🟠 Needs Improvement</option>
+                                            <option value="1" {{ $criterion->self_rating == 1 ? 'selected' : '' }}>1 - 🔴 Unsatisfactory</option>
+                                        </select>
+                                    </div>
+                                    <div class="md:col-span-8">
+                                        <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Self-Evaluation Comments</label>
+                                        <textarea name="scores[{{ $criterion->id }}][self_comments]"
+                                                  rows="2"
+                                                  {{ $canEditSelf ? '' : 'readonly' }}
+                                                  @input="autoExpand($el)"
+                                                  @focus="autoExpand($el)"
+                                                  x-init="$nextTick(() => autoExpand($el))"
+                                                  placeholder="Describe specific achievements, projects, or context..."
+                                                  class="auto-expand w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-80 read-only:bg-slate-50/50 resize-none overflow-hidden leading-relaxed min-h-[42px]">{{ $criterion->self_comments }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <!-- SECTION 2: MANAGER / HOD FINAL REVIEW -->
+                    <div x-show="evalSection === 'manager'" x-cloak class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                        @foreach($appraisal->criteriaScores as $criterion)
+                            @php
+                                $managerHasSubmitted = in_array($appraisal->status, ['submitted_manager_eval', 'pending_hod_eval', 'completed']) || !empty($appraisal->manager_submitted_at);
+                                $canViewManagerReview = !$isEmployeeOnly || $managerHasSubmitted;
+                            @endphp
+                            <div class="p-5 sm:p-6 space-y-3">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ $criterion->criteria_name }}</h3>
+                                        @if($criterion->criteria_description)
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{{ $criterion->criteria_description }}</p>
+                                        @endif
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        @if($criterion->self_rating)
+                                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold">
+                                                Self: {{ $criterion->self_rating }}/5
+                                            </span>
+                                        @endif
+                                        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-bold text-xs">
                                             {{ number_format($criterion->weightage, 0) }}%
                                         </span>
-                                    </td>
+                                    </div>
+                                </div>
 
-                                    <!-- Employee Self-Evaluation -->
-                                    <td class="p-4 align-top space-y-2">
-                                        <div>
-                                            <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Rating (1-5)</label>
-                                            <select name="scores[{{ $criterion->id }}][self_rating]" 
+                                @if($canViewManagerReview)
+                                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-1">
+                                        <div class="md:col-span-4">
+                                            <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Manager / HOD Rating (1–5)</label>
+                                            <select name="scores[{{ $criterion->id }}][manager_rating]"
                                                     x-on:change="
                                                         let item = scores.find(s => s.id == {{ $criterion->id }});
-                                                        if (item) item.self_rating = parseInt($event.target.value) || 0;
+                                                        if (item) item.manager_rating = parseInt($event.target.value) || 0;
                                                     "
-                                                    {{ ($canEditSelf) ? '' : 'disabled' }}
-                                                    class="w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-80 disabled:cursor-not-allowed">
-                                                <option value="">Select Self Rating</option>
-                                                <option value="5" {{ $criterion->self_rating == 5 ? 'selected' : '' }}>5 - ⭐ Exceptional (Role Model)</option>
-                                                <option value="4" {{ $criterion->self_rating == 4 ? 'selected' : '' }}>4 - 🔵 Exceeds Expectations</option>
-                                                <option value="3" {{ $criterion->self_rating == 3 ? 'selected' : '' }}>3 - 🟡 Meets Expectations (Reliable)</option>
-                                                <option value="2" {{ $criterion->self_rating == 2 ? 'selected' : '' }}>2 - 🟠 Needs Improvement</option>
-                                                <option value="1" {{ $criterion->self_rating == 1 ? 'selected' : '' }}>1 - 🔴 Unsatisfactory</option>
+                                                    {{ ($canEditManager || $canEditHod) ? '' : 'disabled' }}
+                                                    class="w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-80 disabled:cursor-not-allowed">
+                                                <option value="">Select Manager Rating</option>
+                                                <option value="5" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 5 ? 'selected' : '' }}>5 - ⭐ Exceptional (Role Model)</option>
+                                                <option value="4" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 4 ? 'selected' : '' }}>4 - 🔵 Exceeds Expectations</option>
+                                                <option value="3" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 3 ? 'selected' : '' }}>3 - 🟡 Meets Expectations (Reliable)</option>
+                                                <option value="2" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 2 ? 'selected' : '' }}>2 - 🟠 Needs Improvement</option>
+                                                <option value="1" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 1 ? 'selected' : '' }}>1 - 🔴 Unsatisfactory</option>
                                             </select>
                                         </div>
-
-                                        <div>
-                                            <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Comments</label>
-                                            <textarea name="scores[{{ $criterion->id }}][self_comments]" 
-                                                      rows="2" 
-                                                      {{ ($canEditSelf) ? '' : 'readonly' }}
+                                        <div class="md:col-span-8">
+                                            <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Manager / HOD Feedback</label>
+                                            <textarea name="scores[{{ $criterion->id }}][manager_comments]"
+                                                      rows="2"
+                                                      {{ ($canEditManager || $canEditHod) ? '' : 'readonly' }}
                                                       @input="autoExpand($el)"
                                                       @focus="autoExpand($el)"
                                                       x-init="$nextTick(() => autoExpand($el))"
-                                                      placeholder="Describe specific achievements, projects, or context..." 
-                                                      class="auto-expand w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-80 read-only:bg-slate-50/50 resize-none overflow-hidden leading-relaxed min-h-[38px]">{{ $criterion->self_comments }}</textarea>
+                                                      placeholder="Evaluation rationale and feedback..."
+                                                      class="auto-expand w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-80 read-only:bg-slate-50/50 resize-none overflow-hidden leading-relaxed min-h-[42px]">{{ $criterion->manager_comments }}</textarea>
                                         </div>
-                                    </td>
-
-                                    <!-- Manager / HOD Final Review -->
-                                    <td class="p-4 pr-6 align-top space-y-2">
-                                        @php
-                                            $managerHasSubmitted = in_array($appraisal->status, ['submitted_manager_eval', 'pending_hod_eval', 'completed']) || !empty($appraisal->manager_submitted_at);
-                                            $canViewManagerReview = !$isEmployeeOnly || $managerHasSubmitted;
-                                        @endphp
-                                        @if($canViewManagerReview)
-                                            <div>
-                                                <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Rating (1-5)</label>
-                                                <select name="scores[{{ $criterion->id }}][manager_rating]" 
-                                                        x-on:change="
-                                                            let item = scores.find(s => s.id == {{ $criterion->id }});
-                                                            if (item) item.manager_rating = parseInt($event.target.value) || 0;
-                                                        "
-                                                        {{ ($canEditManager || $canEditHod) ? '' : 'disabled' }}
-                                                        class="w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-80 disabled:cursor-not-allowed">
-                                                    <option value="">Select Manager Rating</option>
-                                                    <option value="5" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 5 ? 'selected' : '' }}>5 - ⭐ Exceptional (Role Model)</option>
-                                                    <option value="4" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 4 ? 'selected' : '' }}>4 - 🔵 Exceeds Expectations</option>
-                                                    <option value="3" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 3 ? 'selected' : '' }}>3 - 🟡 Meets Expectations (Reliable)</option>
-                                                    <option value="2" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 2 ? 'selected' : '' }}>2 - 🟠 Needs Improvement</option>
-                                                    <option value="1" {{ ($criterion->final_rating ?? $criterion->manager_rating) == 1 ? 'selected' : '' }}>1 - 🔴 Unsatisfactory</option>
-                                                </select>
-                                            </div>
-
-                                            <div>
-                                                <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Comments</label>
-                                                <textarea name="scores[{{ $criterion->id }}][manager_comments]" 
-                                                          rows="2" 
-                                                          {{ ($canEditManager || $canEditHod) ? '' : 'readonly' }}
-                                                          @input="autoExpand($el)"
-                                                          @focus="autoExpand($el)"
-                                                          x-init="$nextTick(() => autoExpand($el))"
-                                                          placeholder="Evaluation rationale and feedback..." 
-                                                          class="auto-expand w-full border-slate-200 dark:border-slate-700 rounded-xl text-xs bg-slate-50/80 dark:bg-slate-800/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-80 read-only:bg-slate-50/50 resize-none overflow-hidden leading-relaxed min-h-[38px]">{{ $criterion->manager_comments }}</textarea>
-                                            </div>
-                                        @else
-                                            <span class="text-[11px] text-slate-400 dark:text-slate-500 italic">Pending review</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                                    </div>
+                                @else
+                                    <div class="py-3 text-xs text-slate-400 dark:text-slate-500 italic">
+                                        Pending Manager / HOD review
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
 
                 <!-- Live Score Calculation Footer (Without Math Formula) -->

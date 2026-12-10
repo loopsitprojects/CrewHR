@@ -141,6 +141,38 @@ class Appraisal extends Model
     }
 
     /**
+     * Check if HOD review is locked (due to manual lock or overdue deadline).
+     */
+    public function isHodReviewLocked(): bool
+    {
+        $validStatuses = $this->workflow_type === 'two_tier'
+            ? ['submitted_self_eval', 'pending_hod_eval']
+            : ['submitted_manager_eval', 'pending_hod_eval'];
+
+        if (!in_array($this->status, $validStatuses, true)) {
+            return true;
+        }
+
+        if ($this->is_override_unlocked) {
+            if ($this->unlocked_until && now()->gt($this->unlocked_until)) {
+                return true;
+            }
+            return false;
+        }
+
+        if ($this->is_locked) {
+            return true;
+        }
+
+        $deadline = $this->cycle?->hod_eval_deadline ?? $this->cycle?->end_date;
+        if ($deadline) {
+            return now()->gt($deadline->endOfDay());
+        }
+
+        return false;
+    }
+
+    /**
      * Helper to get active deadline for current stage.
      */
     public function currentStageDeadline(): ?\Carbon\Carbon
@@ -154,7 +186,13 @@ class Appraisal extends Model
         }
 
         if (in_array($this->status, ['submitted_self_eval', 'pending_manager_eval'])) {
-            return $this->cycle?->manager_eval_deadline;
+            return $this->workflow_type === 'two_tier'
+                ? ($this->cycle?->hod_eval_deadline ?? $this->cycle?->end_date)
+                : $this->cycle?->manager_eval_deadline;
+        }
+
+        if (in_array($this->status, ['submitted_manager_eval', 'pending_hod_eval'])) {
+            return $this->cycle?->hod_eval_deadline ?? $this->cycle?->end_date;
         }
 
         return $this->cycle?->end_date;

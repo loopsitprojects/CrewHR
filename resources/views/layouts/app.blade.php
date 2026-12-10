@@ -68,14 +68,14 @@
           role: '{{ session('current_role', 'Super (Admin)') }}', 
           theme: localStorage.getItem('theme') || 'light',
           sidebarCollapsed: localStorage.getItem('sidebarCollapsed') !== null ? (localStorage.getItem('sidebarCollapsed') === 'true') : false,
-          activeContext: '{{ request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'attendance.*', 'approvals.index', 'analytics.index') ? 'leave' : (request()->routeIs('appraisal.*') ? 'appraisal' : (request()->routeIs('employee.*', 'payroll.*', 'recruitment.*') ? 'employees' : 'none')) }}',
+          activeContext: '{{ request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'attendance.*', 'approvals.index', 'analytics.index') ? 'leave' : (request()->routeIs('appraisal.*') ? 'appraisal' : (request()->routeIs('employee.*', 'departments.*', 'designations.*', 'settings.department.*', 'payroll.*', 'recruitment.*') ? 'employees' : 'none')) }}',
           openModules: {
               leave: {{ request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'my-usage-records.*', 'attendance.*', 'approvals.index', 'analytics.index') ? 'true' : 'false' }},
-              employees: {{ request()->routeIs('employee.*') ? 'true' : 'false' }},
+              employees: {{ request()->routeIs('employee.*', 'departments.*', 'designations.*', 'settings.department.*') ? 'true' : 'false' }},
               payroll: {{ request()->routeIs('payroll.*') ? 'true' : 'false' }},
               recruitment: {{ request()->routeIs('recruitment.*') ? 'true' : 'false' }},
               performance: {{ request()->routeIs('appraisal.*') ? 'true' : 'false' }},
-              settings: {{ request()->routeIs('settings.*') ? 'true' : 'false' }}
+              settings: {{ request()->routeIs('settings.*') && !request()->routeIs('settings.department.*') ? 'true' : 'false' }}
           },
           toggleModule(modKey) {
               this.openModules[modKey] = !this.openModules[modKey];
@@ -262,10 +262,10 @@
                         <a href="{{ route('departments.index') }}" 
                             title="Departments"
                             :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                            class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('departments.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('departments.*', 'settings.department.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
                             <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0 text-sky-400"></i>
                             <span x-show="!sidebarCollapsed" x-cloak class="truncate">Departments</span>
-                            @if(request()->routeIs('departments.*'))
+                            @if(request()->routeIs('departments.*', 'settings.department.*'))
                                 <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
                             @endif
                         </a>
@@ -432,32 +432,12 @@
                             </a>
                         @else
                             <a href="{{ route('appraisal.index') }}" 
-                                title="Team Appraisals"
+                                title="Appraisals"
                                 :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                                class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('appraisal.index', 'appraisal.show') && request('tab') !== 'self' ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                                class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('appraisal.index', 'appraisal.show') ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
                                 <i data-lucide="award" class="w-3.5 h-3.5 shrink-0 text-amber-400 dark:text-yellow-400"></i>
-                                <span x-show="!sidebarCollapsed" x-cloak class="truncate">Team Appraisals</span>
-                                @if(request()->routeIs('appraisal.index', 'appraisal.show') && request('tab') !== 'self')
-                                    <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
-                                @endif
-                            </a>
-                            <a href="{{ route('appraisal.index', ['tab' => 'self']) }}" 
-                                title="My Appraisals"
-                                :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                                class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('appraisal.index') && request('tab') === 'self' ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
-                                <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0 text-emerald-400"></i>
-                                <span x-show="!sidebarCollapsed" x-cloak class="truncate">My Appraisals</span>
-                                @if(request()->routeIs('appraisal.index') && request('tab') === 'self')
-                                    <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
-                                @endif
-                            </a>
-                            <a href="{{ route('appraisal.review') }}" 
-                                title="Review Appraisals"
-                                :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                                class="flex items-center font-semibold transition-all duration-200 {{ request()->routeIs('appraisal.review') ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
-                                <i data-lucide="clipboard-check" class="w-3.5 h-3.5 shrink-0 text-cyan-400"></i>
-                                <span x-show="!sidebarCollapsed" x-cloak class="truncate">Review Appraisals</span>
-                                @if(request()->routeIs('appraisal.review'))
+                                <span x-show="!sidebarCollapsed" x-cloak class="truncate">Appraisals</span>
+                                @if(request()->routeIs('appraisal.index', 'appraisal.show'))
                                     <i x-show="!sidebarCollapsed" x-cloak data-lucide="check" class="w-4 h-4 text-blue-400 ml-auto shrink-0 stroke-[3]"></i>
                                 @endif
                             </a>
@@ -606,7 +586,7 @@
                             data-settings-nav="organization"
                             style="{{ is_settings_module_enabled('organization') ? '' : 'display: none;' }}"
                             :class="sidebarCollapsed ? 'w-9 h-9 mx-auto justify-center p-0 rounded-xl' : 'px-2.5 py-1.5 rounded-lg text-xs gap-2.5'"
-                            class="flex items-center font-semibold transition-all duration-200 {{ $isOrgSystemActive ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            class="flex items-center font-semibold transition-all duration-200 {{ ($isOrgSystemActive && !request()->routeIs('settings.department.*')) ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
                             <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0 text-blue-400"></i>
                             <span x-show="!sidebarCollapsed" x-cloak class="truncate">Organization & System</span>
                             @if($isOrgSystemActive)

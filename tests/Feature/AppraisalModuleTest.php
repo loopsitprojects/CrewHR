@@ -157,6 +157,7 @@ class AppraisalModuleTest extends TestCase
         }
 
         $response = $this->actingAs($this->staffUser)
+            ->from(route('appraisal.show', $appraisal->id))
             ->withSession(['current_role' => 'Employee'])
             ->post(route('appraisal.submit-self', $appraisal->id), [
                 'scores' => $scoresPayload,
@@ -203,6 +204,7 @@ class AppraisalModuleTest extends TestCase
         }
 
         $response = $this->actingAs($this->hodUser)
+            ->from(route('appraisal.show', $appraisal->id))
             ->withSession(['current_role' => 'Manager'])
             ->post(route('appraisal.submit-hod', $appraisal->id), [
                 'scores' => $scoresPayload,
@@ -231,6 +233,7 @@ class AppraisalModuleTest extends TestCase
 
         // Submit change request
         $response = $this->actingAs($this->staffUser)
+            ->from(route('appraisal.show', $appraisal->id))
             ->withSession(['current_role' => 'Employee'])
             ->post(route('appraisal.request-change', $appraisal->id), [
                 'reason' => 'Need to update self evaluation comments for project delivery metrics.',
@@ -299,6 +302,7 @@ class AppraisalModuleTest extends TestCase
 
         // 3. Acknowledge by Employee
         $response = $this->actingAs($this->staffUser)
+            ->from(route('appraisal.show', $appraisal->id))
             ->withSession(['current_role' => 'Employee'])
             ->post(route('appraisal.letters.acknowledge', $letter->id), [
                 'signature_data' => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
@@ -468,6 +472,7 @@ class AppraisalModuleTest extends TestCase
 
         // 1. Employee visits appraisal detail page
         $response = $this->actingAs($this->staffUser)
+            ->from(route('appraisal.show', $appraisal->id))
             ->withSession(['current_role' => 'Employee'])
             ->get(route('appraisal.show', $appraisal->id));
 
@@ -560,6 +565,7 @@ class AppraisalModuleTest extends TestCase
 
         // Employee attempts to submit after deadline
         $response = $this->actingAs($this->staffUser)
+            ->from(route('appraisal.show', $appraisal->id))
             ->withSession(['current_role' => 'Employee'])
             ->post(route('appraisal.submit-self', $appraisal->id), [
                 'scores' => [$cs->id => ['self_rating' => 4, 'self_comments' => 'Late submission']],
@@ -605,6 +611,7 @@ class AppraisalModuleTest extends TestCase
 
         // Manager attempts to submit after manager deadline
         $response = $this->actingAs($this->hodUser)
+            ->from(route('appraisal.show', $appraisal->id))
             ->withSession(['current_role' => 'Manager'])
             ->post(route('appraisal.submit-manager', $appraisal->id), [
                 'scores' => [$cs->id => ['manager_rating' => 4, 'manager_comments' => 'Overdue review']],
@@ -659,6 +666,7 @@ class AppraisalModuleTest extends TestCase
 
         // Employee now successfully submits within extension
         $submitResponse = $this->actingAs($this->staffUser)
+            ->from(route('appraisal.show', $appraisal->id))
             ->withSession(['current_role' => 'Employee'])
             ->post(route('appraisal.submit-self', $appraisal->id), [
                 'scores' => [$cs->id => ['self_rating' => 4, 'self_comments' => 'Extension submission']],

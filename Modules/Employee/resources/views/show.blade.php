@@ -264,8 +264,21 @@
                         </div>
                         <div>
                             <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-0.5">Reporting Person</span>
+                            @php
+                                $teamRow = \Illuminate\Support\Facades\DB::table('department_team_members')
+                                    ->join('department_teams', 'department_teams.id', '=', 'department_team_members.department_team_id')
+                                    ->where('department_team_members.employee_id', $employee->id)
+                                    ->whereNotNull('department_teams.manager_employee_id')
+                                    ->select('department_teams.manager_employee_id', 'department_teams.name as team_name')
+                                    ->first();
+                                $teamManager = $teamRow ? \Modules\Employee\Models\Employee::with('user')->find($teamRow->manager_employee_id) : null;
+                                $reportingDisplay = $teamManager?->user?->name ?? ($employee->reportingPerson->user->name ?? 'None (Top Manager)');
+                            @endphp
                             <span class="font-bold text-blue-600 dark:text-blue-400 block">
-                                {{ $employee->reportingPerson->user->name ?? 'None (Top Manager)' }}
+                                {{ $reportingDisplay }}
+                                @if($teamManager && $teamRow)
+                                    <span class="text-[10px] font-semibold text-slate-400">({{ $teamRow->team_name }})</span>
+                                @endif
                             </span>
                         </div>
                     </div>
@@ -275,7 +288,7 @@
                         <div>
                             <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-0.5">Head of Department (HOD)</span>
                             <span class="font-bold text-indigo-600 dark:text-indigo-400 block truncate">
-                                {{ $employee->hod->user->name ?? ($employee->department->hod_name ?? 'Not assigned') }}
+                                {{ $employee->department?->hod_name ?: ($employee->hod->user->name ?? 'Not assigned') }}
                             </span>
                         </div>
                         <div>

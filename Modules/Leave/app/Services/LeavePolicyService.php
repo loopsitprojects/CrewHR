@@ -104,6 +104,38 @@ class LeavePolicyService
     }
 
     /**
+     * Calculate Medical Leave Quota:
+     * - Added after 6 months probation confirmation
+     * - 1st year: Prorated for the remaining months of the year
+     * - 2nd year onwards: Full 7 days
+     */
+    public function calculateMedicalLeaveQuota(Employee $employee, int $year): float
+    {
+        if (!$employee->joined_date) return 7.0;
+
+        $joinedCarbon = Carbon::parse($employee->joined_date);
+        $confirmationDate = $joinedCarbon->copy()->addMonths(6);
+        $now = Carbon::now('Asia/Colombo');
+
+        // Still within 6-month probation or marked as probation/intern
+        if ($now->lt($confirmationDate) || $this->isProbationOrIntern($employee)) {
+            return 0.0;
+        }
+
+        // 1st Year (joining year === target year): Prorated for remaining months after 6-month confirmation
+        if ($joinedCarbon->year === $year) {
+            if ($confirmationDate->year > $year) {
+                return 0.0;
+            }
+            $remainingMonths = max(0, 12 - $confirmationDate->month + 1);
+            return min(7.0, round(7.0 * ($remainingMonths / 12), 1));
+        }
+
+        // 2nd Year & Beyond: Full 7 days
+        return 7.0;
+    }
+
+    /**
      * Check if employee is on Probation or Intern
      */
     public function isProbationOrIntern(Employee $employee): bool
@@ -124,6 +156,30 @@ class LeavePolicyService
             throw ValidationException::withMessages([
                 'leave_type_id' => "The leave type '{$leaveType->name}' is currently deactivated by system administrator."
             ]);
+        }
+
+        // 0.05 Annual Leave Minimum Consecutive Days Rule:
+        // Minimum 4 consecutive working days if available balance >= 4;
+        // if available balance < 4, must take all remaining balance at once.
+        if ($typeCode === 'ANNUAL') {
+            $targetYear = !empty($data['start_date']) ? Carbon::parse($data['start_date'])->year : Carbon::now('Asia/Colombo')->year;
+            $bal = \Modules\Leave\Models\EmployeeLeaveBalance::where('employee_id', $employee->id)
+                ->where('leave_type_id', $leaveType->id)
+                ->where('year', $targetYear)
+                ->first();
+            $avail = $bal
+                ? max(0.0, (float) $bal->allocated + (float) $bal->carried_forward - (float) $bal->used)
+                : (float) ($leaveType->days ?? 0);
+
+            if ($avail >= 4 && $workingDays < 4) {
+                throw ValidationException::withMessages([
+                    'start_date' => 'Annual leave requires a minimum of 4 consecutive working days at once.'
+                ]);
+            } elseif ($avail > 0 && $avail < 4 && $workingDays < $avail) {
+                throw ValidationException::withMessages([
+                    'start_date' => "Your remaining Annual leave balance is {$avail} day(s). You must take all remaining {$avail} day(s) at once."
+                ]);
+            }
         }
 
         // 0.1 Same-Day Overlap / Clash Rule:

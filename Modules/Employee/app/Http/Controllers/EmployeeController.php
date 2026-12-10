@@ -327,6 +327,7 @@ class EmployeeController extends Controller
         $this->authorizeAdminOrHr();
 
         $employee = Employee::with('user')->findOrFail($id);
+        $oldJoinedDate = $employee->joined_date ? \Carbon\Carbon::parse($employee->joined_date)->toDateString() : null;
 
         $request->validate([
             'full_name' => 'required|string|max:255',
@@ -454,6 +455,53 @@ class EmployeeController extends Controller
                 }
             }
         });
+
+        $newJoinedDate = $employee->fresh()->joined_date ? \Carbon\Carbon::parse($employee->fresh()->joined_date)->toDateString() : null;
+
+        if ($newJoinedDate !== $oldJoinedDate) {
+            $year = now()->year;
+            $policy = app(\Modules\Leave\Services\LeavePolicyService::class);
+            $freshEmp = $employee->fresh();
+            $codeMap = [
+                'ANNUAL' => $policy->calculateAnnualLeaveQuota($freshEmp, $year),
+                'CASUAL' => $policy->calculateCasualLeaveQuota($freshEmp, $year),
+                'MEDICAL' => $policy->calculateMedicalLeaveQuota($freshEmp, $year),
+            ];
+            foreach ($codeMap as $code => $quota) {
+                $ltId = \Modules\Leave\Models\LeaveType::where('code', $code)->value('id');
+                if ($ltId) {
+                    \Modules\Leave\Models\EmployeeLeaveBalance::updateOrCreate(
+                        ['employee_id' => $employee->id, 'leave_type_id' => $ltId, 'year' => $year],
+                        ['allocated' => $quota]
+                    );
+                }
+            }
+        } elseif ($request->has('leave_quotas') && is_array($request->input('leave_quotas'))) {
+            $year = now()->year;
+            $carriedForwardInput = $request->input('leave_carried_forward', []);
+            $annualTypeId = \Modules\Leave\Models\LeaveType::where('code', 'ANNUAL')->value('id');
+
+            foreach ($request->input('leave_quotas') as $leaveTypeId => $days) {
+                if ($days === null || $days === '') {
+                    continue;
+                }
+                $cf = ((int) $leaveTypeId === (int) $annualTypeId)
+                    ? min(5.0, max(0.0, (float) ($carriedForwardInput[$leaveTypeId] ?? 0)))
+                    : 0.0;
+
+                \Modules\Leave\Models\EmployeeLeaveBalance::updateOrCreate(
+                    [
+                        'employee_id' => $employee->id,
+                        'leave_type_id' => (int) $leaveTypeId,
+                        'year' => $year,
+                    ],
+                    [
+                        'allocated' => max(0, (float) $days),
+                        'carried_forward' => $cf,
+                    ]
+                );
+            }
+        }
 
         return redirect()->route('employee.index')->with('success', 'Employee profile updated successfully!');
     }

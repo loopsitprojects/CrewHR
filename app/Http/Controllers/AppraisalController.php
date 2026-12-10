@@ -60,13 +60,13 @@ class AppraisalController extends Controller
         $financialYear = 'FY 2026/2027';
         $fyCycles = AppraisalCycle::where('status', '!=', 'Archived')
             ->whereNotNull('financial_year')
-            ->whereIn('cycle_type', ['mid_year', 'year_end'])
+            ->whereIn('cycle_type', ['quarterly', 'biannual', 'mid_year', 'year_end'])
             ->orderBy('start_date', 'asc')
             ->get();
 
         if ($fyCycles->isEmpty()) {
             $fyCycles = AppraisalCycle::where('status', '!=', 'Archived')
-                ->whereIn('cycle_type', ['mid_year', 'year_end'])
+                ->whereIn('cycle_type', ['quarterly', 'biannual', 'mid_year', 'year_end'])
                 ->orderBy('start_date', 'asc')
                 ->take(2)
                 ->get();
@@ -481,6 +481,10 @@ class AppraisalController extends Controller
             return back()->with('error', 'This review cycle has not been activated by HR yet.');
         }
 
+        if ($appraisal->isHodReviewLocked() && !$isAdminOrHr) {
+            return back()->with('error', 'HOD review is locked because the deadline has passed or the appraisal is not in HOD review stage.');
+        }
+
         if (!$isAdminOrHr && $appraisal->isEmployeeSubmissionLocked()) {
             return back()->with('error', 'The self-evaluation deadline has passed. This appraisal is locked. Please submit an unlock request to HR with your reason.');
         }
@@ -555,6 +559,10 @@ class AppraisalController extends Controller
             return back()->with('error', 'This review cycle has not been activated by HR yet.');
         }
 
+        if ($appraisal->isHodReviewLocked() && !$isAdminOrHr) {
+            return back()->with('error', 'HOD review is locked because the deadline has passed or the appraisal is not in HOD review stage.');
+        }
+
         if (!$isAdminOrHr && $appraisal->isManagerReviewLocked()) {
             return back()->with('error', 'The manager review deadline has passed. This appraisal is locked. Please submit an unlock request to HR with your reason.');
         }
@@ -602,6 +610,10 @@ class AppraisalController extends Controller
 
         if ($appraisal->cycle && $appraisal->cycle->status !== 'Active' && !$isAdminOrHr) {
             return back()->with('error', 'This review cycle has not been activated by HR yet.');
+        }
+
+        if ($appraisal->isHodReviewLocked() && !$isAdminOrHr) {
+            return back()->with('error', 'HOD review is locked because the deadline has passed or the appraisal is not in HOD review stage.');
         }
 
         $this->saveDraft($request, $id);
@@ -1147,15 +1159,20 @@ class AppraisalController extends Controller
                 continue;
             }
 
-            $workflow = $emp->reporting_person_id ? 'three_tier' : 'two_tier';
-            $hod = $emp->hod_id ?: Employee::where('department_id', $emp->department_id)->where('id', '!=', $emp->id)->first()?->id;
+            $managerId = ($emp->reporting_person_id && Employee::whereKey($emp->reporting_person_id)->exists())
+                ? $emp->reporting_person_id
+                : null;
+            $workflow = $managerId ? 'three_tier' : 'two_tier';
+            $hod = ($emp->hod_id && Employee::whereKey($emp->hod_id)->exists())
+                ? $emp->hod_id
+                : Employee::where('department_id', $emp->department_id)->where('id', '!=', $emp->id)->first()?->id;
 
             if (!$existing) {
                 $existing = Appraisal::create([
                     'cycle_id' => $cycle->id,
                     'employee_id' => $emp->id,
                     'template_id' => $template->id,
-                    'reporting_manager_id' => $emp->reporting_person_id,
+                    'reporting_manager_id' => $managerId,
                     'hod_id' => $hod,
                     'workflow_type' => $workflow,
                     'status' => 'pending_self_eval',
@@ -1218,7 +1235,7 @@ class AppraisalController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'review_period' => 'nullable|string',
-            'cycle_type' => 'nullable|string|in:mid_year,year_end,probation,other',
+            'cycle_type' => 'nullable|string|in:quarterly,biannual,mid_year,year_end,probation,other',
             'template_id' => 'nullable|exists:appraisal_templates,id',
             'financial_year' => 'nullable|string|max:50',
             'performance_period' => 'nullable|string|max:100',
@@ -1228,6 +1245,7 @@ class AppraisalController extends Controller
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'self_eval_deadline' => 'nullable|date',
             'manager_eval_deadline' => 'nullable|date',
+            'hod_eval_deadline' => 'nullable|date',
         ]);
 
         $cycleType = $request->input('cycle_type');
@@ -1248,7 +1266,7 @@ class AppraisalController extends Controller
         $financialYear = $request->financial_year;
         if (!$financialYear) {
             $year = date('Y', strtotime($request->start_date));
-            $financialYear = "FY {$year}/" . ($year + 1);
+            $financialYear = (string) $year;
         }
 
         // Auto-assign performance period description if missing
@@ -1276,6 +1294,7 @@ class AppraisalController extends Controller
             'end_date' => $request->end_date,
             'self_eval_deadline' => $request->self_eval_deadline,
             'manager_eval_deadline' => $request->manager_eval_deadline,
+            'hod_eval_deadline' => $request->hod_eval_deadline,
             'allow_increments' => $allowIncrements,
             'status' => 'Active',
             'description' => $request->description,
@@ -1363,27 +1382,29 @@ class AppraisalController extends Controller
             'performance_period' => 'nullable|string|max:100',
             'self_eval_deadline' => 'nullable|date',
             'manager_eval_deadline' => 'nullable|date',
+            'hod_eval_deadline' => 'nullable|date',
             'template_ids' => 'nullable|array',
             'template_ids.*' => 'integer|exists:appraisal_templates,id',
         ]);
 
         $code = strtoupper($request->code);
         $year = (int) $request->input('year', now()->year);
-        $cycleType = $request->category === 'quarterly' ? 'mid_year' : 'year_end';
-        $cycleName = "FY {$year}/" . ($year + 1) . " {$code} Performance Review";
+        $cycleType = $request->category === 'quarterly' ? 'quarterly' : 'biannual';
+        $cycleName = "{$year} {$code} Performance Review";
 
         $cycle = AppraisalCycle::firstOrCreate(
             ['name' => $cycleName],
             [
                 'cycle_type' => $cycleType,
-                'financial_year' => "FY {$year}/" . ($year + 1),
-                'review_period' => $cycleType === 'mid_year' ? 'Mid-Year' : 'Year-End',
+                'financial_year' => (string) $year,
+                'review_period' => $cycleType === 'quarterly' ? 'Quarterly' : 'Bi-Annual',
                 'performance_period' => $request->input('performance_period'),
                 'start_date' => now()->toDateString(),
-                'end_date' => $request->input('manager_eval_deadline') ?: now()->addMonth()->toDateString(),
+                'end_date' => $request->input('hod_eval_deadline') ?: ($request->input('manager_eval_deadline') ?: now()->addMonth()->toDateString()),
                 'self_eval_deadline' => $request->input('self_eval_deadline') ?: now()->addDays(14)->toDateString(),
-                'manager_eval_deadline' => $request->input('manager_eval_deadline') ?: now()->addDays(28)->toDateString(),
-                'allow_increments' => $cycleType === 'year_end',
+                'manager_eval_deadline' => $request->input('manager_eval_deadline') ?: now()->addDays(21)->toDateString(),
+                'hod_eval_deadline' => $request->input('hod_eval_deadline') ?: now()->addDays(28)->toDateString(),
+                'allow_increments' => true,
                 'status' => 'Active',
             ]
         );
@@ -1393,6 +1414,7 @@ class AppraisalController extends Controller
             'performance_period' => $request->input('performance_period') ?: null,
             'self_eval_deadline' => $request->input('self_eval_deadline') ?: null,
             'manager_eval_deadline' => $request->input('manager_eval_deadline') ?: null,
+            'hod_eval_deadline' => $request->input('hod_eval_deadline') ?: null,
         ], fn($v) => $v !== null));
 
         $count = self::initializeAppraisalsForActiveEmployees($cycle, null, $request->input('template_ids'));

@@ -119,6 +119,120 @@ class DepartmentController extends Controller
         return redirect()->route('departments.index')->with('success', 'Department deleted successfully.');
     }
 
+    public function assignMember(Request $request, $id)
+    {
+        $this->authorizeAdminOrHr();
+
+        $request->validate([
+            'employee_id' => 'required|exists:employees,id',
+        ]);
+
+        $department = Department::findOrFail($id);
+        Employee::where('id', $request->employee_id)->update(['department_id' => $department->id]);
+
+        return back()->with('success', 'Team member assigned to ' . $department->name . '.');
+    }
+
+    public function removeMember($id, $employeeId)
+    {
+        $this->authorizeAdminOrHr();
+
+        $department = Department::findOrFail($id);
+        Employee::where('id', $employeeId)
+            ->where('department_id', $department->id)
+            ->update(['department_id' => null]);
+
+        return back()->with('success', 'Team member removed from ' . $department->name . '.');
+    }
+
+    public function storeTeam(Request $request, $id)
+    {
+        $this->authorizeAdminOrHr();
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'manager_employee_id' => 'nullable|exists:employees,id',
+        ]);
+
+        $department = Department::findOrFail($id);
+        $teamId = \Illuminate\Support\Facades\DB::table('department_teams')->insertGetId([
+            'department_id' => $department->id,
+            'name' => trim($request->name),
+            'manager_employee_id' => $request->manager_employee_id ?: null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        if ($request->manager_employee_id) {
+            \Illuminate\Support\Facades\DB::table('department_team_members')->updateOrInsert([
+                'department_team_id' => $teamId,
+                'employee_id' => (int) $request->manager_employee_id,
+            ], [
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        return back()->with('success', 'Team "' . $request->name . '" created.');
+    }
+
+    public function destroyTeam($id, $teamId)
+    {
+        $this->authorizeAdminOrHr();
+
+        \Illuminate\Support\Facades\DB::table('department_teams')
+            ->where('id', $teamId)
+            ->where('department_id', $id)
+            ->delete();
+
+        return back()->with('success', 'Team deleted.');
+    }
+
+    public function addTeamMember(Request $request, $id, $teamId)
+    {
+        $this->authorizeAdminOrHr();
+
+        $request->validate([
+            'employee_id' => 'nullable|exists:employees,id',
+            'employee_ids' => 'nullable|array',
+            'employee_ids.*' => 'exists:employees,id',
+        ]);
+
+        $ids = collect($request->input('employee_ids', []));
+        if ($request->filled('employee_id')) {
+            $ids->push($request->input('employee_id'));
+        }
+        $ids = $ids->map(fn($v) => (int) $v)->unique()->filter()->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Please select at least one employee.');
+        }
+
+        foreach ($ids as $empId) {
+            \Illuminate\Support\Facades\DB::table('department_team_members')->updateOrInsert([
+                'department_team_id' => (int) $teamId,
+                'employee_id' => $empId,
+            ], [
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        return back()->with('success', $ids->count() . ' member(s) added to team.');
+    }
+
+    public function removeTeamMember($id, $teamId, $employeeId)
+    {
+        $this->authorizeAdminOrHr();
+
+        \Illuminate\Support\Facades\DB::table('department_team_members')
+            ->where('department_team_id', $teamId)
+            ->where('employee_id', $employeeId)
+            ->delete();
+
+        return back()->with('success', 'Member removed from team.');
+    }
+
     private function authorizeAdminOrHr(): void
     {
         $user = auth()->user();
