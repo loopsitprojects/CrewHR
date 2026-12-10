@@ -1730,7 +1730,7 @@
                                             return new Date(this.viewYear, this.viewMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                                         },
                                         get daysGrid() {
-                                            const firstDay = new Date(this.viewYear, this.viewMonth, 1).getDay();
+                                            const firstDay = (new Date(this.viewYear, this.viewMonth, 1).getDay() + 6) % 7;
                                             const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
                                             const prevDays = new Date(this.viewYear, this.viewMonth, 0).getDate();
                                             const cells = [];
@@ -1772,7 +1772,7 @@
                                                 <button type="button" @click="nextMonth()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer">&rsaquo;</button>
                                             </div>
                                             <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
-                                                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                                                <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
                                             </div>
                                             <div class="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
                                                 <template x-for="(cell, idx) in daysGrid" :key="idx">
@@ -1803,7 +1803,7 @@
                                             return new Date(this.viewYear, this.viewMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                                         },
                                         get daysGrid() {
-                                            const firstDay = new Date(this.viewYear, this.viewMonth, 1).getDay();
+                                            const firstDay = (new Date(this.viewYear, this.viewMonth, 1).getDay() + 6) % 7;
                                             const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
                                             const prevDays = new Date(this.viewYear, this.viewMonth, 0).getDate();
                                             const cells = [];
@@ -1849,14 +1849,14 @@
                                                 <button type="button" @click="nextMonth()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer">&rsaquo;</button>
                                             </div>
                                             <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
-                                                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                                                <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
                                             </div>
                                             <div class="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
                                                 <template x-for="(cell, idx) in daysGrid" :key="idx">
                                                     <button type="button"
                                                             :disabled="!cell.current"
                                                             @click="if (cell.date) { targetEndDate = cell.date; }"
-                                                            :class="!cell.current ? 'text-slate-300 dark:text-slate-600 cursor-default' : ((targetStartDate === cell.date || targetEndDate === cell.date) ? 'bg-indigo-600 text-white font-bold shadow-sm' : (targetStartDate && targetEndDate && cell.date > targetStartDate && cell.date < targetEndDate ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200 font-semibold cursor-pointer' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'))"
+                                                            :class="!cell.current ? 'text-slate-300 dark:text-slate-600 cursor-default' : (idx % 7 < 5 && (targetStartDate === cell.date || targetEndDate === cell.date) ? 'bg-indigo-600 text-white font-bold shadow-sm' : (idx % 7 < 5 && targetStartDate && targetEndDate && cell.date > targetStartDate && cell.date < targetEndDate ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200 font-semibold cursor-pointer' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'))"
                                                             class="h-8 w-8 mx-auto rounded-lg flex items-center justify-center transition-colors"
                                                             x-text="cell.day"></button>
                                                 </template>
