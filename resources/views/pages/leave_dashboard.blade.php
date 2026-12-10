@@ -1615,6 +1615,7 @@
 
     <!-- APPLY FOR LEAVE VIEW (FULL WORKSPACE PAGE, DOES NOT OVERLAP NAVBAR) -->
     <div x-show="applyLeaveModal" 
+         x-init="if (window.location.hash === '#apply-leave') applyLeaveModal = true; $watch('applyLeaveModal', val => { if (val) { history.replaceState(null, '', '#apply-leave'); } else if (window.location.hash === '#apply-leave') { history.replaceState(null, '', window.location.pathname + window.location.search); } });"
          x-cloak 
          class="w-full"
          x-transition:enter="transition ease-out duration-200"
