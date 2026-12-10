@@ -1189,5 +1189,15 @@ function openEmployeeTimesheetModal(btn) {
 function closeEmployeeTimesheetModal() {
     document.getElementById('employeeTimesheetModal').classList.add('hidden');
 }
+
+// Real-time auto-refresh every 30s when no modal is open
+setInterval(() => {
+    const modal = document.getElementById('employeeTimesheetModal');
+    const isModalOpen = modal && !modal.classList.contains('hidden');
+    const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+    if (!isModalOpen && !isTyping) {
+        window.location.reload();
+    }
+}, 30000);
 </script>
 @endsection
