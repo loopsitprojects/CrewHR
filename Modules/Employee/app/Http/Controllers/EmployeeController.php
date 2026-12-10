@@ -169,6 +169,17 @@ class EmployeeController extends Controller
             return back()->withInput()->withErrors(['company_email' => 'Please provide at least a Company Email or Personal Email.']);
         }
 
+        $resolvedHodId = $request->hod_id;
+        if (!$resolvedHodId && $request->department_id) {
+            $dept = Department::find($request->department_id);
+            if ($dept && $dept->hod_name) {
+                $resolvedHodId = Employee::whereHas('user', fn ($q) => $q->where('name', $dept->hod_name))->value('id');
+            }
+            if (!$resolvedHodId) {
+                $resolvedHodId = Employee::where('department_id', $request->department_id)->whereNotNull('hod_id')->value('hod_id');
+            }
+        }
+
         $designationId = $this->resolveDesignationId($request);
 
         DB::transaction(function () use ($request, $designationId, $primaryEmail) {
@@ -208,7 +219,7 @@ class EmployeeController extends Controller
                 'designation_id' => $designationId,
                 'system_role' => $request->system_role ?? $request->role ?? 'Employee',
                 'reporting_person_id' => $request->reporting_person_id,
-                'hod_id' => $request->hod_id,
+                'hod_id' => $resolvedHodId,
                 'joined_date' => $request->joined_date ?? now()->toDateString(),
                 'epf_registration_no' => $request->epf_registration_no ?? $request->epf_number,
                 'etf_registration_no' => $request->etf_registration_no ?? $request->etf_number,
@@ -343,6 +354,17 @@ class EmployeeController extends Controller
             'password' => 'nullable|string|min:6|confirmed',
         ]);
 
+        $resolvedHodId = $request->hod_id;
+        if (!$resolvedHodId && $request->department_id) {
+            $dept = Department::find($request->department_id);
+            if ($dept && $dept->hod_name) {
+                $resolvedHodId = Employee::whereHas('user', fn ($q) => $q->where('name', $dept->hod_name))->value('id');
+            }
+            if (!$resolvedHodId) {
+                $resolvedHodId = Employee::where('department_id', $request->department_id)->whereNotNull('hod_id')->value('hod_id');
+            }
+        }
+
         $designationId = $this->resolveDesignationId($request);
         $primaryEmail = $request->company_email ?: ($request->email ?: $request->personal_email);
 
@@ -390,7 +412,7 @@ class EmployeeController extends Controller
                 'designation_id' => $designationId,
                 'system_role' => $request->system_role ?? $request->role ?? $employee->system_role,
                 'reporting_person_id' => $request->reporting_person_id,
-                'hod_id' => $request->hod_id,
+                'hod_id' => $resolvedHodId,
                 'joined_date' => $request->joined_date,
                 'epf_registration_no' => $request->epf_registration_no ?? $request->epf_number ?? $employee->epf_registration_no,
                 'etf_registration_no' => $request->etf_registration_no ?? $request->etf_number ?? $employee->etf_registration_no,
@@ -503,7 +525,7 @@ class EmployeeController extends Controller
             }
         }
 
-        return redirect()->route('employee.index')->with('success', 'Employee profile updated successfully!');
+        return redirect()->route('employee.edit', $employee->id)->with('success', 'Employee profile updated successfully!');
     }
 
     public function destroy($id)
