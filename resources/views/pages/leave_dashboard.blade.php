@@ -1869,10 +1869,13 @@
                                     <div class="sm:col-span-6">
                                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Duration</label>
                                         <select :value="isHalfDay ? 'half' : 'full'"
+                                                x-effect="if (selectedLeaveTypeCode === 'ANNUAL' && isHalfDay) isHalfDay = false;"
                                                 @change="isHalfDay = ($event.target.value === 'half'); if (isHalfDay) targetEndDate = targetStartDate;"
                                                 class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
                                             <option value="full">Full Day</option>
-                                            <option value="half">Half Day (0.5 days)</option>
+                                            <template x-if="selectedLeaveTypeCode !== 'ANNUAL'">
+                                                <option value="half">Half Day (0.5 days)</option>
+                                            </template>
                                         </select>
                                     </div>
                                 </div>
