@@ -1649,7 +1649,7 @@
             <!-- Modal Form with 2-Column Layout (Scrollbar hidden) -->
             <form action="{{ route('leave.store') }}" method="POST" enctype="multipart/form-data" 
                   @submit="if (!allChecksPass()) { $event.preventDefault(); return false; }"
-                  class="flex-1 min-h-0 flex flex-col justify-between overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                  class="flex-1 min-h-0 flex flex-col justify-between overflow-visible">
                 @csrf
                 
                 <!-- Hidden inputs to submit all needed data -->
@@ -1663,7 +1663,7 @@
                 <input type="hidden" name="night_report_time" :value="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY' && nightShiftConcession ? (nightShiftConcession.reportTime || '') : ''">
                 <input type="hidden" name="concession_category" :value="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY' && nightShiftConcession ? (nightShiftConcession.category || '') : ''">
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5" style="padding-bottom: 14rem;">
+                <div class="flex flex-col lg:flex-row gap-5 pb-1">
                     
                     <!-- Left Column: Form Details (8 cols) -->
                     <div class="lg:col-span-7 xl:col-span-8 space-y-3">
