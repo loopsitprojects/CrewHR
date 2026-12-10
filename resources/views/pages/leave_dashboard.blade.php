@@ -1865,7 +1865,7 @@
                                 </div>
 
                                 <!-- Row 3: Duration (Full Day / Half Day) -->
-                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5" x-show="selectedLeaveTypeCode !== 'SHORT' && selectedLeaveTypeCode !== 'NIGHT_SHIFT_RECOVERY'">
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5" x-show="selectedLeaveTypeCode !== 'SHORT' && selectedLeaveTypeCode !== 'NIGHT_SHIFT_RECOVERY' && selectedLeaveTypeCode !== 'ANNUAL'">
                                     <div class="sm:col-span-6">
                                         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Duration</label>
                                         <select :value="isHalfDay ? 'half' : 'full'"
