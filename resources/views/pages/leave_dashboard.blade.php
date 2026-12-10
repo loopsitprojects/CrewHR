@@ -1663,7 +1663,7 @@
                 <input type="hidden" name="night_report_time" :value="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY' && nightShiftConcession ? (nightShiftConcession.reportTime || '') : ''">
                 <input type="hidden" name="concession_category" :value="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY' && nightShiftConcession ? (nightShiftConcession.category || '') : ''">
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pb-48">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5" style="padding-bottom: 14rem;">
                     
                     <!-- Left Column: Form Details (8 cols) -->
                     <div class="lg:col-span-7 xl:col-span-8 space-y-3">
