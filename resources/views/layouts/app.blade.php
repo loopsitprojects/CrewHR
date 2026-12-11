@@ -1273,8 +1273,14 @@
         closeTime();
         const rect = input.getBoundingClientRect();
         const popup = document.createElement('div');
-        popup.className = 'fixed w-60 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111927] p-3 shadow-2xl text-slate-800 dark:text-slate-100';
-        popup.style.zIndex = '99999';
+        const isDark = document.documentElement.classList.contains('dark');
+        popup.className = 'rounded-2xl border p-3 shadow-2xl';
+        popup.style.position = 'fixed';
+        popup.style.zIndex = '999999';
+        popup.style.width = '240px';
+        popup.style.backgroundColor = isDark ? '#111927' : '#ffffff';
+        popup.style.borderColor = isDark ? '#334155' : '#e2e8f0';
+        popup.style.color = isDark ? '#f1f5f9' : '#1e293b';
         popup.style.top = Math.min(window.innerHeight - 260, rect.bottom + 6) + 'px';
         popup.style.left = Math.min(window.innerWidth - 250, Math.max(8, rect.left)) + 'px';
 
