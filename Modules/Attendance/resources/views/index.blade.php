@@ -216,8 +216,6 @@
                             <th class="p-3">Department</th>
                             <th class="p-3 text-center">Clock In</th>
                             <th class="p-3 text-center">Clock Out</th>
-                            <th class="p-3 text-center">Total Hours</th>
-                            <th class="p-3 text-center">Regular</th>
                             <th class="p-3 text-center">Status</th>
                             @if(!$isEmployeeRole)
                                 <th class="p-3 text-right">Actions</th>
@@ -262,12 +260,6 @@
                                 </td>
                                 <td class="p-3 text-center font-bold text-slate-900">
                                     {{ $att && $att->clock_out ? Carbon\Carbon::parse($att->clock_out)->format('h:i A') : ($att && $att->clock_in ? 'In Progress' : '—') }}
-                                </td>
-                                <td class="p-3 text-center font-black text-slate-900">
-                                    {{ $att ? $att->total_hours . 'h' : '0.0h' }}
-                                </td>
-                                <td class="p-3 text-center text-slate-600 font-semibold">
-                                    {{ $att ? $att->regular_hours . 'h' : '0.0h' }}
                                 </td>
                                 <td class="p-3 text-center">
                                     @if($att)
