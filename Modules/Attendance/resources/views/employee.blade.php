@@ -49,7 +49,7 @@
             </div>
         </form>
 
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
                 <div class="text-[11px] font-bold text-emerald-700">Present Days</div>
                 <div class="text-xl font-black text-emerald-900 mt-0.5">{{ $presentDays }}</div>
@@ -66,10 +66,6 @@
                 <div class="text-[11px] font-bold text-blue-700">Total Hours</div>
                 <div class="text-xl font-black text-blue-900 mt-0.5">{{ $totalHours }}h</div>
             </div>
-            <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
-                <div class="text-[11px] font-bold text-indigo-700">Total OT</div>
-                <div class="text-xl font-black text-indigo-900 mt-0.5">{{ $totalOtHours }}h</div>
-            </div>
         </div>
     </div>
 
@@ -84,9 +80,8 @@
                         <th class="py-3 px-4 text-left">Status</th>
                         <th class="py-3 px-4 text-center">Clock In</th>
                         <th class="py-3 px-4 text-center">Clock Out</th>
-                        <th class="py-3 px-4 text-right">Regular</th>
-                        <th class="py-3 px-4 text-right">Early OT</th>
-                        <th class="py-3 px-4 text-right">Late OT</th>
+                        <th class="py-3 px-4 text-center">Clock In 2</th>
+                        <th class="py-3 px-4 text-center">Clock Out 2</th>
                         <th class="py-3 px-4 text-right">Total Hours</th>
                     </tr>
                 </thead>
@@ -106,9 +101,12 @@
                             <td class="py-2.5 px-4 text-center font-mono font-semibold text-slate-800">
                                 {{ $rec->clock_out ? \Carbon\Carbon::parse($rec->clock_out)->format('H:i') : '—' }}
                             </td>
-                            <td class="py-2.5 px-4 text-right font-semibold text-slate-700">{{ number_format((float) $rec->regular_hours, 2) }}h</td>
-                            <td class="py-2.5 px-4 text-right font-semibold text-slate-500">{{ number_format((float) $rec->early_ot_hours, 2) }}h</td>
-                            <td class="py-2.5 px-4 text-right font-semibold text-indigo-600">{{ number_format((float) $rec->late_ot_hours, 2) }}h</td>
+                            <td class="py-2.5 px-4 text-center font-mono font-semibold text-slate-800">
+                                {{ $rec->clock_in_2 ? \Carbon\Carbon::parse($rec->clock_in_2)->format('H:i') : '—' }}
+                            </td>
+                            <td class="py-2.5 px-4 text-center font-mono font-semibold text-slate-800">
+                                {{ $rec->clock_out_2 ? \Carbon\Carbon::parse($rec->clock_out_2)->format('H:i') : '—' }}
+                            </td>
                             <td class="py-2.5 px-4 text-right font-extrabold text-slate-900">{{ number_format((float) $rec->total_hours, 2) }}h</td>
                         </tr>
                     @empty
