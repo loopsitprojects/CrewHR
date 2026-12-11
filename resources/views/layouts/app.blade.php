@@ -1264,5 +1264,72 @@
     });
 })();
 </script>
+<script>
+(() => {
+    let timePopup = null;
+    function closeTime() { if (timePopup) { timePopup.remove(); timePopup = null; } }
+
+    function renderTime(input) {
+        closeTime();
+        const rect = input.getBoundingClientRect();
+        const popup = document.createElement('div');
+        popup.className = 'fixed z-[9999] w-60 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111927] p-3 shadow-2xl text-slate-800 dark:text-slate-100';
+        popup.style.top = Math.min(window.innerHeight - 260, rect.bottom + 6) + 'px';
+        popup.style.left = Math.min(window.innerWidth - 250, Math.max(8, rect.left)) + 'px';
+
+        const [h24Str, mStr] = (input.value || '09:00').split(':');
+        let h24 = parseInt(h24Str || '9', 10);
+        let m = parseInt(mStr || '0', 10);
+        let ampm = h24 >= 12 ? 'PM' : 'AM';
+        let h12 = h24 % 12 || 12;
+
+        function updateVal() {
+            let finalH = h12 % 12 + (ampm === 'PM' ? 12 : 0);
+            input.value = String(finalH).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        function draw() {
+            let hrs = '';
+            for (let i = 1; i <= 12; i++) {
+                hrs += `<button type="button" data-h="${i}" class="w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${h12 === i ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${String(i).padStart(2, '0')}</button>`;
+            }
+            let mins = '';
+            for (let i = 0; i < 60; i += 5) {
+                mins += `<button type="button" data-m="${i}" class="w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${m === i ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${String(i).padStart(2, '0')}</button>`;
+            }
+            popup.innerHTML = `<div class="grid grid-cols-3 gap-2 text-center">
+                <div class="max-h-48 overflow-y-auto space-y-1 pr-1">${hrs}</div>
+                <div class="max-h-48 overflow-y-auto space-y-1 pr-1">${mins}</div>
+                <div class="space-y-1">
+                    <button type="button" data-ap="AM" class="w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${ampm === 'AM' ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">AM</button>
+                    <button type="button" data-ap="PM" class="w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${ampm === 'PM' ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">PM</button>
+                </div>
+            </div>`;
+        }
+        draw();
+
+        popup.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const hb = e.target.closest('[data-h]');
+            const mb = e.target.closest('[data-m]');
+            const ap = e.target.closest('[data-ap]');
+            if (hb) { h12 = parseInt(hb.dataset.h, 10); updateVal(); draw(); }
+            if (mb) { m = parseInt(mb.dataset.m, 10); updateVal(); draw(); }
+            if (ap) { ampm = ap.dataset.ap; updateVal(); draw(); }
+        });
+
+        document.body.appendChild(popup);
+        timePopup = popup;
+    }
+
+    document.addEventListener('click', (e) => {
+        const input = e.target.closest('input[type="time"]');
+        if (input) { e.preventDefault(); renderTime(input); return; }
+        if (timePopup && !timePopup.contains(e.target)) closeTime();
+    });
+})();
+</script>
 </body>
 </html>
