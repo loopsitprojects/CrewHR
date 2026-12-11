@@ -69,10 +69,9 @@ class AttendanceWebhookController extends Controller
             }
 
             $clockIn = $this->parseTime($dateStr, $row['in'] ?? null);
-            $rawOut = (!empty($row['out_2']) && $row['out_2'] !== '00:00')
-                ? $row['out_2']
-                : ($row['out'] ?? null);
-            $clockOut = $this->parseTime($dateStr, $rawOut);
+            $clockOut = $this->parseTime($dateStr, $row['out'] ?? null);
+            $clockIn2 = $this->parseTime($dateStr, $row['in_2'] ?? null);
+            $clockOut2 = $this->parseTime($dateStr, $row['out_2'] ?? null);
 
             if ($clockIn && $clockOut && $clockOut->lessThan($clockIn)) {
                 $clockOut->addDay();
@@ -89,6 +88,8 @@ class AttendanceWebhookController extends Controller
                 [
                     'clock_in' => $clockIn,
                     'clock_out' => $clockOut,
+                    'clock_in_2' => $clockIn2,
+                    'clock_out_2' => $clockOut2,
                     'total_hours' => $hours['total_hours'],
                     'regular_hours' => $hours['regular_hours'],
                     'early_ot_hours' => $hours['early_ot_hours'],
