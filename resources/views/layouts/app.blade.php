@@ -1303,7 +1303,7 @@
                 hrs += `<button type="button" data-h="${i}" class="w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${h12 === i ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${String(i).padStart(2, '0')}</button>`;
             }
             let mins = '';
-            for (let i = 0; i < 60; i += 5) {
+            for (let i = 0; i < 60; i += 1) {
                 mins += `<button type="button" data-m="${i}" class="w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${m === i ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${String(i).padStart(2, '0')}</button>`;
             }
             popup.innerHTML = `<div class="grid grid-cols-3 gap-2 text-center">
