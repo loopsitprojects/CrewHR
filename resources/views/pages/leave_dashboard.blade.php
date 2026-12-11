@@ -38,7 +38,7 @@
     })->toArray();
 
     // Standard ordering preference
-    $preferredOrder = ['ANNUAL', 'CASUAL', 'MEDICAL', 'LIEU', 'SHORT', 'DUTY', 'NIGHT_SHIFT_RECOVERY'];
+    $preferredOrder = ['ANNUAL', 'CASUAL', 'MEDICAL', 'DUTY', 'LIEU', 'SHORT', 'NIGHT_SHIFT_RECOVERY'];
 
     $sortedLeaveTypes = $activeDbLeaveTypes->sortBy(function($lt) use ($preferredOrder) {
         $code = strtoupper($lt->code ?? '');
