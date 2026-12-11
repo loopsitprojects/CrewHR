@@ -231,6 +231,34 @@ class AttendanceController extends Controller
         return back()->with('success', "Synced {$totalProcessed} attendance records from Attendance Hub for {$monthStr}.");
     }
 
+    private function pushEditToHub(Attendance $attendance, ?string $reason = null): void
+    {
+        $token = env('ATTHUB_API_TOKEN');
+        if (!$token) return;
+
+        $emp = Employee::find($attendance->employee_id);
+        $rawId = $emp?->biometric_id ?: preg_replace('/^BIO-/i', '', (string) ($emp?->employee_id_number ?? ''));
+        $userId = ltrim((string) $rawId, '0') ?: (string) $rawId;
+        if (!$userId) return;
+
+        try {
+            \Illuminate\Support\Facades\Http::withToken($token)
+                ->acceptJson()
+                ->timeout(10)
+                ->put('https://uat.loopsintegrated.co/atthub/api/attendance/day', [
+                    'user_id' => $userId,
+                    'date' => Carbon::parse($attendance->date)->toDateString(),
+                    'in' => $attendance->clock_in ? Carbon::parse($attendance->clock_in)->format('H:i') : '',
+                    'out' => $attendance->clock_out ? Carbon::parse($attendance->clock_out)->format('H:i') : '',
+                    'in_2' => $attendance->clock_in_2 ? Carbon::parse($attendance->clock_in_2)->format('H:i') : '',
+                    'out_2' => $attendance->clock_out_2 ? Carbon::parse($attendance->clock_out_2)->format('H:i') : '',
+                    'reason' => $reason ?: 'Updated in LoopsHR',
+                ]);
+        } catch (\Throwable $e) {
+            // Fail silently so local save still succeeds
+        }
+    }
+
     public function index(Request $request)
     {
         $syncMonth = (int) $request->input('month', now()->month);
@@ -829,6 +857,8 @@ class AttendanceController extends Controller
             'total_ot_hours' => $totalOtHours,
             'notes' => $request->notes,
         ]);
+
+        $this->pushEditToHub($attendance->fresh(), $request->notes);
 
         return redirect()->back()->with('success', 'Attendance record updated successfully.');
     }
