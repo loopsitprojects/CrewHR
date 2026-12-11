@@ -218,9 +218,6 @@
                             <th class="p-3 text-center">Clock Out</th>
                             <th class="p-3 text-center">Total Hours</th>
                             <th class="p-3 text-center">Regular</th>
-                            <th class="p-3 text-center">Early OT</th>
-                            <th class="p-3 text-center">Late OT</th>
-                            <th class="p-3 text-center">Total OT</th>
                             <th class="p-3 text-center">Status</th>
                             @if(!$isEmployeeRole)
                                 <th class="p-3 text-right">Actions</th>
@@ -228,7 +225,13 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @forelse($employees as $emp)
+                        @php
+                            $sortedRosterEmployees = $employees->sortByDesc(function ($e) use ($attendances) {
+                                $a = $attendances->get($e->id);
+                                return $a && $a->updated_at ? $a->updated_at->timestamp : 0;
+                            });
+                        @endphp
+                        @forelse($sortedRosterEmployees as $emp)
                             @php
                                 $att = $attendances->get($emp->id);
                                 $isOnLeave = isset($leavesOnDate[$emp->id]);
@@ -261,27 +264,6 @@
                                 </td>
                                 <td class="p-3 text-center text-slate-600 font-semibold">
                                     {{ $att ? $att->regular_hours . 'h' : '0.0h' }}
-                                </td>
-                                <td class="p-3 text-center">
-                                    @if($att && $att->early_ot_hours > 0)
-                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">
-                                            +{{ $att->early_ot_hours }}h
-                                        </span>
-                                    @else
-                                        <span class="text-slate-300">0</span>
-                                    @endif
-                                </td>
-                                <td class="p-3 text-center">
-                                    @if($att && $att->late_ot_hours > 0)
-                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">
-                                            +{{ $att->late_ot_hours }}h
-                                        </span>
-                                    @else
-                                        <span class="text-slate-300">0</span>
-                                    @endif
-                                </td>
-                                <td class="p-3 text-center font-black text-amber-600">
-                                    {{ $att && $att->total_ot_hours > 0 ? $att->total_ot_hours . 'h' : '0.0' }}
                                 </td>
                                 <td class="p-3 text-center">
                                     @if($att)
