@@ -233,6 +233,19 @@ class AttendanceController extends Controller
 
     public function index(Request $request)
     {
+        $syncMonth = (int) $request->input('month', now()->month);
+        $syncYear = (int) $request->input('year', now()->year);
+        if (env('ATTHUB_API_TOKEN')) {
+            $cacheKey = "atthub_auto_sync_{$syncYear}_{$syncMonth}";
+            if (!\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+                \Illuminate\Support\Facades\Cache::put($cacheKey, true, 60);
+                try {
+                    $this->syncFromHub(new Request(['month' => $syncMonth, 'year' => $syncYear]));
+                } catch (\Throwable $e) {
+                    // Fail silently so page still loads if Attendance Hub is unreachable
+                }
+            }
+        }
         $user = auth()->user();
         $activeEmp = $user ? Employee::where('user_id', $user->id)->first() : Employee::first();
         $role = $this->getActiveRole();
