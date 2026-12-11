@@ -186,8 +186,8 @@
                     <div class="flex items-center gap-1.5 relative">
                         <i class="ph ph-magnifying-glass text-slate-400 absolute left-3 text-sm pointer-events-none"></i>
                         <input type="text"
-                               id="monthlySearchInput"
-                               oninput="filterMonthlyTimesheet(this.value)"
+                               id="dailySearchInput"
+                               oninput="const q = this.value.toLowerCase().trim(); document.querySelectorAll('#dailyRosterBody tr').forEach(r => { r.style.display = (!q || r.textContent.toLowerCase().includes(q)) ? '' : 'none'; });"
                                placeholder="Search by name or ID..."
                                class="border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 py-1.5 pl-8 pr-3 w-48 sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400">
                     </div>
@@ -224,7 +224,7 @@
                             @endif
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody id="dailyRosterBody" class="divide-y divide-slate-100">
                         @php
                             $sortedRosterEmployees = $employees->sortByDesc(function ($e) use ($attendances) {
                                 $a = $attendances->get($e->id);
@@ -359,8 +359,8 @@
                     <div class="flex items-center gap-1.5 relative">
                         <i class="ph ph-magnifying-glass text-slate-400 absolute left-3 text-sm pointer-events-none"></i>
                         <input type="text"
-                               id="monthlySearchInput"
-                               oninput="filterMonthlyTimesheet(this.value)"
+                               id="dailySearchInput"
+                               oninput="const q = this.value.toLowerCase().trim(); document.querySelectorAll('#dailyRosterBody tr').forEach(r => { r.style.display = (!q || r.textContent.toLowerCase().includes(q)) ? '' : 'none'; });"
                                placeholder="Search by name or ID..."
                                class="border border-slate-200 rounded-xl text-xs font-semibold bg-slate-50 py-1.5 pl-8 pr-3 w-48 sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400">
                     </div>
@@ -420,7 +420,7 @@
                             <th class="p-2 text-center bg-indigo-50 text-indigo-800 font-extrabold min-w-[45px]">OT</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody id="dailyRosterBody" class="divide-y divide-slate-100">
                         @foreach($matrixEmployees as $item)
                             @php
                                 $emp = $item['employee'];
@@ -717,7 +717,7 @@
                             <th class="p-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody id="dailyRosterBody" class="divide-y divide-slate-100">
                         @forelse($adjustments as $adj)
                             <tr class="monthly-timesheet-row hover:bg-slate-50/60 transition-colors"
                                 data-search="{{ strtolower(trim(($emp->user->name ?? '') . ' ' . ($emp->employee_id_number ?? '') . ' ' . ($emp->biometric_id ?? ''))) }}">
