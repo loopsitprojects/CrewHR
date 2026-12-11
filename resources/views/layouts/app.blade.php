@@ -1176,5 +1176,93 @@
     });
 })();
 </script>
+<script>
+(() => {
+    let activePopup = null;
+    let activeInput = null;
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    function closePopup() {
+        if (activePopup) { activePopup.remove(); activePopup = null; }
+        activeInput = null;
+    }
+
+    function renderCalendar(input, year, month) {
+        if (activePopup) activePopup.remove();
+        const rect = input.getBoundingClientRect();
+        const popup = document.createElement('div');
+        popup.className = 'fixed z-[9999] w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111927] p-4 shadow-2xl text-slate-800 dark:text-slate-100';
+        popup.style.top = Math.min(window.innerHeight - 340, rect.bottom + 6) + 'px';
+        popup.style.left = Math.min(window.innerWidth - 300, Math.max(8, rect.left)) + 'px';
+
+        const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const prevDays = new Date(year, month, 0).getDate();
+        const selected = input.value || '';
+
+        let html = `<div class="flex items-center justify-between mb-3">
+            <button type="button" data-nav="-1" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-sm font-bold cursor-pointer">&lsaquo;</button>
+            <span class="text-xs font-bold">${months[month]} ${year}</span>
+            <button type="button" data-nav="1" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-sm font-bold cursor-pointer">&rsaquo;</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 mb-1.5">
+            <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">`;
+
+        for (let i = firstDay - 1; i >= 0; i--) {
+            html += `<span class="h-8 w-8 mx-auto flex items-center justify-center text-slate-300 dark:text-slate-600">${prevDays - i}</span>`;
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+            const mm = String(month + 1).padStart(2, '0');
+            const dd = String(d).padStart(2, '0');
+            const iso = `${year}-${mm}-${dd}`;
+            const isSel = selected === iso;
+            html += `<button type="button" data-date="${iso}" class="h-8 w-8 mx-auto rounded-lg flex items-center justify-center transition-colors cursor-pointer ${isSel ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${d}</button>`;
+        }
+        const total = firstDay + daysInMonth;
+        for (let i = 1; total + i <= 42; i++) {
+            html += `<span class="h-8 w-8 mx-auto flex items-center justify-center text-slate-300 dark:text-slate-600">${i}</span>`;
+        }
+        html += '</div>';
+        popup.innerHTML = html;
+
+        popup.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const nav = e.target.closest('[data-nav]');
+            if (nav) {
+                const delta = parseInt(nav.dataset.nav, 10);
+                let nm = month + delta, ny = year;
+                if (nm < 0) { nm = 11; ny--; }
+                if (nm > 11) { nm = 0; ny++; }
+                renderCalendar(input, ny, nm);
+                return;
+            }
+            const btn = e.target.closest('[data-date]');
+            if (btn) {
+                input.value = btn.dataset.date;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+                closePopup();
+            }
+        });
+
+        document.body.appendChild(popup);
+        activePopup = popup;
+        activeInput = input;
+    }
+
+    document.addEventListener('click', (e) => {
+        const input = e.target.closest('input[type="date"]');
+        if (input) {
+            e.preventDefault();
+            const ref = input.value ? new Date(input.value + 'T00:00:00') : new Date();
+            renderCalendar(input, ref.getFullYear(), ref.getMonth());
+            return;
+        }
+        if (activePopup && !activePopup.contains(e.target)) closePopup();
+    });
+})();
+</script>
 </body>
 </html>
