@@ -228,7 +228,11 @@
                         @php
                             $sortedRosterEmployees = $employees->sortByDesc(function ($e) use ($attendances) {
                                 $a = $attendances->get($e->id);
-                                return $a && $a->updated_at ? $a->updated_at->timestamp : 0;
+                                if (!$a) return 0;
+                                return max(
+                                    $a->clock_out ? \Carbon\Carbon::parse($a->clock_out)->timestamp : 0,
+                                    $a->clock_in ? \Carbon\Carbon::parse($a->clock_in)->timestamp : 0
+                                );
                             });
                         @endphp
                         @forelse($sortedRosterEmployees as $emp)
