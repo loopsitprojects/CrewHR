@@ -179,9 +179,8 @@ class AttendanceController extends Controller
 
         $month = (int) $request->input('month', now()->month);
         $year = (int) $request->input('year', now()->year);
-        $from = \Carbon\Carbon::createFromDate($year, $month, 1)->toDateString();
-        $to = \Carbon\Carbon::createFromDate($year, $month, 1)->endOfMonth()->toDateString();
-        $baseUrl = rtrim(env('ATTHUB_API_URL', 'https://uat.loopsintegrated.co/atthub/api/attendance'), '/');
+        $monthStr = sprintf('%04d-%02d', $year, $month);
+        $baseUrl = rtrim(env('ATTHUB_API_URL', 'https://uat.loopsintegrated.co/atthub/api/attendance/summary'), '/');
 
         $page = 1;
         $totalProcessed = 0;
@@ -190,16 +189,36 @@ class AttendanceController extends Controller
             $response = \Illuminate\Support\Facades\Http::withToken($token)
                 ->acceptJson()
                 ->timeout(30)
-                ->get($baseUrl, ['from' => $from, 'to' => $to, 'page' => $page, 'per_page' => 200]);
+                ->get($baseUrl, ['month' => $monthStr, 'page' => $page]);
 
             if (!$response->successful()) {
                 return back()->with('error', 'Attendance Hub sync failed: HTTP ' . $response->status());
             }
 
             $json = $response->json();
-            $rows = $json['data'] ?? (is_array($json) && isset($json[0]) ? $json : []);
-            if (!empty($rows)) {
-                $webhookReq = Request::create('/api/attendance-webhook', 'POST', ['data' => $rows]);
+            $employees = $json['data'] ?? [];
+            $flatRows = [];
+            foreach ($employees as $empRow) {
+                $uid = (string) ($empRow['user_id'] ?? '');
+                $ename = $empRow['employee_name'] ?? '';
+                foreach (($empRow['days'] ?? []) as $dayRow) {
+                    $flatRows[] = [
+                        'user_id' => $uid,
+                        'employee_name' => $ename,
+                        'date' => $dayRow['date'] ?? '',
+                        'day' => $dayRow['day'] ?? '',
+                        'pr_ab' => $dayRow['pr_ab'] ?? '',
+                        'in' => $dayRow['in'] ?? null,
+                        'out' => $dayRow['out'] ?? null,
+                        'in_2' => $dayRow['in_2'] ?? null,
+                        'out_2' => $dayRow['out_2'] ?? null,
+                        'late' => $dayRow['late'] ?? null,
+                    ];
+                }
+            }
+
+            if (!empty($flatRows)) {
+                $webhookReq = Request::create('/api/attendance-webhook', 'POST', ['data' => $flatRows]);
                 $res = app(AttendanceWebhookController::class)->handle($webhookReq);
                 $resData = $res->getData(true);
                 $totalProcessed += (int) ($resData['processed'] ?? 0);
@@ -207,9 +226,9 @@ class AttendanceController extends Controller
 
             $lastPage = (int) ($json['meta']['last_page'] ?? $json['last_page'] ?? 1);
             $page++;
-        } while ($page <= $lastPage && !empty($rows));
+        } while ($page <= $lastPage && !empty($employees));
 
-        return back()->with('success', "Synced {$totalProcessed} attendance records from Attendance Hub for {$from} to {$to}.");
+        return back()->with('success', "Synced {$totalProcessed} attendance records from Attendance Hub for {$monthStr}.");
     }
 
     public function index(Request $request)
