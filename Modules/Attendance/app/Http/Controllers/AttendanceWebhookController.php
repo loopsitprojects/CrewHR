@@ -61,6 +61,12 @@ class AttendanceWebhookController extends Controller
 
             $date = $this->parseDate($row['date']);
             $dateStr = $date->toDateString();
+            $prAbRaw = trim($row['pr_ab'] ?? '');
+
+            if ($date->isWeekend() || $date->isFuture() || $prAbRaw === '-') {
+                $skipped++;
+                continue;
+            }
 
             $clockIn = $this->parseTime($dateStr, $row['in'] ?? null);
             $rawOut = (!empty($row['out_2']) && $row['out_2'] !== '00:00')
