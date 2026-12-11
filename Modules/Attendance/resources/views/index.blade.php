@@ -390,7 +390,10 @@
                 <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">P: Present</span>
                 <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">L: Late</span>
                 <span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">HD: Half Day</span>
-                <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded">LV: Leave</span>
+                <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded">AL: Annual</span>
+                <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded">CL: Casual</span>
+                <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded">ML: Medical</span>
+                <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded">SL: Short</span>
                 <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded">H: Holiday</span>
                 <span class="bg-slate-200 text-slate-600 px-2 py-0.5 rounded">WO: Week Off</span>
                 <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded">A: Absent</span>
@@ -446,6 +449,10 @@
                                             'L' => 'bg-amber-100 text-amber-800 font-bold',
                                             'HD' => 'bg-indigo-100 text-indigo-800 font-bold',
                                             'LV' => 'bg-purple-100 text-purple-800 font-bold',
+                                            'AL' => 'bg-purple-100 text-purple-800 font-bold',
+                                            'CL' => 'bg-purple-100 text-purple-800 font-bold',
+                                            'ML' => 'bg-purple-100 text-purple-800 font-bold',
+                                            'SL' => 'bg-purple-100 text-purple-800 font-bold',
                                             'H' => 'bg-blue-100 text-blue-800 font-bold',
                                             'WO' => 'bg-slate-100 text-slate-400',
                                             'A' => 'bg-rose-100 text-rose-700 font-bold',
@@ -513,7 +520,10 @@
                         <span class="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-md">P: Present</span>
                         <span class="bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-md">L: Late</span>
                         <span class="bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 px-2.5 py-0.5 rounded-md">HD: Half Day</span>
-                        <span class="bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 px-2.5 py-0.5 rounded-md">LV: Leave</span>
+                        <span class="bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 px-2.5 py-0.5 rounded-md">AL: Annual</span>
+                <span class="bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 px-2.5 py-0.5 rounded-md">CL: Casual</span>
+                <span class="bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 px-2.5 py-0.5 rounded-md">ML: Medical</span>
+                <span class="bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 px-2.5 py-0.5 rounded-md">SL: Short</span>
                         <span class="bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 px-2.5 py-0.5 rounded-md">H: Holiday</span>
                         <span class="bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-500/30 px-2.5 py-0.5 rounded-md">WO: Week Off</span>
                         <span class="bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 px-2.5 py-0.5 rounded-md">A: Absent</span>
@@ -553,6 +563,10 @@
                                                 'L' => 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold',
                                                 'HD' => 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 font-bold',
                                                 'LV' => 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-bold',
+                                            'AL' => 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-bold',
+                                            'CL' => 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-bold',
+                                            'ML' => 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-bold',
+                                            'SL' => 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-bold',
                                                 'H' => 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 font-bold',
                                                 'WO' => 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/25 font-semibold',
                                                 'A' => 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 font-bold',
