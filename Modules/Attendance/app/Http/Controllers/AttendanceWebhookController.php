@@ -124,8 +124,19 @@ class AttendanceWebhookController extends Controller
 
     private function resolveEmployee(string $biometricId, ?string $employeeName): ?Employee
     {
-        $employee = Employee::where('biometric_id', $biometricId)->first();
+        $stripped = ltrim(trim($biometricId), '0') ?: trim($biometricId);
+        $padded = str_pad($stripped, 6, '0', STR_PAD_LEFT);
+        $bioCandidates = array_unique([$biometricId, $stripped, $padded]);
+        $empIdCandidates = array_unique(["BIO-{$stripped}", "BIO-{$padded}", $stripped, $padded]);
+
+        $employee = Employee::whereIn('biometric_id', $bioCandidates)
+            ->orWhereIn('employee_id_number', $empIdCandidates)
+            ->first();
         if ($employee) {
+            if (!$employee->biometric_id) {
+                $employee->biometric_id = $biometricId;
+                $employee->save();
+            }
             return $employee;
         }
 
