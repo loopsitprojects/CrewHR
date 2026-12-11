@@ -1273,7 +1273,8 @@
         closeTime();
         const rect = input.getBoundingClientRect();
         const popup = document.createElement('div');
-        popup.className = 'fixed z-[9999] w-60 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111927] p-3 shadow-2xl text-slate-800 dark:text-slate-100';
+        popup.className = 'fixed w-60 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111927] p-3 shadow-2xl text-slate-800 dark:text-slate-100';
+        popup.style.zIndex = '99999';
         popup.style.top = Math.min(window.innerHeight - 260, rect.bottom + 6) + 'px';
         popup.style.left = Math.min(window.innerWidth - 250, Math.max(8, rect.left)) + 'px';
 
@@ -1300,8 +1301,8 @@
                 mins += `<button type="button" data-m="${i}" class="w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${m === i ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${String(i).padStart(2, '0')}</button>`;
             }
             popup.innerHTML = `<div class="grid grid-cols-3 gap-2 text-center">
-                <div class="max-h-48 overflow-y-auto space-y-1 pr-1">${hrs}</div>
-                <div class="max-h-48 overflow-y-auto space-y-1 pr-1">${mins}</div>
+                <div style="max-height:192px;overflow-y:auto;" class="space-y-1 pr-1">${hrs}</div>
+                <div style="max-height:192px;overflow-y:auto;" class="space-y-1 pr-1">${mins}</div>
                 <div class="space-y-1">
                     <button type="button" data-ap="AM" class="w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${ampm === 'AM' ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">AM</button>
                     <button type="button" data-ap="PM" class="w-full py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${ampm === 'PM' ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">PM</button>
