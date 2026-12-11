@@ -330,7 +330,7 @@
                     
                     <div class="flex items-center gap-1.5">
                         <span class="text-slate-400 font-semibold">Month:</span>
-                        <select name="month" onchange="this.form.submit()" class="border-slate-200 rounded-xl text-xs font-extrabold bg-slate-50 py-1.5 px-3">
+                        <select name="month" onchange="this.form.submit()" class="border-slate-200 rounded-xl text-xs font-extrabold bg-slate-50 py-1.5 pl-3 pr-8">
                             @foreach($monthsList as $mNum => $mName)
                                 <option value="{{ $mNum }}" {{ $month == $mNum ? 'selected' : '' }}>{{ $mName }}</option>
                             @endforeach
@@ -339,7 +339,7 @@
 
                     <div class="flex items-center gap-1.5">
                         <span class="text-slate-400 font-semibold">Year:</span>
-                        <select name="year" onchange="this.form.submit()" class="border-slate-200 rounded-xl text-xs font-extrabold bg-slate-50 py-1.5 px-3">
+                        <select name="year" onchange="this.form.submit()" class="border-slate-200 rounded-xl text-xs font-extrabold bg-slate-50 py-1.5 pl-3 pr-8">
                             @foreach($yearsList as $yNum)
                                 <option value="{{ $yNum }}" {{ $year == $yNum ? 'selected' : '' }}>{{ $yNum }}</option>
                             @endforeach
