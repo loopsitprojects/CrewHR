@@ -253,7 +253,7 @@
                                         <input type="time"
                                                value="{{ $att->clock_in ? Carbon\Carbon::parse($att->clock_in)->format('H:i') : '' }}"
                                                onchange="fetch('{{ route('attendance.update', $att->id) }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }, body: JSON.stringify({ _method: 'PUT', employee_id: {{ $emp->id }}, clock_in: this.value }) })"
-                                               class="w-24 text-center text-xs font-bold border border-slate-200 rounded-lg px-1.5 py-1 bg-slate-50">
+                                               class="w-28 text-center text-xs font-bold border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg px-1.5 py-1 bg-transparent hover:bg-slate-50 focus:bg-white transition-colors cursor-pointer">
                                     @else
                                         {{ $att && $att->clock_in ? Carbon\Carbon::parse($att->clock_in)->format('h:i A') : '—' }}
                                     @endif
@@ -263,7 +263,7 @@
                                         <input type="time"
                                                value="{{ $att->clock_out ? Carbon\Carbon::parse($att->clock_out)->format('H:i') : '' }}"
                                                onchange="fetch('{{ route('attendance.update', $att->id) }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }, body: JSON.stringify({ _method: 'PUT', employee_id: {{ $emp->id }}, clock_out: this.value }) })"
-                                               class="w-24 text-center text-xs font-bold border border-slate-200 rounded-lg px-1.5 py-1 bg-slate-50">
+                                               class="w-28 text-center text-xs font-bold border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg px-1.5 py-1 bg-transparent hover:bg-slate-50 focus:bg-white transition-colors cursor-pointer">
                                     @else
                                         {{ $att && $att->clock_out ? Carbon\Carbon::parse($att->clock_out)->format('h:i A') : ($att && $att->clock_in ? 'In Progress' : '—') }}
                                     @endif
@@ -273,7 +273,7 @@
                                         <input type="time"
                                                value="{{ $att->clock_in_2 ? Carbon\Carbon::parse($att->clock_in_2)->format('H:i') : '' }}"
                                                onchange="fetch('{{ route('attendance.update', $att->id) }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }, body: JSON.stringify({ _method: 'PUT', employee_id: {{ $emp->id }}, clock_in_2: this.value }) })"
-                                               class="w-24 text-center text-xs font-bold border border-slate-200 rounded-lg px-1.5 py-1 bg-slate-50">
+                                               class="w-28 text-center text-xs font-bold border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg px-1.5 py-1 bg-transparent hover:bg-slate-50 focus:bg-white transition-colors cursor-pointer">
                                     @else
                                         {{ $att && $att->clock_in_2 ? Carbon\Carbon::parse($att->clock_in_2)->format('h:i A') : '—' }}
                                     @endif
@@ -283,7 +283,7 @@
                                         <input type="time"
                                                value="{{ $att->clock_out_2 ? Carbon\Carbon::parse($att->clock_out_2)->format('H:i') : '' }}"
                                                onchange="fetch('{{ route('attendance.update', $att->id) }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }, body: JSON.stringify({ _method: 'PUT', employee_id: {{ $emp->id }}, clock_out_2: this.value }) })"
-                                               class="w-24 text-center text-xs font-bold border border-slate-200 rounded-lg px-1.5 py-1 bg-slate-50">
+                                               class="w-28 text-center text-xs font-bold border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg px-1.5 py-1 bg-transparent hover:bg-slate-50 focus:bg-white transition-colors cursor-pointer">
                                     @else
                                         {{ $att && $att->clock_out_2 ? Carbon\Carbon::parse($att->clock_out_2)->format('h:i A') : '—' }}
                                     @endif
