@@ -661,7 +661,22 @@ class LeaveDashboardController extends Controller
         $coveringId = $request->covering_employee_id ?: null;
         $coveringStatus = 'Approved';
         
-        $managerId = $employee->reporting_person_id;
+        $managerId = $request->filled('approver_id') ? (int) $request->input('approver_id') : $employee->reporting_person_id;
+        if (!$managerId) {
+            $teamMgrId = \Illuminate\Support\Facades\DB::table('department_team_members')
+                ->join('department_teams', 'department_teams.id', '=', 'department_team_members.department_team_id')
+                ->where('department_team_members.employee_id', $employee->id)
+                ->whereNotNull('department_teams.manager_employee_id')
+                ->value('department_teams.manager_employee_id');
+            $managerId = $teamMgrId ? (int) $teamMgrId : null;
+        }
+        if (!$managerId && $employee->hod_id) {
+            $managerId = (int) $employee->hod_id;
+        }
+        if (!$managerId && $employee->department?->hod_name) {
+            $hodEmp = Employee::whereHas('user', fn($q) => $q->where('name', $employee->department->hod_name))->first();
+            $managerId = $hodEmp?->id;
+        }
         if (!$managerId && $employee->department_id) {
             $managerEmp = Employee::where('department_id', $employee->department_id)
                 ->where('id', '!=', $employee->id)

@@ -2053,6 +2053,39 @@
                             </div>
                         </div>
 
+                        <!-- Approver Selection (Ask user if Reporting Manager exists; otherwise auto-route to HOD) -->
+                        @php
+                            $teamMgrRow = $employee ? \Illuminate\Support\Facades\DB::table('department_team_members')
+                                ->join('department_teams', 'department_teams.id', '=', 'department_team_members.department_team_id')
+                                ->where('department_team_members.employee_id', $employee->id)
+                                ->whereNotNull('department_teams.manager_employee_id')
+                                ->select('department_teams.manager_employee_id')
+                                ->first() : null;
+                            $reportingMgrId = $teamMgrRow?->manager_employee_id ?? $employee?->reporting_person_id;
+                            $reportingMgrEmp = $reportingMgrId ? \Modules\Employee\Models\Employee::with('user')->find($reportingMgrId) : null;
+
+                            $hodEmp = $employee?->hod_id ? \Modules\Employee\Models\Employee::with('user')->find($employee->hod_id) : null;
+                            if (!$hodEmp && $employee?->department?->hod_name) {
+                                $hodEmp = \Modules\Employee\Models\Employee::with('user')
+                                    ->whereHas('user', fn($q) => $q->where('name', $employee->department->hod_name))
+                                    ->first();
+                            }
+                        @endphp
+                        @if($reportingMgrEmp && $hodEmp && (int)$reportingMgrEmp->id !== (int)$hodEmp->id)
+                            <div class="space-y-1">
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Send Approval To <span class="text-rose-500 font-black">*</span></label>
+                                <select name="approver_id" required
+                                        class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+                                    <option value="{{ $reportingMgrEmp->id }}">Reporting Manager: {{ $reportingMgrEmp->user?->name ?? 'Manager' }}</option>
+                                    <option value="{{ $hodEmp->id }}">Head of Department (HOD): {{ $hodEmp->user?->name ?? 'HOD' }}</option>
+                                </select>
+                            </div>
+                        @elseif($reportingMgrEmp)
+                            <input type="hidden" name="approver_id" value="{{ $reportingMgrEmp->id }}">
+                        @elseif($hodEmp)
+                            <input type="hidden" name="approver_id" value="{{ $hodEmp->id }}">
+                        @endif
+
                         <!-- Covering Colleague -->
                         <div class="space-y-1">
                             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Covering for you <span class="text-rose-500 font-black">*</span></label>
