@@ -891,7 +891,7 @@
                     ? $shortData
                     : $getQuotaData($code, (int)($lt->days ?? 0), 'days');
                 if ($code === 'NIGHT_SHIFT_RECOVERY') {
-                    $cardData['remaining'] = round((float) $cardData['remaining'] * 8, 2);
+                    $cardData['left'] = round((float) ($cardData['left'] ?? 0) * 8, 2);
                     $unitLabel = 'hrs left';
                 } else {
                     $unitLabel = $code === 'SHORT' ? '/ month' : 'days left';
