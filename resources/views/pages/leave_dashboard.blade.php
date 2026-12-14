@@ -1970,7 +1970,29 @@
                             </div>
 
                             <!-- Night Shift Recovery Concession Section -->
-                            <div x-show="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY'" class="p-3 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 rounded-xl space-y-2.5">
+                            @php
+                            $nrClaims = isset($employee) ? \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $employee->id)
+                                ->where('status', 'Approved')
+                                ->whereNull('leave_request_id')
+                                ->where(fn($q) => $q->where('reason', 'like', '%night%')->orWhere('reason', 'like', '%recovery%'))
+                                ->get() : collect();
+                            $nrBuckets = [
+                                '1h' => $nrClaims->filter(fn($c) => (float)$c->days_earned <= 0.15)->count(),
+                                '2h' => $nrClaims->filter(fn($c) => (float)$c->days_earned > 0.15 && (float)$c->days_earned <= 0.30)->count(),
+                                'half' => $nrClaims->filter(fn($c) => (float)$c->days_earned > 0.30 && (float)$c->days_earned <= 0.60)->count(),
+                                'full' => $nrClaims->filter(fn($c) => (float)$c->days_earned > 0.60)->count(),
+                            ];
+                        @endphp
+                        <div x-show="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY'" class="p-3 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 rounded-xl space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-indigo-800 dark:text-indigo-200">Select Allocation</span>
+                                <select name="night_recovery_tier" class="bg-white dark:bg-[#111927] border border-indigo-200 dark:border-indigo-800 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-white">
+                                    <option value="1h">1 Hour Off ({{ $nrBuckets['1h'] }} available)</option>
+                                    <option value="2h">2 Hours Off ({{ $nrBuckets['2h'] }} available)</option>
+                                    <option value="half">Half Day Off ({{ $nrBuckets['half'] }} available)</option>
+                                    <option value="full">Full Day Off ({{ $nrBuckets['full'] }} available)</option>
+                                </select>
+                            </div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold text-indigo-800 dark:text-indigo-200">Preferred Session</span>
                                 <div class="inline-flex items-center p-0.5 rounded-lg bg-white dark:bg-[#111927] border border-indigo-200 dark:border-indigo-800">
