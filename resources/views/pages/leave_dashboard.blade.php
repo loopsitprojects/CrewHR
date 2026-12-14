@@ -1383,9 +1383,9 @@
                 <!-- Header -->
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-snug">Lieu days</h3>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-snug">Lieu Days &amp; Night Shift Recovery</h3>
                         <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                            Added when weekend or holiday work is approved. Expire after 30 days.
+                            Added when weekend, holiday, or night shift recovery is approved. Expire after 30 days.
                         </p>
                     </div>
                     <button type="button" 
