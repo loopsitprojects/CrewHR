@@ -412,6 +412,99 @@
     <!-- ============================================================== -->
     <!-- 3. LEAVE USAGE SHOWCASE & HISTORY                              -->
     <!-- ============================================================== -->
+    @if($targetEmployee)
+        @php
+            $empAttRecords = \Modules\Attendance\Models\Attendance::where('employee_id', $targetEmployee->id)
+                ->whereNotNull('clock_in')
+                ->orderByDesc('date')
+                ->take(100)
+                ->get();
+
+            $lieuAttendance = $empAttRecords->filter(function ($a) {
+                $d = \Carbon\Carbon::parse($a->date);
+                return $d->isWeekend() || $a->status === 'Holiday';
+            })->values();
+
+            $nightShiftAttendance = $empAttRecords->filter(function ($a) {
+                if (!$a->clock_out) return false;
+                $in = \Carbon\Carbon::parse($a->clock_in);
+                $out = \Carbon\Carbon::parse($a->clock_out);
+                return $out->format('H:i') >= '22:00' || $out->toDateString() > $in->toDateString();
+            })->values();
+        @endphp
+
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4 sm:p-5 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06),0_1px_3px_0_rgba(15,23,42,0.04)] space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-white/[0.06]">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="moon-star" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                        Lieu Leaves &amp; Night Shift Recovery (From Attendance)
+                    </h3>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-full font-semibold bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300">
+                        Lieu Earned: {{ $lieuAttendance->count() }}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
+                        Night Shift: {{ $nightShiftAttendance->count() }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Lieu Leaves Earned -->
+                <div class="rounded-xl border border-slate-200/80 dark:border-white/[0.06] overflow-hidden">
+                    <div class="px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.03] border-b border-slate-200/80 dark:border-white/[0.06] text-xs font-bold text-slate-700 dark:text-slate-200">
+                        Lieu Leaves Earned (Weekend / Holiday Attendance)
+                    </div>
+                    <div class="divide-y divide-slate-100 dark:divide-white/[0.05] max-h-60 overflow-y-auto text-xs">
+                        @forelse($lieuAttendance as $la)
+                            <div class="p-3 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="font-bold text-slate-800 dark:text-white">{{ \Carbon\Carbon::parse($la->date)->format('d M Y (D)') }}</div>
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                        In: {{ \Carbon\Carbon::parse($la->clock_in)->format('h:i A') }}
+                                        &bull; Out: {{ $la->clock_out ? \Carbon\Carbon::parse($la->clock_out)->format('h:i A') : '—' }}
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300">
+                                    {{ number_format((float)$la->total_hours, 2) }}h
+                                </span>
+                            </div>
+                        @empty
+                            <div class="p-4 text-center text-slate-400">No weekend/holiday attendance records found.</div>
+                        @endforelse
+                    </div>
+                </div>
+
+                <!-- Night Shift Recovery -->
+                <div class="rounded-xl border border-slate-200/80 dark:border-white/[0.06] overflow-hidden">
+                    <div class="px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.03] border-b border-slate-200/80 dark:border-white/[0.06] text-xs font-bold text-slate-700 dark:text-slate-200">
+                        Night Shift Recovery (Late-Night Clock Out)
+                    </div>
+                    <div class="divide-y divide-slate-100 dark:divide-white/[0.05] max-h-60 overflow-y-auto text-xs">
+                        @forelse($nightShiftAttendance as $ns)
+                            <div class="p-3 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="font-bold text-slate-800 dark:text-white">{{ \Carbon\Carbon::parse($ns->date)->format('d M Y (D)') }}</div>
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                        In: {{ \Carbon\Carbon::parse($ns->clock_in)->format('h:i A') }}
+                                        &bull; Out: {{ \Carbon\Carbon::parse($ns->clock_out)->format('h:i A') }}
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
+                                    {{ number_format((float)$ns->total_hours, 2) }}h
+                                </span>
+                            </div>
+                        @empty
+                            <div class="p-4 text-center text-slate-400">No night shift recovery records found.</div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div id="leave-usage-showcase" class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4 sm:p-5 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06),0_1px_3px_0_rgba(15,23,42,0.04)] space-y-4">
         
         @php
