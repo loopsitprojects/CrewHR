@@ -890,7 +890,12 @@
                 $cardData = $code === 'SHORT'
                     ? $shortData
                     : $getQuotaData($code, (int)($lt->days ?? 0), 'days');
-                $unitLabel = $code === 'SHORT' ? '/ month' : 'days left';
+                if ($code === 'NIGHT_SHIFT_RECOVERY') {
+                    $cardData['remaining'] = round((float) $cardData['remaining'] * 8, 2);
+                    $unitLabel = 'hrs left';
+                } else {
+                    $unitLabel = $code === 'SHORT' ? '/ month' : 'days left';
+                }
                 $cardTitle = $code === 'MEDICAL' ? 'Medical Leave' : $lt->name;
 
                 $theme = match($code) {
