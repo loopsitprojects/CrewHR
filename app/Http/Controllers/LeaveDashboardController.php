@@ -375,6 +375,7 @@ class LeaveDashboardController extends Controller
         if ($employee) {
             $claims = LieuLeaveClaim::with('leaveRequest')
                 ->where('employee_id', $employee->id)
+                ->whereNotIn('status', ['Cancelled', 'Canceled'])
                 ->orderByDesc('worked_date')
                 ->get();
 
