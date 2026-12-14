@@ -22,6 +22,14 @@ class MyUsageRecordsController extends Controller
 
     public function index(Request $request)
     {
+        if (!\Illuminate\Support\Facades\Cache::has('crm_entitlements_auto_sync')) {
+            \Illuminate\Support\Facades\Cache::put('crm_entitlements_auto_sync', true, 60);
+            try {
+                \Illuminate\Support\Facades\Artisan::call('crm:sync-entitlements');
+            } catch (\Throwable $e) {
+                // Fail silently if CRM is unreachable
+            }
+        }
         $timezone = 'Asia/Colombo';
         $now = Carbon::now($timezone);
         $user = auth()->user();
