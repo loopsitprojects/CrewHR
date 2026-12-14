@@ -220,6 +220,26 @@ class SyncCrmEntitlements extends Command
         ]);
 
         $this->adjustBalance($employeeId, $workedDate->year, $leaveTypeCode, $creditDays);
+
+        $emp = Employee::find($employeeId);
+        if ($emp && $emp->user_id) {
+            $title = $leaveTypeCode === 'NIGHT_SHIFT_RECOVERY'
+                ? 'Night Shift Recovery Credited'
+                : 'Lieu Leave Credited';
+            $expiryLabel = $leaveTypeCode === 'NIGHT_SHIFT_RECOVERY' ? '3 days' : '30 days';
+            $message = $leaveTypeCode === 'NIGHT_SHIFT_RECOVERY'
+                ? "You received a Night Shift Recovery ({$durationType}) for {$workedDate->toDateString()}. Please use it within {$expiryLabel}."
+                : "You received {$creditDays} Lieu Leave day(s) for {$workedDate->toDateString()}. Please use it within {$expiryLabel}.";
+
+            \Modules\Leave\Models\HrNotification::create([
+                'user_id' => $emp->user_id,
+                'title' => $title,
+                'message' => $message,
+                'type' => 'leave_approved',
+                'is_read' => false,
+                'action_url' => route('dashboard'),
+            ]);
+        }
     }
 
     protected function adjustBalance(int $employeeId, int $year, string $leaveTypeCode, float $delta): void
