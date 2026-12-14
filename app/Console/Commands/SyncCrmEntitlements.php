@@ -94,19 +94,25 @@ class SyncCrmEntitlements extends Command
                 $work = (array) ($item['work'] ?? []);
                 $nsr = (array) ($item['late_work_recovery'] ?? []);
                 $workedDate = Carbon::parse($work['date'] ?? now())->startOfDay();
-                $code = strtolower((string) ($nsr['code'] ?? '10am'));
-                $days = match ($code) {
-                    '10am' => 0.125,
-                    '11am' => 0.25,
-                    'half' => 0.5,
-                    'full' => 1.0,
-                    default => 0.125,
-                };
-                $durationType = match ($code) {
-                    'half' => 'half_day',
-                    'full' => 'full_day',
-                    default => $code,
-                };
+                if (($nsr['format'] ?? '') === 'hours' || isset($nsr['recovery_hours'])) {
+                    $recoveryHours = (float) ($nsr['recovery_hours'] ?? 0);
+                    $days = round($recoveryHours / 8, 4);
+                    $durationType = 'hours_' . str_replace('.', '_', (string) $recoveryHours);
+                } else {
+                    $code = strtolower((string) ($nsr['code'] ?? '10am'));
+                    $days = match ($code) {
+                        '10am' => 0.125,
+                        '11am' => 0.25,
+                        'half' => 0.5,
+                        'full' => 1.0,
+                        default => 0.125,
+                    };
+                    $durationType = match ($code) {
+                        'half' => 'half_day',
+                        'full' => 'full_day',
+                        default => $code,
+                    };
+                }
 
                 $this->upsertClaim(
                     $ref,
