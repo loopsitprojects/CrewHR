@@ -148,9 +148,22 @@ class SyncCrmEntitlements extends Command
     protected function resolveEmployee(array $empData): ?Employee
     {
         if (!empty($empData['employee_number'])) {
-            $num = (string) $empData['employee_number'];
-            $emp = Employee::where('employee_id_number', $num)
-                ->orWhere('employee_id_number', ltrim($num, '0') ?: $num)
+            $raw = trim((string) $empData['employee_number']);
+            $stripped = ltrim($raw, '0') ?: $raw;
+            $digits = preg_replace('/^\D+/', '', $raw) ?: $raw;
+            $digitsStripped = ltrim($digits, '0') ?: $digits;
+
+            $emp = Employee::whereIn('employee_id_number', array_unique([
+                    $raw,
+                    $stripped,
+                    'BIO-' . $raw,
+                    'BIO-' . $stripped,
+                    $digits,
+                    $digitsStripped,
+                    'BIO-' . $digits,
+                    'BIO-' . $digitsStripped,
+                ]))
+                ->orWhereIn('biometric_id', array_unique([$raw, $stripped, $digits, $digitsStripped]))
                 ->first();
             if ($emp) return $emp;
         }
