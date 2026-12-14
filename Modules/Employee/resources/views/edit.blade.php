@@ -763,14 +763,21 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }
                                 $selectedHodId = old('hod_id', $employee->hod_id ?: $deptHodId);
                             @endphp
-                            <select name="hod_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
-                                <option value="">Select Department HOD</option>
-                                @foreach($reportingPersons as $rep)
-                                    <option value="{{ $rep->id }}" {{ $selectedHodId == $rep->id ? 'selected' : '' }}>
-                                        {{ $rep->user->name ?? 'User' }} &bull; {{ $rep->designation->name ?? 'Role' }} ({{ $rep->department->name ?? 'General' }})
-                                    </option>
-                                @endforeach
-                            </select>
+                            @if($deptHodId)
+                                <input type="hidden" name="hod_id" value="{{ $deptHodId }}">
+                                <div class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-100/80 dark:bg-slate-800/40 text-slate-700 dark:text-slate-200 px-3 flex items-center">
+                                    {{ $employee->department->hod_name }} (Department HOD)
+                                </div>
+                            @else
+                                <select name="hod_id" class="w-full h-10 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">
+                                    <option value="">Select Department HOD</option>
+                                    @foreach($reportingPersons as $rep)
+                                        <option value="{{ $rep->id }}" {{ $selectedHodId == $rep->id ? 'selected' : '' }}>
+                                            {{ $rep->user->name ?? 'User' }} &bull; {{ $rep->designation->name ?? 'Role' }} ({{ $rep->department->name ?? 'General' }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @endif
                         </div>
 
                         <div>
