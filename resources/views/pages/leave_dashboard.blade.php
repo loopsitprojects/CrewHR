@@ -1995,11 +1995,11 @@
                                 <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                                     <div class="p-1.5 rounded-lg bg-white/80 dark:bg-[#141b29]/80 border border-indigo-100 dark:border-indigo-900/40">
                                         <span class="text-slate-500 dark:text-slate-400 block font-medium">9.00 p.m. – 10.30 p.m.</span>
-                                        <span class="font-bold text-indigo-900 dark:text-indigo-300">Report at 10.00 a.m.</span>
+                                        <span class="font-bold text-indigo-900 dark:text-indigo-300">1 Hour Off (Morning / Evening)</span>
                                     </div>
                                     <div class="p-1.5 rounded-lg bg-white/80 dark:bg-[#141b29]/80 border border-indigo-100 dark:border-indigo-900/40">
                                         <span class="text-slate-500 dark:text-slate-400 block font-medium">10.31 p.m. – 12.00 p.m.</span>
-                                        <span class="font-bold text-indigo-900 dark:text-indigo-300">Report at 11.00 a.m.</span>
+                                        <span class="font-bold text-indigo-900 dark:text-indigo-300">2 Hours Off (Morning / Evening)</span>
                                     </div>
                                     <div class="p-1.5 rounded-lg bg-white/80 dark:bg-[#141b29]/80 border border-indigo-100 dark:border-indigo-900/40">
                                         <span class="text-slate-500 dark:text-slate-400 block font-medium">12.01 a.m. – 3.00 a.m.</span>
