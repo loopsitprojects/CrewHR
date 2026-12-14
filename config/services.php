@@ -52,4 +52,9 @@ return [
         'secret' => env('HOLIDAY_WEBHOOK_SECRET'),
     ],
 
+    'crm' => [
+        'url' => env('CRM_ENTITLEMENTS_URL', 'https://uat.loopsintegrated.co/crmdemo'),
+        'secret' => env('CRM_ENTITLEMENTS_SECRET'),
+    ],
+
 ];

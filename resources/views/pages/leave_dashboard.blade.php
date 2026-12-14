@@ -1895,6 +1895,26 @@
                         </div>
 
                         <div class="space-y-2">
+                            <!-- Night Shift Recovery: Morning or Evening Session -->
+                            <div x-show="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY'" class="p-2.5 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-lg border border-indigo-200/80 dark:border-indigo-800/50 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Recovery Session</span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Select Morning or Evening</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="flex items-center gap-1.5 p-1.5 rounded-lg border text-[11px] cursor-pointer transition-all"
+                                           :class="halfDaySlot === 'Morning' ? 'bg-indigo-500/15 border-indigo-500/70 text-indigo-900 dark:text-indigo-200 font-semibold' : 'bg-white dark:bg-[#141b29] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'">
+                                        <input type="radio" x-model="halfDaySlot" value="Morning" class="text-indigo-600 w-3 h-3">
+                                        <span class="font-semibold">Morning</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5 p-1.5 rounded-lg border text-[11px] cursor-pointer transition-all"
+                                           :class="halfDaySlot === 'Evening' ? 'bg-indigo-500/15 border-indigo-500/70 text-indigo-900 dark:text-indigo-200 font-semibold' : 'bg-white dark:bg-[#141b29] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'">
+                                        <input type="radio" x-model="halfDaySlot" value="Evening" class="text-indigo-600 w-3 h-3">
+                                        <span class="font-semibold">Evening</span>
+                                    </label>
+                                </div>
+                            </div>
+
                             <div x-show="selectedLeaveTypeCode !== 'SHORT' && selectedLeaveTypeCode !== 'NIGHT_SHIFT_RECOVERY' && isHalfDay" class="p-2 bg-slate-50/80 dark:bg-[#182030]/60 rounded-lg border border-slate-200/90 dark:border-slate-800 space-y-1.5">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Single date application</span>

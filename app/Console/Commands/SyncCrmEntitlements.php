@@ -1,0 +1,256 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Carbon\Carbon;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Modules\Employee\Models\Employee;
+use Modules\Leave\Models\EmployeeLeaveBalance;
+use Modules\Leave\Models\LeaveType;
+use Modules\Leave\Models\LieuLeaveClaim;
+
+class SyncCrmEntitlements extends Command
+{
+    protected $signature = 'crm:sync-entitlements {--from=} {--to=}';
+
+    protected $description = 'Daily sync of Lieu Leave and Late Work Recovery entitlements from CRM API';
+
+    public function handle(): int
+    {
+        $url = rtrim((string) config('services.crm.url'), '/');
+        $secret = (string) config('services.crm.secret');
+
+        if (!$url || !$secret) {
+            $this->error('CRM_ENTITLEMENTS_URL or CRM_ENTITLEMENTS_SECRET is not configured.');
+            return self::FAILURE;
+        }
+
+        $tz = 'Asia/Colombo';
+        $from = $this->option('from') ?: Carbon::now($tz)->subDays(30)->toDateString();
+        $to = $this->option('to') ?: Carbon::now($tz)->toDateString();
+
+        try {
+            $response = Http::withToken($secret)
+                ->acceptJson()
+                ->timeout(30)
+                ->get("{$url}/api/hr/entitlements", [
+                    'from' => $from,
+                    'to' => $to,
+                ])
+                ->throw();
+        } catch (\Throwable $e) {
+            $this->error('CRM API call failed: ' . $e->getMessage());
+            return self::FAILURE;
+        }
+
+        $recoveries = (array) $response->json('data.late_work_recoveries', []);
+        $lieuLeaves = (array) $response->json('data.lieu_leaves', []);
+
+        $activeRefs = [];
+
+        DB::transaction(function () use ($recoveries, $lieuLeaves, $from, $to, &$activeRefs) {
+            foreach ($lieuLeaves as $item) {
+                $ref = (string) ($item['reference_number'] ?? '');
+                if (!$ref) continue;
+                $activeRefs[] = $ref;
+
+                $emp = $this->resolveEmployee($item['employee'] ?? []);
+                if (!$emp) continue;
+
+                $work = (array) ($item['work'] ?? []);
+                $workedDate = Carbon::parse($work['date'] ?? now())->startOfDay();
+                $days = (float) ($item['lieu_leave_count'] ?? ($item['lieu_leave']['days'] ?? 0));
+                $code = strtolower((string) ($item['lieu_leave']['code'] ?? ($days <= 0.5 ? 'half' : 'full')));
+                $durationType = $code === 'half' ? 'half_day' : ($code === 'one_and_half' ? 'one_and_half' : 'full_day');
+
+                $this->upsertClaim(
+                    $ref,
+                    'LIEU',
+                    'LL-EXT-',
+                    $emp->id,
+                    $workedDate,
+                    $work['actual_clock_in'] ?? $work['start_time'] ?? '09:00',
+                    $work['actual_clock_out'] ?? $work['finish_time'] ?? '17:00',
+                    $work['work_category'] ?? 'weekend',
+                    $durationType,
+                    (float) ($work['duration_hours'] ?? 0),
+                    $days,
+                    $item['lieu_leave']['entitled'] ?? $work['reason'] ?? 'Lieu leave entitled',
+                    30
+                );
+            }
+
+            foreach ($recoveries as $item) {
+                $ref = (string) ($item['reference_number'] ?? '');
+                if (!$ref) continue;
+                $activeRefs[] = $ref;
+
+                $emp = $this->resolveEmployee($item['employee'] ?? []);
+                if (!$emp) continue;
+
+                $work = (array) ($item['work'] ?? []);
+                $nsr = (array) ($item['late_work_recovery'] ?? []);
+                $workedDate = Carbon::parse($work['date'] ?? now())->startOfDay();
+                $code = strtolower((string) ($nsr['code'] ?? '10am'));
+                $days = match ($code) {
+                    '10am' => 0.125,
+                    '11am' => 0.25,
+                    'half' => 0.5,
+                    'full' => 1.0,
+                    default => 0.125,
+                };
+                $durationType = match ($code) {
+                    'half' => 'half_day',
+                    'full' => 'full_day',
+                    default => $code,
+                };
+
+                $this->upsertClaim(
+                    $ref,
+                    'NIGHT_SHIFT_RECOVERY',
+                    'NSR-EXT-',
+                    $emp->id,
+                    $workedDate,
+                    $work['actual_clock_in'] ?? '09:00',
+                    $work['actual_clock_out'] ?? '22:00',
+                    'weekday',
+                    $durationType,
+                    0,
+                    $days,
+                    trim('Night Shift Recovery: ' . ($nsr['label'] ?? $nsr['time_to_report'] ?? '')),
+                    3
+                );
+            }
+
+            // Cancel any previously synced CRM records in [from, to] that are no longer listed
+            $toCancel = LieuLeaveClaim::where('external_source', 'crm_entitlements')
+                ->whereBetween('worked_date', [$from, $to])
+                ->where('status', 'Approved')
+                ->where('is_used', false)
+                ->when(!empty($activeRefs), fn($q) => $q->whereNotIn('external_reference_id', $activeRefs))
+                ->get();
+
+            foreach ($toCancel as $stale) {
+                $leaveTypeCode = str_starts_with((string) $stale->claim_number, 'NSR-EXT-') ? 'NIGHT_SHIFT_RECOVERY' : 'LIEU';
+                $this->adjustBalance($stale->employee_id, Carbon::parse($stale->worked_date)->year, $leaveTypeCode, -(float) $stale->credit_days);
+                $stale->update(['status' => 'Cancelled']);
+            }
+        });
+
+        $this->info('CRM sync complete: ' . count($lieuLeaves) . ' lieu leave(s), ' . count($recoveries) . ' late work recovery(ies).');
+
+        return self::SUCCESS;
+    }
+
+    protected function resolveEmployee(array $empData): ?Employee
+    {
+        if (!empty($empData['employee_number'])) {
+            $num = (string) $empData['employee_number'];
+            $emp = Employee::where('employee_id_number', $num)
+                ->orWhere('employee_id_number', ltrim($num, '0') ?: $num)
+                ->first();
+            if ($emp) return $emp;
+        }
+
+        if (!empty($empData['email'])) {
+            $email = (string) $empData['email'];
+            return Employee::where('company_email', $email)
+                ->orWhereHas('user', fn($q) => $q->where('email', $email))
+                ->first();
+        }
+
+        return null;
+    }
+
+    protected function upsertClaim(
+        string $ref,
+        string $leaveTypeCode,
+        string $prefix,
+        int $employeeId,
+        Carbon $workedDate,
+        string $startTime,
+        string $endTime,
+        string $dayType,
+        string $durationType,
+        float $hoursWorked,
+        float $creditDays,
+        string $reason,
+        int $expiryDays
+    ): void {
+        $existing = LieuLeaveClaim::where('external_reference_id', $ref)->lockForUpdate()->first();
+
+        if ($existing) {
+            $oldDays = (float) $existing->credit_days;
+            $diff = $creditDays - $oldDays;
+
+            $existing->update([
+                'duration_type' => $durationType,
+                'credit_days' => $creditDays,
+                'hours_worked' => $hoursWorked,
+                'reason' => $reason,
+                'status' => 'Approved',
+            ]);
+
+            if (abs($diff) > 0.0001) {
+                $this->adjustBalance($employeeId, $workedDate->year, $leaveTypeCode, $diff);
+            }
+            return;
+        }
+
+        LieuLeaveClaim::create([
+            'claim_number' => $prefix . strtoupper(Str::random(8)),
+            'external_reference_id' => $ref,
+            'external_source' => 'crm_entitlements',
+            'employee_id' => $employeeId,
+            'worked_date' => $workedDate->toDateString(),
+            'start_time' => $startTime,
+            'end_time' => $endTime,
+            'day_type' => $dayType,
+            'duration_type' => $durationType,
+            'hours_worked' => $hoursWorked,
+            'credit_days' => $creditDays,
+            'reason' => $reason,
+            'status' => 'Approved',
+            'approved_at' => now(),
+            'expires_at' => Carbon::now('Asia/Colombo')->addDays($expiryDays)->endOfDay(),
+            'is_used' => false,
+        ]);
+
+        $this->adjustBalance($employeeId, $workedDate->year, $leaveTypeCode, $creditDays);
+    }
+
+    protected function adjustBalance(int $employeeId, int $year, string $leaveTypeCode, float $delta): void
+    {
+        $type = LeaveType::where('code', $leaveTypeCode)->first();
+        if (!$type) return;
+
+        $balance = EmployeeLeaveBalance::where('employee_id', $employeeId)
+            ->where('leave_type_id', $type->id)
+            ->where('year', $year)
+            ->lockForUpdate()
+            ->first();
+
+        if ($balance) {
+            $newAlloc = max((float) $balance->used, (float) $balance->allocated + $delta);
+            $newAllocDays = max((float) $balance->used_days, (float) $balance->allocated_days + $delta);
+            $balance->update([
+                'allocated' => $newAlloc,
+                'allocated_days' => $newAllocDays,
+            ]);
+        } elseif ($delta > 0) {
+            EmployeeLeaveBalance::create([
+                'employee_id' => $employeeId,
+                'leave_type_id' => $type->id,
+                'year' => $year,
+                'allocated' => $delta,
+                'allocated_days' => $delta,
+                'used' => 0,
+                'used_days' => 0,
+                'carried_forward' => 0,
+            ]);
+        }
+    }
+}

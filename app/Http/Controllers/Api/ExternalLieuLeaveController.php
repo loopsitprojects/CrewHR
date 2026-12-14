@@ -23,13 +23,68 @@ class ExternalLieuLeaveController extends Controller
             }
         }
 
+        if ($request->has('event')) {
+            $event = (string) $request->input('event');
+            $empData = (array) $request->input('employee', []);
+            $workData = (array) $request->input('work', []);
+
+            $normalized = [
+                'external_reference_id' => $request->input('reference_number'),
+                'external_source' => $request->input('external_source', 'external_app'),
+                'employee_identifier' => $empData['employee_number'] ?? $empData['email'] ?? $empData['id'] ?? null,
+                'worked_date' => $workData['date'] ?? null,
+                'status' => 'approved',
+            ];
+
+            if ($event === 'lieu_leave.entitled') {
+                $lieuData = (array) $request->input('lieu_leave', []);
+                $days = (float) ($lieuData['days'] ?? $request->input('lieu_leave_count', 1));
+                $code = strtolower((string) ($lieuData['code'] ?? ''));
+                $normalized['leave_type'] = 'LIEU';
+                $normalized['credit_days'] = $days <= 0.5 ? 0.5 : 1.0;
+                $normalized['duration_type'] = ($code === 'half' || $normalized['credit_days'] === 0.5) ? 'half_day' : 'full_day';
+                $normalized['check_in_time'] = $workData['start_time'] ?? null;
+                $normalized['check_out_time'] = $workData['finish_time'] ?? null;
+                $normalized['reason'] = $lieuData['entitled'] ?? $lieuData['label'] ?? 'Lieu leave entitled';
+            } elseif ($event === 'late_work.recovery') {
+                $nsrData = (array) $request->input('late_work_recovery', []);
+                $code = strtolower((string) ($nsrData['code'] ?? ''));
+                $normalized['leave_type'] = 'NIGHT_SHIFT_RECOVERY';
+                if ($code === '10am') {
+                    $normalized['duration_type'] = '10am';
+                    $normalized['credit_days'] = 0.125;
+                } elseif ($code === '11am') {
+                    $normalized['duration_type'] = '11am';
+                    $normalized['credit_days'] = 0.25;
+                } elseif (str_contains($code, 'half')) {
+                    $normalized['duration_type'] = 'half_day';
+                    $normalized['credit_days'] = 0.5;
+                } elseif (str_contains($code, 'full')) {
+                    $normalized['duration_type'] = 'full_day';
+                    $normalized['credit_days'] = 1.0;
+                } else {
+                    $normalized['duration_type'] = $code ?: '10am';
+                    $normalized['credit_days'] = 0.125;
+                }
+                $normalized['check_in_time'] = $workData['actual_clock_in'] ?? null;
+                $normalized['check_out_time'] = $workData['actual_clock_out'] ?? null;
+                $normalized['approved_by'] = $nsrData['approved_by'] ?? null;
+                $normalized['reason'] = trim('Night Shift Recovery: ' . ($nsrData['label'] ?? $nsrData['time_to_report'] ?? ''));
+            }
+
+            $request->merge($normalized);
+        }
+
         $validated = $request->validate([
             'external_reference_id' => ['required', 'string', 'max:255'],
             'external_source' => ['nullable', 'string', 'max:100'],
+            'leave_type' => ['nullable', 'string', 'in:LIEU,NIGHT_SHIFT_RECOVERY'],
             'employee_identifier' => ['required', 'string', 'max:255'],
-            'worked_date' => ['required', 'date'],
-            'check_in_time' => ['required', 'string'],
-            'check_out_time' => ['required', 'string'],
+            'worked_date' => ['nullable', 'date'],
+            'duration_type' => ['nullable', 'string', 'in:10am,11am,half_day,full_day,Half Day,Full Day'],
+            'credit_days' => ['nullable', 'numeric', 'in:0.125,0.25,0.5,1,1.0'],
+            'check_in_time' => ['nullable', 'string'],
+            'check_out_time' => ['nullable', 'string'],
             'status' => ['required', 'string', 'in:approved,Approved,APPROVED'],
             'approved_by' => ['nullable', 'string', 'max:255'],
             'approved_at' => ['nullable', 'date'],

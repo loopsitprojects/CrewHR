@@ -32,35 +32,65 @@ class ExternalLieuLeaveService
             throw new \InvalidArgumentException('Employee not found for identifier: ' . $payload['employee_identifier']);
         }
 
-        $workedDate = Carbon::parse($payload['worked_date'])->startOfDay();
-        $dayType = $this->resolveDayType($workedDate);
+        $workedDate = !empty($payload['worked_date'])
+            ? Carbon::parse($payload['worked_date'])->startOfDay()
+            : Carbon::now('Asia/Colombo')->startOfDay();
 
-        $checkIn = Carbon::parse($payload['check_in_time']);
-        $checkOut = Carbon::parse($payload['check_out_time']);
-        if ($checkOut->lessThanOrEqualTo($checkIn)) {
-            // Handle overnight shift when time-only strings are passed
-            $checkOut = $checkOut->copy()->addDay();
-        }
+        $preCalculatedDuration = $payload['duration_type'] ?? null;
+        $preCalculatedDays = isset($payload['credit_days']) ? (float) $payload['credit_days'] : null;
 
-        // Working day (weekday, non-holiday): apply Policy 3.11 Working Late Concessions (overrides org grace period)
-        if (!$dayType) {
-            $concession = $this->resolveWorkingDayConcession($checkOut);
-            if (!$concession) {
-                throw new \DomainException('Working day checkout is before 9:00 PM; standard organizational grace period applies.');
+        if ($preCalculatedDuration !== null || $preCalculatedDays !== null) {
+            if ($preCalculatedDays !== null) {
+                $creditDays = $preCalculatedDays;
+                $durationType = $preCalculatedDuration ?: ($creditDays === 0.5 ? 'half_day' : ($creditDays === 1.0 ? 'full_day' : (string) $creditDays));
+            } else {
+                $norm = strtolower(str_replace(' ', '_', (string) $preCalculatedDuration));
+                $creditDays = match ($norm) {
+                    '10am' => 0.125,
+                    '11am' => 0.25,
+                    'half_day' => 0.5,
+                    default => 1.0,
+                };
+                $durationType = $norm;
+            }
+            $dayType = $this->resolveDayType($workedDate) ?: 'weekend';
+            $checkIn = !empty($payload['check_in_time']) ? Carbon::parse($payload['check_in_time']) : $workedDate->copy()->setTime(9, 0);
+            $checkOut = !empty($payload['check_out_time']) ? Carbon::parse($payload['check_out_time']) : $checkIn->copy()->addHours($creditDays === 0.5 ? 4 : 8);
+            $hoursWorked = round($checkIn->diffInMinutes($checkOut) / 60, 2);
+        } else {
+            $dayType = $this->resolveDayType($workedDate);
+
+            if (empty($payload['check_in_time']) || empty($payload['check_out_time'])) {
+                throw new \DomainException('Either duration_type/credit_days or check_in_time/check_out_time must be provided.');
             }
 
-            return [
-                'type' => 'working_late_concession',
-                'concession' => $concession,
-                'already_processed' => false,
-            ];
-        }
+            $checkIn = Carbon::parse($payload['check_in_time']);
+            $checkOut = Carbon::parse($payload['check_out_time']);
+            if ($checkOut->lessThanOrEqualTo($checkIn)) {
+                // Handle overnight shift when time-only strings are passed
+                $checkOut = $checkOut->copy()->addDay();
+            }
 
-        $hoursWorked = round($checkIn->diffInMinutes($checkOut) / 60, 2);
-        [$creditDays, $durationType] = $this->calculateCreditTier($hoursWorked);
+            // Working day (weekday, non-holiday): apply Policy 3.11 Working Late Concessions (overrides org grace period)
+            if (!$dayType) {
+                $concession = $this->resolveWorkingDayConcession($checkOut);
+                if (!$concession) {
+                    throw new \DomainException('Working day checkout is before 9:00 PM; standard organizational grace period applies.');
+                }
 
-        if ($creditDays <= 0) {
-            throw new \DomainException("Worked hours ({$hoursWorked}h) is under the 4-hour minimum required by Policy 3.11(f).");
+                return [
+                    'type' => 'working_late_concession',
+                    'concession' => $concession,
+                    'already_processed' => false,
+                ];
+            }
+
+            $hoursWorked = round($checkIn->diffInMinutes($checkOut) / 60, 2);
+            [$creditDays, $durationType] = $this->calculateCreditTier($hoursWorked);
+
+            if ($creditDays <= 0) {
+                throw new \DomainException("Worked hours ({$hoursWorked}h) is under the 4-hour minimum required by Policy 3.11(f).");
+            }
         }
 
         $approverId = null;
@@ -68,6 +98,10 @@ class ExternalLieuLeaveService
             $approver = $this->resolveEmployee((string) $payload['approved_by']);
             $approverId = $approver?->id;
         }
+
+        $leaveTypeCode = strtoupper((string) ($payload['leave_type'] ?? 'LIEU'));
+        $expiryDays = $leaveTypeCode === 'NIGHT_SHIFT_RECOVERY' ? 3 : 30;
+        $claimPrefix = $leaveTypeCode === 'NIGHT_SHIFT_RECOVERY' ? 'NSR-EXT-' : 'LL-EXT-';
 
         return DB::transaction(function () use (
             $externalRef,
@@ -80,7 +114,10 @@ class ExternalLieuLeaveService
             $hoursWorked,
             $creditDays,
             $durationType,
-            $approverId
+            $approverId,
+            $leaveTypeCode,
+            $expiryDays,
+            $claimPrefix
         ) {
             $lockedExisting = LieuLeaveClaim::where('external_reference_id', $externalRef)
                 ->lockForUpdate()
@@ -91,7 +128,7 @@ class ExternalLieuLeaveService
             }
 
             $claim = LieuLeaveClaim::create([
-                'claim_number' => 'LL-EXT-' . strtoupper(Str::random(8)),
+                'claim_number' => $claimPrefix . strtoupper(Str::random(8)),
                 'external_reference_id' => $externalRef,
                 'external_source' => $payload['external_source'] ?? 'external_app',
                 'employee_id' => $employee->id,
@@ -106,11 +143,11 @@ class ExternalLieuLeaveService
                 'status' => 'Approved',
                 'manager_employee_id' => $approverId,
                 'approved_at' => !empty($payload['approved_at']) ? Carbon::parse($payload['approved_at']) : now(),
-                'expires_at' => $workedDate->copy()->addDays(30)->endOfDay(),
+                'expires_at' => Carbon::now('Asia/Colombo')->addDays($expiryDays)->endOfDay(),
                 'is_used' => false,
             ]);
 
-            $this->creditLieuLeaveBalance($employee->id, $workedDate->year, $creditDays);
+            $this->creditLieuLeaveBalance($employee->id, $workedDate->year, $creditDays, $leaveTypeCode);
 
             return ['claim' => $claim, 'already_processed' => false];
         });
@@ -221,5 +258,59 @@ class ExternalLieuLeaveService
                 'carried_forward' => 0,
             ]);
         }
+    }
+
+    /**
+     * Expire unused Lieu Leave claims that are past their 30-day validity window
+     * and deduct their credit_days from the employee's Lieu Leave balance.
+     */
+    public function expireStaleClaims(): int
+    {
+        $now = Carbon::now('Asia/Colombo');
+        $staleClaims = LieuLeaveClaim::where('status', 'Approved')
+            ->where('is_used', false)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<', $now)
+            ->get();
+
+        if ($staleClaims->isEmpty()) {
+            return 0;
+        }
+
+        $lieuType = LeaveType::where('code', 'LIEU')->first();
+        $nsrType = LeaveType::where('code', 'NIGHT_SHIFT_RECOVERY')->first();
+        $expiredCount = 0;
+
+        DB::transaction(function () use ($staleClaims, $lieuType, $nsrType, &$expiredCount) {
+            foreach ($staleClaims as $claim) {
+                $claim->update(['status' => 'Expired']);
+                $expiredCount++;
+
+                $targetType = str_starts_with((string) $claim->claim_number, 'NSR-EXT-') ? $nsrType : $lieuType;
+
+                if ($targetType) {
+                    $year = Carbon::parse($claim->worked_date)->year;
+                    $balance = EmployeeLeaveBalance::where('employee_id', $claim->employee_id)
+                        ->where('leave_type_id', $targetType->id)
+                        ->where('year', $year)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($balance) {
+                        $deduct = (float) $claim->credit_days;
+                        $minAllowed = (float) $balance->used;
+                        $newAllocated = max($minAllowed, (float) $balance->allocated - $deduct);
+                        $newAllocatedDays = max((float) $balance->used_days, (float) $balance->allocated_days - $deduct);
+
+                        $balance->update([
+                            'allocated' => $newAllocated,
+                            'allocated_days' => $newAllocatedDays,
+                        ]);
+                    }
+                }
+            }
+        });
+
+        return $expiredCount;
     }
 }
