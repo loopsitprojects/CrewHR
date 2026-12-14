@@ -1993,17 +1993,6 @@
                                     <option value="full">Full Day Off ({{ $nrBuckets['full'] }} available)</option>
                                 </select>
                             </div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold text-indigo-800 dark:text-indigo-200">Preferred Session</span>
-                                <div class="inline-flex items-center p-0.5 rounded-lg bg-white dark:bg-[#111927] border border-indigo-200 dark:border-indigo-800">
-                                    <button type="button" @click="halfDaySlot = 'Morning'"
-                                            :class="halfDaySlot === 'Morning' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'"
-                                            class="px-3 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer">Morning</button>
-                                    <button type="button" @click="halfDaySlot = 'Evening'"
-                                            :class="halfDaySlot === 'Evening' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'"
-                                            class="px-3 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer">Evening</button>
-                                </div>
-                            </div>
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
                                         <i data-lucide="moon" class="w-4 h-4 text-indigo-500"></i> Night Work Concession Policy
