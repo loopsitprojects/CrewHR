@@ -244,7 +244,7 @@ class SyncCrmEntitlements extends Command
                 ? "You received a Night Shift Recovery ({$durationType}) for {$workedDate->toDateString()}. Please use it within {$expiryLabel}."
                 : "You received {$creditDays} Lieu Leave day(s) for {$workedDate->toDateString()}. Please use it within {$expiryLabel}.";
 
-            \Modules\Leave\Models\HrNotification::create([
+            \App\Models\HrNotification::create([
                 'user_id' => $emp->user_id,
                 'title' => $title,
                 'message' => $message,
