@@ -883,7 +883,7 @@
     <!-- DASHBOARD MAIN VIEW (Hidden when Apply for leave is open) -->
     <div x-show="!applyLeaveModal" class="space-y-4">
     <!-- Top Leave Summary Cards (Dynamic from active leave_types) -->
-    <div class="shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div class="shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr gap-3">
         @foreach($sortedLeaveTypes as $lt)
             @php
                 $code = strtoupper($lt->code ?? ('TYPE_' . $lt->id));
