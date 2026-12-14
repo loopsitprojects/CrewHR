@@ -415,6 +415,7 @@
     @if($targetEmployee)
         @php
             $crmClaims = \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $targetEmployee->id)
+                ->whereNotIn('status', ['Cancelled', 'Canceled'])
                 ->orderByDesc('worked_date')
                 ->get();
 
