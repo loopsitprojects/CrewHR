@@ -9,4 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('lieu:expire-claims')->daily();
-Schedule::command('crm:sync-entitlements')->dailyAt('07:00')->timezone('Asia/Colombo');
+Schedule::command('crm:sync-entitlements')->everyThirtySeconds()->withoutOverlapping();
