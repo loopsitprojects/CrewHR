@@ -414,23 +414,12 @@
     <!-- ============================================================== -->
     @if($targetEmployee)
         @php
-            $empAttRecords = \Modules\Attendance\Models\Attendance::where('employee_id', $targetEmployee->id)
-                ->whereNotNull('clock_in')
-                ->orderByDesc('date')
-                ->take(100)
+            $crmClaims = \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $targetEmployee->id)
+                ->orderByDesc('worked_date')
                 ->get();
 
-            $lieuAttendance = $empAttRecords->filter(function ($a) {
-                $d = \Carbon\Carbon::parse($a->date);
-                return $d->isWeekend() || $a->status === 'Holiday';
-            })->values();
-
-            $nightShiftAttendance = $empAttRecords->filter(function ($a) {
-                if (!$a->clock_out) return false;
-                $in = \Carbon\Carbon::parse($a->clock_in);
-                $out = \Carbon\Carbon::parse($a->clock_out);
-                return $out->format('H:i') >= '22:00' || $out->toDateString() > $in->toDateString();
-            })->values();
+            $lieuClaims = $crmClaims->filter(fn($c) => !str_contains(strtolower((string) $c->reason), 'night') && !str_contains(strtolower((string) $c->reason), 'recovery'))->values();
+            $nightClaims = $crmClaims->filter(fn($c) => str_contains(strtolower((string) $c->reason), 'night') || str_contains(strtolower((string) $c->reason), 'recovery'))->values();
         @endphp
 
         <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-4 sm:p-5 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06),0_1px_3px_0_rgba(15,23,42,0.04)] space-y-4">
@@ -443,10 +432,10 @@
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                     <span class="px-2.5 py-0.5 rounded-full font-semibold bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300">
-                        Lieu Earned: {{ $lieuAttendance->count() }}
+                        Lieu Leaves Earned: {{ $lieuClaims->count() }}
                     </span>
                     <span class="px-2.5 py-0.5 rounded-full font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
-                        Night Shift: {{ $nightShiftAttendance->count() }}
+                        Night Shift Recovery: {{ $nightClaims->count() }}
                     </span>
                 </div>
             </div>
@@ -458,21 +447,20 @@
                         Lieu Leaves Earned (Weekend / Holiday Attendance)
                     </div>
                     <div class="divide-y divide-slate-100 dark:divide-white/[0.05] max-h-60 overflow-y-auto text-xs">
-                        @forelse($lieuAttendance as $la)
+                        @forelse($lieuClaims as $la)
                             <div class="p-3 flex items-center justify-between gap-2">
                                 <div>
-                                    <div class="font-bold text-slate-800 dark:text-white">{{ \Carbon\Carbon::parse($la->date)->format('d M Y (D)') }}</div>
+                                    <div class="font-bold text-slate-800 dark:text-white">{{ \Carbon\Carbon::parse($la->worked_date)->format('d M Y (D)') }}</div>
                                     <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                                        In: {{ \Carbon\Carbon::parse($la->clock_in)->format('h:i A') }}
-                                        &bull; Out: {{ $la->clock_out ? \Carbon\Carbon::parse($la->clock_out)->format('h:i A') : '—' }}
+                                        {{ $la->reason ?: 'CRM Synced' }} &bull; Status: {{ $la->status }}
                                     </div>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300">
-                                    {{ number_format((float)$la->total_hours, 2) }}h
+                                    {{ $la->days_earned ?? 1 }} Day(s)
                                 </span>
                             </div>
                         @empty
-                            <div class="p-4 text-center text-slate-400">No weekend/holiday attendance records found.</div>
+                            <div class="p-4 text-center text-slate-400">No lieu leave entitlements found.</div>
                         @endforelse
                     </div>
                 </div>
@@ -483,17 +471,16 @@
                         Night Shift Recovery (Late-Night Clock Out)
                     </div>
                     <div class="divide-y divide-slate-100 dark:divide-white/[0.05] max-h-60 overflow-y-auto text-xs">
-                        @forelse($nightShiftAttendance as $ns)
+                        @forelse($nightClaims as $ns)
                             <div class="p-3 flex items-center justify-between gap-2">
                                 <div>
-                                    <div class="font-bold text-slate-800 dark:text-white">{{ \Carbon\Carbon::parse($ns->date)->format('d M Y (D)') }}</div>
+                                    <div class="font-bold text-slate-800 dark:text-white">{{ \Carbon\Carbon::parse($ns->worked_date)->format('d M Y (D)') }}</div>
                                     <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                                        In: {{ \Carbon\Carbon::parse($ns->clock_in)->format('h:i A') }}
-                                        &bull; Out: {{ \Carbon\Carbon::parse($ns->clock_out)->format('h:i A') }}
+                                        {{ $ns->reason ?: 'Night Shift Recovery' }} &bull; Status: {{ $ns->status }}
                                     </div>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
-                                    {{ number_format((float)$ns->total_hours, 2) }}h
+                                    {{ $ns->days_earned ?? 1 }} Day(s)
                                 </span>
                             </div>
                         @empty
