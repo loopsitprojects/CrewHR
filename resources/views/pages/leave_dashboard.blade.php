@@ -2027,45 +2027,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Sign Out Time Input -->
-                                <div class="space-y-1">
-                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                                        Sign Out Time (Late Night / Early Morning) *
-                                    </label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="time" name="night_sign_out_time" x-model="nightSignOutTime"
-                                               class="w-full bg-white dark:bg-[#141b29] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-400"
-                                               :required="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY'">
-                                        <div class="flex gap-1 shrink-0">
-                                            <button type="button" @click="nightSignOutTime = '21:45'" class="btn-secondary px-2.5 py-1 text-[10px] font-bold rounded-lg cursor-pointer">9:45 PM</button>
-                                            <button type="button" @click="nightSignOutTime = '23:15'" class="btn-secondary px-2.5 py-1 text-[10px] font-bold rounded-lg cursor-pointer">11:15 PM</button>
-                                            <button type="button" @click="nightSignOutTime = '01:30'" class="btn-secondary px-2.5 py-1 text-[10px] font-bold rounded-lg cursor-pointer">1:30 AM</button>
-                                            <button type="button" @click="nightSignOutTime = '04:00'" class="btn-secondary px-2.5 py-1 text-[10px] font-bold rounded-lg cursor-pointer">4:00 AM</button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Concession Summary Badge -->
-                                <template x-if="nightShiftConcession">
-                                    <div class="p-2.5 rounded-lg border text-xs"
-                                         :class="nightShiftConcession.isOff ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200' : (nightShiftConcession.invalid ? 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200' : 'bg-blue-500/10 border-blue-500/30 text-blue-900 dark:text-blue-200')">
-                                        <div class="flex items-start gap-2">
-                                            <i data-lucide="sparkles" class="w-4 h-4 mt-0.5 text-indigo-500 shrink-0"></i>
-                                            <div class="space-y-0.5">
-                                                <div class="font-bold flex items-center gap-2">
-                                                    <span>Granted Concession:</span>
-                                                    <span class="px-2 py-0.5 rounded bg-white dark:bg-[#111927] border text-xs font-black"
-                                                          :class="nightShiftConcession.isOff ? 'text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700' : 'text-blue-600 dark:text-blue-400 border-blue-300 dark:border-blue-700'"
-                                                          x-text="nightShiftConcession.label"></span>
-                                                </div>
-                                                <p class="text-[11px] opacity-90" x-text="nightShiftConcession.description"></p>
-                                                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium pt-0.5">
-                                                    ✓ Automatically accommodated in attendance so you will not be penalized for late arrival or absence.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </template>
                             </div>
                         </div>
 
