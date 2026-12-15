@@ -227,12 +227,15 @@ class MyUsageRecordsController extends Controller
                     $conditionBadge = '2 per Month';
                     $pctUsed = min(100, round(($takenNum / 2) * 100));
                 } elseif ($code === 'NIGHT_SHIFT_RECOVERY') {
-                    $allocated = (float)($bal->allocated ?? 0);
-                    $eligibleNum = $allocated;
-                    $takenNum = (float)($bal->used ?? 0);
+                    $nrAll = \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $targetEmployee->id)
+                        ->whereNotIn('status', ['Cancelled', 'Canceled'])
+                        ->where(fn($q) => $q->where('reason', 'like', '%night%')->orWhere('reason', 'like', '%recovery%'))
+                        ->get();
+                    $eligibleNum = $nrAll->count();
+                    $takenNum = $nrAll->whereNotNull('leave_request_id')->count();
                     $balanceNum = max(0, $eligibleNum - $takenNum);
-                    $unit = 'Days';
-                    $eligibleLabel = $eligibleNum . ' Days';
+                    $unit = 'Slots';
+                    $eligibleLabel = $eligibleNum . ' Slots';
                     $conditionBadge = 'Shift Rule Concession';
                     $pctUsed = $eligibleNum > 0 ? min(100, round(($takenNum / $eligibleNum) * 100)) : 0;
                 } else {
