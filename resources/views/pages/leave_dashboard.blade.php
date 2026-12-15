@@ -895,8 +895,12 @@
                         ->whereNotIn('status', ['Cancelled', 'Canceled'])
                         ->where(fn($q) => $q->where('reason', 'like', '%night%')->orWhere('reason', 'like', '%recovery%'))
                         ->get() : collect();
-                    $cardData['left'] = $nrAllDash->whereNull('leave_request_id')->count();
-                    $cardData['used'] = $nrAllDash->whereNotNull('leave_request_id')->count();
+                    $nrAvail = $nrAllDash->whereNull('leave_request_id')->count();
+                    $nrUsed = $nrAllDash->whereNotNull('leave_request_id')->count();
+                    $nrTotal = $nrAvail + $nrUsed;
+                    $cardData['available'] = $nrAvail;
+                    $cardData['used'] = $nrUsed;
+                    $cardData['pct'] = $nrTotal > 0 ? round(($nrAvail / $nrTotal) * 100) : 0;
                     $unitLabel = 'slots left';
                 } else {
                     $unitLabel = $code === 'SHORT' ? '/ month' : 'days left';
