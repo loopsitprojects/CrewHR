@@ -286,24 +286,24 @@
              if (mins >= 1260 && mins <= 1350) {
                  return {
                      category: 'report_10am',
-                     label: 'Report to work at 10:00 AM',
+                     label: '1 Hour Off',
                      reportTime: '10:00:00',
                      days: 0.0,
                      isOff: false,
                      badgeClass: 'text-blue-500 bg-blue-500/10 border-blue-500/30',
-                     description: 'Concession: You can report to work at 10:00 AM next day without affecting your attendance.'
+                     description: '1 Hour Off allocated for the selected session (Morning / Evening).'
                  };
              }
              // Concession 2: Sign out Between 10.31 p.m. – 12.00 p.m. (midnight) (22:31 - 24:00) -> Report at 11.00 a.m.
              if (mins > 1350 || mins === 0) {
                  return {
                      category: 'report_11am',
-                     label: 'Report to work at 11:00 AM',
+                     label: '2 Hours Off',
                      reportTime: '11:00:00',
                      days: 0.0,
                      isOff: false,
                      badgeClass: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/30',
-                     description: 'Concession: You can report to work at 11:00 AM next day without affecting your attendance.'
+                     description: '2 Hours Off allocated for the selected session (Morning / Evening).'
                  };
              }
              // Concession 3: Sign out Between 12.01 – 3.00 a.m. (00:01 - 03:00) -> Half day off
