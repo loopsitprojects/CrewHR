@@ -1260,6 +1260,7 @@
                                         
                                         <div class="min-w-0">
                                             <span class="font-bold text-slate-900 dark:text-slate-100 truncate text-xs block" x-text="lv.employee?.user?.name || lv.employee_name || 'Employee'"></span>
+                                            <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate block" x-text="lv.leave_type?.name || lv.leaveType?.name || 'Leave'"></span>
                                         </div>
                                     </div>
 
