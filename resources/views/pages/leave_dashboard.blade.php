@@ -1991,24 +1991,34 @@
                                 ->whereNull('leave_request_id')
                                 ->where(fn($q) => $q->where('reason', 'like', '%night%')->orWhere('reason', 'like', '%recovery%'))
                                 ->get() : collect();
-                            $nrBuckets = [
-                                '1h' => $nrClaims->filter(fn($c) => (float)$c->days_earned <= 0.15)->count(),
-                                '2h' => $nrClaims->filter(fn($c) => (float)$c->days_earned > 0.15 && (float)$c->days_earned <= 0.30)->count(),
-                                'half' => $nrClaims->filter(fn($c) => (float)$c->days_earned > 0.30 && (float)$c->days_earned <= 0.60)->count(),
-                                'full' => $nrClaims->filter(fn($c) => (float)$c->days_earned > 0.60)->count(),
+                            $nrBucketData = [
+                                '1h' => ['label' => '1 Hour Off', 'time' => '21:45', 'items' => $nrClaims->filter(fn($c) => (float)$c->days_earned <= 0.15)],
+                                '2h' => ['label' => '2 Hours Off', 'time' => '23:15', 'items' => $nrClaims->filter(fn($c) => (float)$c->days_earned > 0.15 && (float)$c->days_earned <= 0.30)],
+                                'half' => ['label' => 'Half Day Off', 'time' => '01:30', 'items' => $nrClaims->filter(fn($c) => (float)$c->days_earned > 0.30 && (float)$c->days_earned <= 0.60)],
+                                'full' => ['label' => 'Full Day Off', 'time' => '04:00', 'items' => $nrClaims->filter(fn($c) => (float)$c->days_earned > 0.60)],
                             ];
                         @endphp
-                        <div x-show="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY'" class="p-3 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 rounded-xl space-y-2.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold text-indigo-800 dark:text-indigo-200">Select Allocation</span>
-                                <select name="night_recovery_tier"
-                                        @change="nightSignOutTime = { '1h': '21:45', '2h': '23:15', 'half': '01:30', 'full': '04:00' }[$event.target.value] || '21:45'"
-                                        class="bg-white dark:bg-[#111927] border border-indigo-200 dark:border-indigo-800 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-white">
-                                    <option value="1h">1 Hour Off ({{ $nrBuckets['1h'] }} available)</option>
-                                    <option value="2h">2 Hours Off ({{ $nrBuckets['2h'] }} available)</option>
-                                    <option value="half">Half Day Off ({{ $nrBuckets['half'] }} available)</option>
-                                    <option value="full">Full Day Off ({{ $nrBuckets['full'] }} available)</option>
-                                </select>
+                        <div x-show="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY'" x-data="{ nrTier: '1h' }" class="p-3 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 rounded-xl space-y-2.5">
+                            <input type="hidden" name="night_recovery_tier" :value="nrTier">
+                            <div class="text-[11px] font-bold text-indigo-800 dark:text-indigo-200">Select Allocation</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                @foreach($nrBucketData as $tKey => $tInfo)
+                                    @php
+                                        $cnt = $tInfo['items']->count();
+                                        $nextExp = $tInfo['items']->sortBy('expires_at')->first()?->expires_at;
+                                    @endphp
+                                    <button type="button"
+                                            {{ $cnt === 0 ? 'disabled' : '' }}
+                                            @click="nrTier = '{{ $tKey }}'; nightSignOutTime = '{{ $tInfo['time'] }}';"
+                                            :class="nrTier === '{{ $tKey }}' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white dark:bg-[#111927] text-slate-700 dark:text-slate-200 border-indigo-200 dark:border-indigo-800 hover:border-indigo-400'"
+                                            class="p-2 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+                                        <div class="text-xs font-bold leading-tight">{{ $tInfo['label'] }}</div>
+                                        <div class="text-[10px] mt-0.5 opacity-85">{{ $cnt }} available</div>
+                                        @if($cnt > 0 && $nextExp)
+                                            <div class="text-[10px] mt-0.5 font-semibold opacity-90">Exp: {{ \Carbon\Carbon::parse($nextExp)->format('d M') }}</div>
+                                        @endif
+                                    </button>
+                                @endforeach
                             </div>
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
