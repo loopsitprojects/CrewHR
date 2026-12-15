@@ -1711,18 +1711,24 @@
                                             </template>
                                         </div>
                                         <template x-if="restrictedLeaveType">
-                                            <div class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-white"
-                                                 x-text="((leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode)?.name || 'Leave') + ' (' + ((leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode)?.subtext || '') + ')'">
+                                            <div class="w-full flex items-center justify-between gap-2 bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-white">
+                                                <span x-text="(leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode)?.name || 'Leave'"></span>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30"
+                                                      x-text="(leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode)?.subtext || ''"></span>
                                             </div>
                                         </template>
                                         <template x-if="!restrictedLeaveType">
-                                            <select x-model="selectedLeaveTypeCode"
-                                                    @change="const found = (leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode); if (found) selectLeaveType(found.code, found.id);"
-                                                    class="w-full bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
-                                                <template x-for="item in displayedLeaveTypes" :key="item.code">
-                                                    <option :value="item.code" x-text="item.name + ' (' + item.subtext + ')'"></option>
-                                                </template>
-                                            </select>
+                                            <div class="flex items-center gap-2">
+                                                <select x-model="selectedLeaveTypeCode"
+                                                        @change="const found = (leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode); if (found) selectLeaveType(found.code, found.id);"
+                                                        class="flex-1 bg-slate-50 dark:bg-[#182030] border border-slate-200 dark:border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+                                                    <template x-for="item in displayedLeaveTypes" :key="item.code">
+                                                        <option :value="item.code" x-text="item.name"></option>
+                                                    </template>
+                                                </select>
+                                                <span class="shrink-0 inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30"
+                                                      x-text="(leaveCatalog || []).find(l => l.code === selectedLeaveTypeCode)?.subtext || ''"></span>
+                                            </div>
                                         </template>
                                     </div>
                                 </div>
