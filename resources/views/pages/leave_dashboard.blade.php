@@ -891,8 +891,13 @@
                     ? $shortData
                     : $getQuotaData($code, (int)($lt->days ?? 0), 'days');
                 if ($code === 'NIGHT_SHIFT_RECOVERY') {
-                    $cardData['left'] = round((float) ($cardData['left'] ?? 0) * 8, 2);
-                    $unitLabel = 'hrs left';
+                    $nrAllDash = isset($employee) ? \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $employee->id)
+                        ->whereNotIn('status', ['Cancelled', 'Canceled'])
+                        ->where(fn($q) => $q->where('reason', 'like', '%night%')->orWhere('reason', 'like', '%recovery%'))
+                        ->get() : collect();
+                    $cardData['left'] = $nrAllDash->whereNull('leave_request_id')->count();
+                    $cardData['used'] = $nrAllDash->whereNotNull('leave_request_id')->count();
+                    $unitLabel = 'slots left';
                 } else {
                     $unitLabel = $code === 'SHORT' ? '/ month' : 'days left';
                 }
