@@ -1991,7 +1991,9 @@
                         <div x-show="selectedLeaveTypeCode === 'NIGHT_SHIFT_RECOVERY'" class="p-3 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 rounded-xl space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold text-indigo-800 dark:text-indigo-200">Select Allocation</span>
-                                <select name="night_recovery_tier" class="bg-white dark:bg-[#111927] border border-indigo-200 dark:border-indigo-800 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-white">
+                                <select name="night_recovery_tier"
+                                        @change="nightSignOutTime = { '1h': '21:45', '2h': '23:15', 'half': '01:30', 'full': '04:00' }[$event.target.value] || '21:45'"
+                                        class="bg-white dark:bg-[#111927] border border-indigo-200 dark:border-indigo-800 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-white">
                                     <option value="1h">1 Hour Off ({{ $nrBuckets['1h'] }} available)</option>
                                     <option value="2h">2 Hours Off ({{ $nrBuckets['2h'] }} available)</option>
                                     <option value="half">Half Day Off ({{ $nrBuckets['half'] }} available)</option>
