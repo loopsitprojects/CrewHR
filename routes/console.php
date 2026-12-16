@@ -10,3 +10,7 @@ Artisan::command('inspire', function () {
 
 Schedule::command('lieu:expire-claims')->daily();
 Schedule::command('crm:sync-entitlements')->everyThirtySeconds()->withoutOverlapping();
+
+\Illuminate\Support\Facades\Schedule::command('crm:sync-entitlements')
+    ->everyMinute()
+    ->withoutOverlapping();
