@@ -890,7 +890,19 @@
                 $cardData = $code === 'SHORT'
                     ? $shortData
                     : $getQuotaData($code, (int)($lt->days ?? 0), 'days');
-                if ($code === 'NIGHT_SHIFT_RECOVERY') {
+                if ($code === 'LIEU') {
+                    $lieuAllDash = isset($employee) ? \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $employee->id)
+                        ->whereNotIn('status', ['Cancelled', 'Canceled'])
+                        ->where(fn($q) => $q->whereNull('reason')->orWhere(fn($sq) => $sq->where('reason', 'not like', '%night%')->where('reason', 'not like', '%recovery%')))
+                        ->get() : collect();
+                    $lieuAvail = (float) $lieuAllDash->whereNull('leave_request_id')->sum('days_earned');
+                    $lieuUsed = (float) $lieuAllDash->whereNotNull('leave_request_id')->sum('days_earned');
+                    $lieuTotal = $lieuAvail + $lieuUsed;
+                    $cardData['available'] = $lieuAvail;
+                    $cardData['used'] = $lieuUsed;
+                    $cardData['pct'] = $lieuTotal > 0 ? round(($lieuAvail / $lieuTotal) * 100) : 0;
+                    $unitLabel = 'days left';
+                } elseif ($code === 'NIGHT_SHIFT_RECOVERY') {
                     $nrAllDash = isset($employee) ? \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $employee->id)
                         ->whereNotIn('status', ['Cancelled', 'Canceled'])
                         ->where(fn($q) => $q->where('reason', 'like', '%night%')->orWhere('reason', 'like', '%recovery%'))
