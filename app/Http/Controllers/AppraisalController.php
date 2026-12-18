@@ -481,10 +481,6 @@ class AppraisalController extends Controller
             return back()->with('error', 'This review cycle has not been activated by HR yet.');
         }
 
-        if ($appraisal->isHodReviewLocked() && !$isAdminOrHr) {
-            return back()->with('error', 'HOD review is locked because the deadline has passed or the appraisal is not in HOD review stage.');
-        }
-
         if (!$isAdminOrHr && $appraisal->isEmployeeSubmissionLocked()) {
             return back()->with('error', 'The self-evaluation deadline has passed. This appraisal is locked. Please submit an unlock request to HR with your reason.');
         }

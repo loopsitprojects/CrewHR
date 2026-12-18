@@ -110,13 +110,18 @@ class LeaveTypeAllocationAndApprovalQATest extends TestCase
             ]);
         }
 
-        // Pick a weekday (next Monday) so working days calculation is deterministic (1 working day)
-        $targetDate = Carbon::now()->next(Carbon::MONDAY)->toDateString();
+        // Pick a weekday (next Monday) so working days calculation is deterministic
+        $targetDate = $code === 'MEDICAL'
+            ? Carbon::now()->previous(Carbon::MONDAY)->toDateString()
+            : Carbon::now()->next(Carbon::MONDAY)->toDateString();
+        $endDate = $code === 'ANNUAL'
+            ? Carbon::parse($targetDate)->addDays(3)->toDateString() // Mon-Thu = 4 working days
+            : $targetDate;
 
         $payload = array_merge([
             'leave_type_id' => $leaveType->id,
             'start_date' => $targetDate,
-            'end_date' => $targetDate,
+            'end_date' => $endDate,
             'handover_notes' => "QA handover for {$code}",
             'covering_employee_id' => $this->coveringColleague->id,
         ], $extraPayload);
@@ -180,7 +185,7 @@ class LeaveTypeAllocationAndApprovalQATest extends TestCase
     public static function leaveTypeProvider(): array
     {
         return [
-            'Annual Leave (ANNUAL)' => ['ANNUAL', 'Annual Leave', 14, 1.0, true, []],
+            'Annual Leave (ANNUAL)' => ['ANNUAL', 'Annual Leave', 14, 4.0, true, []],
             'Casual Leave (CASUAL)' => ['CASUAL', 'Casual Leave', 7, 1.0, true, []],
             'Medical / Sick Leave (MEDICAL)' => ['MEDICAL', 'Medical / Sick Leave', 7, 1.0, true, []],
             'Short Leave (SHORT)' => ['SHORT', 'Short Leave', 2, 0.2, false, ['is_short_leave' => 1, 'short_leave_slot' => '08:30 AM – 10:00 AM']],

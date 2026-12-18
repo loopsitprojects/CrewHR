@@ -181,7 +181,7 @@ class AppraisalModuleTest extends TestCase
             'hod_id' => $this->hodEmployee->id,
             'workflow_type' => 'two_tier',
             'status' => 'pending_hod_eval',
-            'is_locked' => true,
+            'is_locked' => false,
         ]);
 
         $scores = [];

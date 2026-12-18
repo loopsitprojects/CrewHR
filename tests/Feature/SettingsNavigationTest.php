@@ -36,7 +36,7 @@ class SettingsNavigationTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('General Organization');
         $response->assertSee('Leave Management');
-        $response->assertSee('Departments & Structure', false);
+        $response->assertSee('Organization & System', false);
         $response->assertSee('Roles & Access Control', false);
         $response->assertSee('Attendance & Shifts', false);
         $response->assertSee('Payroll & Tax', false);

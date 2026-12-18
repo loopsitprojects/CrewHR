@@ -133,8 +133,9 @@ class LeaveManagementFunctionalTest extends TestCase
         $response = $this->post(route('leave.store'), [
             'leave_type_id' => $annualType->id,
             'start_date' => '2026-09-14',
-            'end_date' => '2026-09-15',
+            'end_date' => '2026-09-17',
             'reason' => 'Annual family vacation',
+            'handover_notes' => 'Handover notes',
             'covering_employee_id' => $this->coveringEmployee->id,
         ]);
 
@@ -145,8 +146,8 @@ class LeaveManagementFunctionalTest extends TestCase
             'employee_id' => $this->regularEmployee->id,
             'leave_type_id' => $annualType->id,
             'start_date' => '2026-09-14',
-            'end_date' => '2026-09-15',
-            'duration' => 2.0,
+            'end_date' => '2026-09-17',
+            'duration' => 4.0,
             'status' => 'Pending Manager Approval',
             'manager_status' => 'Pending',
             'covering_employee_id' => $this->coveringEmployee->id,
@@ -155,7 +156,7 @@ class LeaveManagementFunctionalTest extends TestCase
         $balance = EmployeeLeaveBalance::where('employee_id', $this->regularEmployee->id)
             ->where('leave_type_id', $annualType->id)
             ->first();
-        $this->assertEquals(2.0, (float)$balance->used);
+        $this->assertEquals(4.0, (float)$balance->used);
     }
 
     public function test_leave_submission_fails_with_invalid_dates_end_before_start()
@@ -187,8 +188,10 @@ class LeaveManagementFunctionalTest extends TestCase
         $response = $this->post(route('leave.store'), [
             'leave_type_id' => $annualType->id,
             'start_date' => '2026-09-14',
-            'end_date' => '2026-09-14', // 1 day requested
+            'end_date' => '2026-09-17', // 4 days requested
             'reason' => 'Should fail due to 0 balance',
+            'handover_notes' => 'Handover notes',
+            'covering_employee_id' => $this->coveringEmployee->id,
         ]);
 
         $response->assertSessionHasErrors('leave_type_id');
@@ -198,19 +201,21 @@ class LeaveManagementFunctionalTest extends TestCase
     {
         $this->actingAs($this->regularUser);
 
-        $annualType = LeaveType::where('code', 'ANNUAL')->first();
+        $casualType = LeaveType::where('code', 'CASUAL')->first();
         EmployeeLeaveBalance::updateOrCreate(
-            ['employee_id' => $this->regularEmployee->id, 'leave_type_id' => $annualType->id, 'year' => 2026],
-            ['allocated' => 14, 'used' => 0, 'carried_forward' => 0]
+            ['employee_id' => $this->regularEmployee->id, 'leave_type_id' => $casualType->id, 'year' => 2026],
+            ['allocated' => 7, 'used' => 0, 'carried_forward' => 0]
         );
 
         $response = $this->post(route('leave.store'), [
-            'leave_type_id' => $annualType->id,
+            'leave_type_id' => $casualType->id,
             'start_date' => '2026-09-14',
             'end_date' => '2026-09-14',
             'is_half_day' => 1,
             'half_day_slot' => 'Morning',
             'reason' => 'Doctor appointment morning',
+            'handover_notes' => 'Handover notes',
+            'covering_employee_id' => $this->coveringEmployee->id,
         ]);
 
         $response->assertRedirect();
@@ -241,6 +246,8 @@ class LeaveManagementFunctionalTest extends TestCase
             'end_date' => '2026-09-14',
             'short_leave_slot' => '15:30 - 17:00',
             'reason' => 'Personal errand break',
+            'handover_notes' => 'Handover notes',
+            'covering_employee_id' => $this->coveringEmployee->id,
         ]);
 
         $response->assertRedirect();
@@ -292,6 +299,8 @@ class LeaveManagementFunctionalTest extends TestCase
             'start_date' => '2026-09-20',
             'end_date' => '2026-09-20',
             'reason' => 'Third short leave should fail',
+            'handover_notes' => 'Handover notes',
+            'covering_employee_id' => $this->coveringEmployee->id,
         ]);
 
         $response->assertSessionHasErrors('leave_type_id');
@@ -312,6 +321,8 @@ class LeaveManagementFunctionalTest extends TestCase
             'start_date' => '2026-09-14',
             'end_date' => '2026-09-14',
             'reason' => 'Client meeting offsite',
+            'handover_notes' => 'Handover notes',
+            'covering_employee_id' => $this->coveringEmployee->id,
             'project_client_name' => '',
         ]);
 
@@ -323,6 +334,8 @@ class LeaveManagementFunctionalTest extends TestCase
             'start_date' => '2026-09-14',
             'end_date' => '2026-09-14',
             'reason' => 'Client meeting offsite',
+            'handover_notes' => 'Handover notes',
+            'covering_employee_id' => $this->coveringEmployee->id,
             'project_client_name' => 'Client XYZ Project Alpha',
         ]);
 
@@ -348,12 +361,14 @@ class LeaveManagementFunctionalTest extends TestCase
 
         $file = UploadedFile::fake()->create('medical_cert.pdf', 500, 'application/pdf');
 
-        // Medical leave > 3 days (e.g. 4 working days: Mon Sep 14 to Thu Sep 17)
+        // Medical leave > 3 days (e.g. 4 working days: Mon to Thu)
         $response = $this->post(route('leave.store'), [
             'leave_type_id' => $medicalType->id,
             'start_date' => '2026-09-14',
             'end_date' => '2026-09-17',
             'reason' => 'Severe fever hospitalization',
+            'handover_notes' => 'Handover notes',
+            'covering_employee_id' => $this->coveringEmployee->id,
             'medical_certificate_file' => $file,
         ]);
 
@@ -580,6 +595,8 @@ class LeaveManagementFunctionalTest extends TestCase
             'start_date' => '2026-08-21',
             'end_date' => '2026-08-28',
             'reason' => 'Extended vacation across weekends and public holidays',
+            'handover_notes' => 'Handover notes',
+            'covering_employee_id' => $this->coveringEmployee->id,
         ]);
 
         $response->assertRedirect();
@@ -610,6 +627,8 @@ class LeaveManagementFunctionalTest extends TestCase
             'start_date' => '2026-08-22',
             'end_date' => '2026-08-23',
             'reason' => 'Weekend only leave attempt',
+            'handover_notes' => 'Handover notes',
+            'covering_employee_id' => $this->coveringEmployee->id,
         ]);
 
         $response->assertSessionHasErrors('start_date');

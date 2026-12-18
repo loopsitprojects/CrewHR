@@ -55,7 +55,7 @@ class SriLankaCalendarTest extends TestCase
     {
         $user = User::first();
         $this->actingAs($user);
-        $leaveType = LeaveType::where('code', 'ANNUAL')->first() ?? LeaveType::whereNotIn('code', ['NIGHT_SHIFT_RECOVERY', 'SHORT', 'HALF_DAY'])->first();
+        $leaveType = LeaveType::where('code', 'CASUAL')->first() ?? LeaveType::whereNotIn('code', ['ANNUAL', 'NIGHT_SHIFT_RECOVERY', 'SHORT', 'HALF_DAY'])->first();
         $covering = \Modules\Employee\Models\Employee::where('user_id', '!=', $user->id)->first();
 
         // 2026-08-24 (Mon) to 2026-08-28 (Fri). Note 2026-08-26 (Milad-Un-Nabi) & 2026-08-27 (Nikini Poya) are Holidays.
@@ -65,6 +65,7 @@ class SriLankaCalendarTest extends TestCase
             'start_date' => '2026-08-24',
             'end_date' => '2026-08-28',
             'reason' => 'Family vacation',
+            'handover_notes' => 'Handover notes',
             'covering_employee_id' => $covering?->id,
         ];
 

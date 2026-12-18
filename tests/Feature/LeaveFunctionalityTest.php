@@ -85,8 +85,8 @@ class LeaveFunctionalityTest extends TestCase
     public function test_annual_leave_apply_approve_and_reject_updates_balance_properly(): void
     {
         $lt = LeaveType::where('code', 'ANNUAL')->first();
-        $start = Carbon::now()->addDays(10)->next(Carbon::MONDAY)->format('Y-m-d');
-        $end = Carbon::parse($start)->addDays(1)->format('Y-m-d'); // 2 working days (Mon, Tue)
+        $start = Carbon::create(now()->year, 6, 1)->next(Carbon::MONDAY)->format('Y-m-d');
+        $end = Carbon::parse($start)->addDays(3)->format('Y-m-d'); // 4 working days (Mon-Thu)
 
         $this->actingAs($this->employeeUser);
         $res = $this->post(route('leave.store'), [
@@ -103,7 +103,7 @@ class LeaveFunctionalityTest extends TestCase
             ->where('leave_type_id', $lt->id)
             ->where('year', now()->year)
             ->first();
-        $this->assertEquals(2.0, (float)$balance->used, 'Annual leave used should be 2 after applying');
+        $this->assertEquals(4.0, (float)$balance->used, 'Annual leave used should be 4 after applying');
 
         $leave = LeaveRequest::where('employee_id', $this->employee->id)->where('leave_type_id', $lt->id)->first();
         $this->assertNotNull($leave);
@@ -115,21 +115,22 @@ class LeaveFunctionalityTest extends TestCase
         ]);
         $appRes->assertSessionHasNoErrors();
         $this->assertEquals('Approved', $leave->fresh()->status);
-        $this->assertEquals(2.0, (float)$balance->fresh()->used, 'Used should remain 2 after approval');
+        $this->assertEquals(4.0, (float)$balance->fresh()->used, 'Used should remain 4 after approval');
 
-        // Apply another 1 day and reject it -> should refund
+        // Apply another 4 days and reject it -> should refund
         $start2 = Carbon::parse($start)->addWeeks(1)->format('Y-m-d');
+        $end2 = Carbon::parse($start2)->addDays(3)->format('Y-m-d');
         $this->actingAs($this->employeeUser);
         $this->post(route('leave.store'), [
             'leave_type_id' => $lt->id,
             'start_date' => $start2,
-            'end_date' => $start2,
+            'end_date' => $end2,
             'covering_employee_id' => $this->manager->id,
             'handover_notes' => 'Handover done',
             'reason' => 'Personal day',
         ])->assertSessionHasNoErrors();
 
-        $this->assertEquals(3.0, (float)$balance->fresh()->used);
+        $this->assertEquals(8.0, (float)$balance->fresh()->used);
         $leave2 = LeaveRequest::where('employee_id', $this->employee->id)->where('start_date', $start2)->first();
 
         $this->actingAs($this->managerUser);
@@ -138,14 +139,16 @@ class LeaveFunctionalityTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->assertEquals('Rejected', $leave2->fresh()->status);
-        $this->assertEquals(2.0, (float)$balance->fresh()->used, 'Used should refund back to 2 after rejection');
+        $this->assertEquals(4.0, (float)$balance->fresh()->used, 'Used should refund back to 4 after rejection');
     }
 
     public function test_casual_medical_duty_nopay_leaves_apply_and_deduct_properly(): void
     {
         foreach (['CASUAL', 'MEDICAL', 'DUTY', 'NO_PAY'] as $idx => $code) {
             $lt = LeaveType::where('code', $code)->first();
-            $date = Carbon::now()->addWeeks($idx + 2)->next(Carbon::WEDNESDAY)->format('Y-m-d');
+            $date = $code === 'MEDICAL'
+                ? Carbon::now()->previous(Carbon::WEDNESDAY)->format('Y-m-d')
+                : Carbon::now()->addWeeks($idx + 2)->next(Carbon::WEDNESDAY)->format('Y-m-d');
 
             $this->actingAs($this->employeeUser);
             $payload = [
