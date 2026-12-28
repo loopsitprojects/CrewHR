@@ -30,7 +30,7 @@ Route::get('/manifest.webmanifest', function () {
         'scope' => '/',
         'display' => 'standalone',
         'orientation' => 'portrait',
-        'background_color' => '#EEF2F6',
+        'background_color' => '#0b132b',
         'theme_color' => '#0b132b',
         'icons' => [
             ['src' => asset('pwa/icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],

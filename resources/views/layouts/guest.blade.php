@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ app_setting('company_name', 'Loops HR') }} - Sign In</title>
@@ -36,7 +36,7 @@
             [x-cloak] { display: none !important; }
         </style>
     </head>
-    <body class="h-full min-h-screen antialiased bg-[#eef2f6] dark:bg-[#070b14] text-slate-800 dark:text-slate-200 transition-colors duration-200 relative selection:bg-blue-500 selection:text-white flex flex-col justify-center items-center p-4 sm:p-6"
+    <body class="h-full min-h-dvh antialiased bg-[#eef2f6] dark:bg-[#070b14] text-slate-800 dark:text-slate-200 transition-colors duration-200 relative selection:bg-blue-500 selection:text-white flex flex-col justify-center items-center p-4 sm:p-6"
           x-data="{ 
               theme: localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
               toggleTheme() {
@@ -51,6 +51,7 @@
               }
           }"
           x-init="$nextTick(() => { if (window.lucide) lucide.createIcons(); })">
+        @include('partials.pwa-splash')
 
         <!-- Subtle ambient radial glow behind login card -->
         <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-500/10 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>

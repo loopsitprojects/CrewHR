@@ -2,7 +2,7 @@
 <html lang="en" class="h-full bg-[#EEF2F6] dark:bg-[#070B14] overflow-hidden">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $title ?? 'Loops HR - Enterprise Portal' }}</title>
@@ -63,7 +63,7 @@
     }
     </script>
 </head>
-<body class="h-screen overflow-hidden antialiased text-slate-800 bg-[#EEF2F6] dark:bg-[#070B14] dark:text-slate-100 transition-colors duration-200"
+<body class="h-dvh overflow-hidden pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] antialiased text-slate-800 bg-[#EEF2F6] dark:bg-[#070B14] dark:text-slate-100 transition-colors duration-200"
       x-data="{ 
           role: '{{ session('current_role', 'Super (Admin)') }}', 
           theme: localStorage.getItem('theme') || 'light',
@@ -117,8 +117,9 @@
       x-init="if (theme === 'dark') document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark');"
       @resize.window.debounce.150ms="onResize()"
       @keydown.escape.window="mobileNavOpen = false">
+@include('partials.pwa-splash')
 
-<div class="h-screen flex overflow-hidden">
+<div class="h-dvh flex overflow-hidden">
 
     <!-- Mobile drawer backdrop -->
     <div x-show="isMobile && mobileNavOpen" x-cloak
@@ -130,7 +131,7 @@
     <!-- Collapsible Sidebar with Lucide Icons (Dual Theme: Light & Dark Mode Support) -->
     <aside :class="[sidebarCollapsed ? 'lg:w-16' : 'lg:w-64', mobileNavOpen ? 'max-lg:!translate-x-0' : '']"
            @click="if (isMobile && $event.target.closest('a[href]')) mobileNavOpen = false"
-           class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] max-lg:-translate-x-full lg:static lg:z-20 lg:max-w-none bg-[#0b132b] dark:bg-[#070e1b] border-r border-slate-800/80 flex flex-col justify-between h-dvh lg:h-screen shrink-0 shadow-2xl transition-all duration-300 ease-in-out">
+           class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] max-lg:-translate-x-full lg:static lg:z-20 lg:max-w-none bg-[#0b132b] dark:bg-[#070e1b] border-r border-slate-800/80 flex flex-col justify-between h-dvh lg:h-screen pb-[env(safe-area-inset-bottom)] shrink-0 shadow-2xl transition-all duration-300 ease-in-out">
         <div class="flex-1 flex flex-col min-h-0 overflow-y-auto">
             <!-- Sidebar Brand Header (Logo Click Navigates to Home Dashboard) -->
             <div class="h-16 flex items-center justify-center px-4 border-b border-slate-800/80 transition-all duration-300">
@@ -642,7 +643,7 @@
     </aside>
 
     <!-- Main Content Canvas -->
-    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+    <div class="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
         
 @php
     $currentRouteName = request()->route()?->getName() ?? '';
@@ -970,6 +971,17 @@
                     </span>
                 </div>
 
+                <!-- Refresh: only in the installed desktop app, which has no browser reload button
+                     (phones and tablets pull the page down instead) -->
+                <button type="button"
+                        x-data="{ show: (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) && !window.matchMedia('(pointer: coarse)').matches, spinning: false }"
+                        x-show="show" x-cloak
+                        @click="spinning = true; window.location.reload()"
+                        class="inline-flex items-center p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer active:scale-95"
+                        title="Refresh (Ctrl+R / ⌘R)" aria-label="Refresh page">
+                    <span class="inline-flex" :class="spinning && 'animate-spin'"><i data-lucide="rotate-cw" class="w-4 h-4"></i></span>
+                </button>
+
                 <!-- Install as an app (shown only when the browser offers it) -->
                 <button type="button"
                         x-data="{ canInstall: !!window.__pwaInstallPrompt }"
@@ -1025,7 +1037,7 @@
         @endif
 
         <!-- Main Content Body (Instant Zero-Lag Entrance) -->
-        <main class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-3.5 md:p-5 min-h-0 flex flex-col">
+        <main class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-3.5 md:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-[calc(0.875rem+env(safe-area-inset-bottom))] md:pb-[calc(1.25rem+env(safe-area-inset-bottom))] min-h-0 flex flex-col">
             {{ $slot ?? '' }}
             @yield('content')
         </main>
@@ -1380,5 +1392,6 @@
     });
 })();
 </script>
+@include('partials.pwa-pull-refresh')
 </body>
 </html>

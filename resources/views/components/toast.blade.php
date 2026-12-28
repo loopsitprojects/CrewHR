@@ -1,7 +1,7 @@
 <div
     x-data="{ show: false, message: '', type: 'success' }"
     x-on:notify.window="show = true; message = $event.detail.message; type = $event.detail.type || 'success'; setTimeout(() => { show = false }, 3000)"
-    class="fixed bottom-4 right-4 z-50"
+    class="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50"
 >
     <div
         x-show="show"

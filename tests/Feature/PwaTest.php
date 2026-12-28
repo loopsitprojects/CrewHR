@@ -32,3 +32,14 @@ test('page titles never fall back to the framework name', function () {
         ->assertSee('<title>Loops HR', false)
         ->assertDontSee('<title>Laravel', false);
 });
+
+test('sign-in page has the launch splash and its loading bar', function () {
+    $this->get(route('login'))->assertOk()
+        ->assertSee('id="app-splash"', false)
+        ->assertSee('id="nav-progress"', false)
+        ->assertSee('viewport-fit=cover', false);
+});
+
+test('manifest splash colour matches the launch splash', function () {
+    $this->get('/manifest.webmanifest')->assertOk()->assertJsonPath('background_color', '#0b132b');
+});
