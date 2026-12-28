@@ -24,7 +24,14 @@ class ExternalLieuLeaveService
         $externalRef = (string) $payload['external_reference_id'];
         $existing = LieuLeaveClaim::where('external_reference_id', $externalRef)->first();
         if ($existing) {
+            if (!empty($payload['is_update'])) {
+                return $this->applyCorrection($existing->id, $payload);
+            }
             return ['claim' => $existing, 'already_processed' => true];
+        }
+
+        if (isset($payload['credit_days']) && (float) $payload['credit_days'] <= 0) {
+            return ['type' => 'skipped', 'message' => 'Nothing to allocate: the entitlement is zero.', 'already_processed' => false];
         }
 
         $employee = $this->resolveEmployee((string) $payload['employee_identifier']);
@@ -36,6 +43,7 @@ class ExternalLieuLeaveService
             ? Carbon::parse($payload['worked_date'])->startOfDay()
             : Carbon::now('Asia/Colombo')->startOfDay();
 
+        $leaveTypeCode = strtoupper((string) ($payload['leave_type'] ?? 'LIEU'));
         $preCalculatedDuration = $payload['duration_type'] ?? null;
         $preCalculatedDays = isset($payload['credit_days']) ? (float) $payload['credit_days'] : null;
 
@@ -53,10 +61,9 @@ class ExternalLieuLeaveService
                 };
                 $durationType = $norm;
             }
-            $dayType = $this->resolveDayType($workedDate) ?: 'weekend';
-            $checkIn = !empty($payload['check_in_time']) ? Carbon::parse($payload['check_in_time']) : $workedDate->copy()->setTime(9, 0);
-            $checkOut = !empty($payload['check_out_time']) ? Carbon::parse($payload['check_out_time']) : $checkIn->copy()->addHours($creditDays === 0.5 ? 4 : 8);
-            $hoursWorked = round($checkIn->diffInMinutes($checkOut) / 60, 2);
+            $dayType = $this->resolveDayType($workedDate) ?: ($leaveTypeCode === 'NIGHT_SHIFT_RECOVERY' ? 'Weekday' : 'weekend');
+            [$checkIn, $checkOut] = $this->resolveTimes($payload, $workedDate, $creditDays);
+            $hoursWorked = $this->resolveHoursWorked($payload, $checkIn, $checkOut);
         } else {
             $dayType = $this->resolveDayType($workedDate);
 
@@ -93,13 +100,15 @@ class ExternalLieuLeaveService
             }
         }
 
+        // Claims and balances store two decimals; credit what is stored so corrections and cancellations match.
+        $creditDays = round($creditDays, 2);
+
         $approverId = null;
         if (!empty($payload['approved_by'])) {
             $approver = $this->resolveEmployee((string) $payload['approved_by']);
             $approverId = $approver?->id;
         }
 
-        $leaveTypeCode = strtoupper((string) ($payload['leave_type'] ?? 'LIEU'));
         $expiryDays = $leaveTypeCode === 'NIGHT_SHIFT_RECOVERY' ? 3 : 30;
         $claimPrefix = $leaveTypeCode === 'NIGHT_SHIFT_RECOVERY' ? 'NSR-EXT-' : 'LL-EXT-';
 
@@ -147,7 +156,7 @@ class ExternalLieuLeaveService
                 'is_used' => false,
             ]);
 
-            $this->creditLieuLeaveBalance($employee->id, $workedDate->year, $creditDays, $leaveTypeCode);
+            $this->adjustBalance($employee->id, $workedDate->year, $leaveTypeCode, $creditDays);
 
             return ['claim' => $claim, 'already_processed' => false];
         });
@@ -228,31 +237,130 @@ class ExternalLieuLeaveService
         return null;
     }
 
-    protected function creditLieuLeaveBalance(int $employeeId, int $year, float $creditDays): void
+    /**
+     * Apply a corrected entitlement the external app sent for a claim it sent before.
+     * A zero entitlement cancels the claim; a cancelled claim with a new entitlement is approved again.
+     *
+     * @return array<string, mixed>
+     */
+    protected function applyCorrection(int $claimId, array $payload): array
     {
-        $lieuType = LeaveType::whereRaw('UPPER(code) = ?', ['LIEU'])->first();
-        if (!$lieuType) {
+        return DB::transaction(function () use ($claimId, $payload) {
+            $claim = LieuLeaveClaim::lockForUpdate()->findOrFail($claimId);
+
+            if ($claim->status === 'Expired') {
+                return ['type' => 'skipped', 'message' => 'The claim has already expired; it was not changed.', 'already_processed' => false];
+            }
+
+            $leaveTypeCode = str_starts_with((string) $claim->claim_number, 'NSR-EXT-') ? 'NIGHT_SHIFT_RECOVERY' : 'LIEU';
+            $year = Carbon::parse($claim->worked_date)->year;
+            $oldDays = $claim->status === 'Approved' ? (float) $claim->credit_days : 0.0;
+            $newDays = round(isset($payload['credit_days']) ? (float) $payload['credit_days'] : (float) $claim->credit_days, 2);
+
+            if ($claim->is_used && $newDays < $oldDays) {
+                throw new \DomainException('The employee has already used this claim; HR must adjust it by hand.');
+            }
+
+            if ($newDays <= 0) {
+                if ($oldDays > 0) {
+                    $this->adjustBalance($claim->employee_id, $year, $leaveTypeCode, -$oldDays);
+                }
+                $claim->update(['status' => 'Cancelled']);
+
+                return ['type' => 'cancelled', 'claim' => $claim->fresh(), 'already_processed' => false];
+            }
+
+            $workedDate = Carbon::parse($claim->worked_date)->startOfDay();
+            $hasTimes = !empty($payload['check_in_time']) && !empty($payload['check_out_time']);
+            [$checkIn, $checkOut] = $hasTimes
+                ? $this->resolveTimes($payload, $workedDate, $newDays)
+                : [Carbon::parse($claim->start_time), Carbon::parse($claim->end_time)];
+
+            $claim->update(array_filter([
+                'credit_days' => $newDays,
+                'duration_type' => $payload['duration_type'] ?? $claim->duration_type,
+                'start_time' => $checkIn->format('H:i:s'),
+                'end_time' => $checkOut->format('H:i:s'),
+                'hours_worked' => isset($payload['hours_worked']) || $hasTimes
+                    ? $this->resolveHoursWorked($payload, $checkIn, $checkOut)
+                    : (float) $claim->hours_worked,
+                'reason' => $payload['reason'] ?? null,
+                'status' => 'Approved',
+            ], fn ($v) => $v !== null));
+
+            if (abs($newDays - $oldDays) > 0.0001) {
+                $this->adjustBalance($claim->employee_id, $year, $leaveTypeCode, $newDays - $oldDays);
+            }
+
+            return ['type' => 'updated', 'claim' => $claim->fresh(), 'already_processed' => false];
+        });
+    }
+
+    /**
+     * Clock-in and clock-out on the worked date; a clock-out at or before the clock-in is the next day.
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    protected function resolveTimes(array $payload, Carbon $workedDate, float $creditDays): array
+    {
+        // Bare clock times ("21:30") are on the worked date; full date-times are used as given.
+        $at = fn (string $time) => preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', trim($time))
+            ? Carbon::parse($workedDate->toDateString() . ' ' . trim($time))
+            : Carbon::parse($time);
+
+        $checkIn = !empty($payload['check_in_time']) ? $at((string) $payload['check_in_time']) : $workedDate->copy()->setTime(9, 0);
+        $checkOut = !empty($payload['check_out_time'])
+            ? $at((string) $payload['check_out_time'])
+            : $checkIn->copy()->addHours($creditDays === 0.5 ? 4 : 8);
+
+        if ($checkOut->lessThanOrEqualTo($checkIn)) {
+            $checkOut = $checkOut->copy()->addDay();
+        }
+
+        return [$checkIn, $checkOut];
+    }
+
+    /**
+     * The hours the external app counted, else the time between clock-in and clock-out.
+     */
+    protected function resolveHoursWorked(array $payload, Carbon $checkIn, Carbon $checkOut): float
+    {
+        if (isset($payload['hours_worked']) && is_numeric($payload['hours_worked'])) {
+            return round((float) $payload['hours_worked'], 2);
+        }
+
+        return round($checkIn->diffInMinutes($checkOut) / 60, 2);
+    }
+
+    /**
+     * Change an employee's balance for the claim's own leave type (Lieu Leave or Night Shift Recovery).
+     * A reduction never takes the allocation below what is already used.
+     */
+    protected function adjustBalance(int $employeeId, int $year, string $leaveTypeCode, float $delta): void
+    {
+        $type = LeaveType::whereRaw('UPPER(code) = ?', [strtoupper($leaveTypeCode)])->first();
+        if (!$type) {
             return;
         }
 
         $balance = EmployeeLeaveBalance::where('employee_id', $employeeId)
-            ->where('leave_type_id', $lieuType->id)
+            ->where('leave_type_id', $type->id)
             ->where('year', $year)
             ->lockForUpdate()
             ->first();
 
         if ($balance) {
             $balance->update([
-                'allocated' => $balance->allocated + $creditDays,
-                'allocated_days' => $balance->allocated_days + $creditDays,
+                'allocated' => max((float) $balance->used, (float) $balance->allocated + $delta),
+                'allocated_days' => max((float) $balance->used_days, (float) $balance->allocated_days + $delta),
             ]);
-        } else {
+        } elseif ($delta > 0) {
             EmployeeLeaveBalance::create([
                 'employee_id' => $employeeId,
-                'leave_type_id' => $lieuType->id,
+                'leave_type_id' => $type->id,
                 'year' => $year,
-                'allocated' => $creditDays,
-                'allocated_days' => $creditDays,
+                'allocated' => $delta,
+                'allocated_days' => $delta,
                 'used' => 0,
                 'used_days' => 0,
                 'carried_forward' => 0,
