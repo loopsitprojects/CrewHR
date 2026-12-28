@@ -53,6 +53,26 @@ if (!function_exists('is_compensation_enabled')) {
     }
 }
 
+if (!function_exists('is_google_login_enabled')) {
+    /**
+     * Whether "Sign in with Google" is offered on the login page.
+     */
+    function is_google_login_enabled(): bool
+    {
+        return Setting::isGoogleLoginEnabled();
+    }
+}
+
+if (!function_exists('is_performance_enabled')) {
+    /**
+     * Whether the Performance & Appraisal section is switched on.
+     */
+    function is_performance_enabled(): bool
+    {
+        return Setting::isPerformanceModuleEnabled();
+    }
+}
+
 if (!function_exists('is_settings_module_enabled')) {
     /**
      * Check if a settings module is enabled in navigation and settings hub.

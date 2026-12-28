@@ -34,6 +34,7 @@ class AppraisalQASuiteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->enablePerformanceModule();
 
         $dept = Department::create(['name' => 'Engineering', 'code' => 'ENG']);
         $desig = Designation::create(['name' => 'Developer']);

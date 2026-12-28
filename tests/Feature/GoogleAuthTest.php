@@ -19,6 +19,7 @@ class GoogleAuthTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->enableGoogleLogin();
 
         Department::firstOrCreate(['name' => 'IT'], ['code' => 'IT', 'description' => 'IT Dept']);
         Designation::firstOrCreate(['name' => 'Developer']);

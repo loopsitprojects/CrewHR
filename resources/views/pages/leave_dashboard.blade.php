@@ -883,7 +883,7 @@
     <!-- DASHBOARD MAIN VIEW (Hidden when Apply for leave is open) -->
     <div x-show="!applyLeaveModal" class="space-y-4">
     <!-- Top Leave Summary Cards (Dynamic from active leave_types) -->
-    <div class="shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr gap-3">
+    <div class="shrink-0 max-sm:flex max-sm:overflow-x-auto max-sm:snap-x max-sm:snap-mandatory max-sm:-mx-3 max-sm:px-3 max-sm:pb-1 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr gap-3">
         @foreach($sortedLeaveTypes as $lt)
             @php
                 $code = strtoupper($lt->code ?? ('TYPE_' . $lt->id));
@@ -971,7 +971,7 @@
             @endphp
 
             <div @click="openApplyModal('{{ $code }}', true)"
-                 class="group bg-white dark:bg-[#111927] p-4 rounded-2xl border {{ $theme['border'] }} shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
+                 class="max-sm:w-[44%] max-sm:min-w-[150px] max-sm:shrink-0 max-sm:snap-start group bg-white dark:bg-[#111927] p-4 rounded-2xl border {{ $theme['border'] }} shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.12)] flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:hover:shadow-black/50 active:scale-[0.99]">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl {{ $theme['iconBox'] }} flex items-center justify-center shrink-0 border shadow-2xs">
                         <i data-lucide="{{ $theme['icon'] }}" class="w-4 h-4"></i>
@@ -1009,7 +1009,7 @@
                 <!-- Calendar Top Controls Bar (Clean Modern SaaS Header) -->
                 <div class="flex flex-wrap items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 gap-3">
                     <!-- Month Title & Quick Nav -->
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center justify-between gap-3 max-sm:w-full">
                         <div class="flex items-center gap-2">
                             <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">{{ $selectedDate->format('F Y') }}</h2>
                         </div>
@@ -1023,19 +1023,19 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2 flex-wrap">
+                    <div class="flex flex-wrap items-center gap-2 max-sm:w-full">
                         <!-- Month & Year Jump Selectors -->
-                        <form action="{{ route('dashboard') }}" method="GET" class="flex items-center gap-1.5">
-                            <div class="relative flex items-center">
-                                <select name="month" onchange="this.form.submit()" class="appearance-none [background-image:none]! h-8 bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-200 py-1 pl-2.5 pr-7 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer">
+                        <form action="{{ route('dashboard') }}" method="GET" class="flex items-center gap-1.5 min-w-0 max-sm:w-full">
+                            <div class="relative flex items-center max-sm:flex-1">
+                                <select name="month" onchange="this.form.submit()" class="max-sm:w-full max-sm:h-10 appearance-none [background-image:none]! h-8 bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-200 py-1 pl-2.5 pr-7 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer">
                                     @foreach($monthsList as $num => $mName)
                                         <option value="{{ $num }}" {{ $num == $month ? 'selected' : '' }} class="bg-white dark:bg-[#111927] text-slate-900 dark:text-slate-200">{{ $mName }}</option>
                                     @endforeach
                                 </select>
                                 <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2 pointer-events-none"></i>
                             </div>
-                            <div class="relative flex items-center">
-                                <select name="year" onchange="this.form.submit()" class="appearance-none [background-image:none]! h-8 bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-200 py-1 pl-2.5 pr-7 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer">
+                            <div class="relative flex items-center max-sm:flex-1">
+                                <select name="year" onchange="this.form.submit()" class="max-sm:w-full max-sm:h-10 appearance-none [background-image:none]! h-8 bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-200 py-1 pl-2.5 pr-7 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer">
                                     @foreach($yearsList as $y)
                                         <option value="{{ $y }}" {{ $y == $year ? 'selected' : '' }} class="bg-white dark:bg-[#111927] text-slate-900 dark:text-slate-200">{{ $y }}</option>
                                     @endforeach
@@ -1045,13 +1045,13 @@
                         </form>
 
                         <!-- View Toggle (Month / Agenda) -->
-                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#0c1424] p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs font-semibold shadow-inner">
+                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#0c1424] p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs font-semibold shadow-inner max-sm:w-full">
                             <button @click="viewMode = 'grid'" 
                                     :class="viewMode === 'grid' ? 'bg-white dark:bg-[#1a2538] text-blue-600 dark:text-blue-400 shadow-sm font-extrabold border border-slate-200/60 dark:border-slate-700/60' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" 
-                                    class="px-3 py-1 rounded-lg transition-all duration-150 cursor-pointer active:scale-95">Month</button>
+                                    class="max-sm:flex-1 max-sm:py-1.5 px-3 py-1 rounded-lg transition-all duration-150 cursor-pointer active:scale-95">Month</button>
                             <button @click="viewMode = 'agenda'" 
                                     :class="viewMode === 'agenda' ? 'bg-white dark:bg-[#1a2538] text-blue-600 dark:text-blue-400 shadow-sm font-extrabold border border-slate-200/60 dark:border-slate-700/60' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" 
-                                    class="px-3 py-1 rounded-lg transition-all duration-150 cursor-pointer active:scale-95">Agenda</button>
+                                    class="max-sm:flex-1 max-sm:py-1.5 px-3 py-1 rounded-lg transition-all duration-150 cursor-pointer active:scale-95">Agenda</button>
                         </div>
                     </div>
                 </div>
@@ -1062,9 +1062,9 @@
                      x-transition:enter-start="opacity-0 -translate-y-1"
                      x-transition:enter-end="opacity-100 translate-y-0"
                      class="mt-3.5">
-                    <div class="border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden bg-slate-100/90 dark:bg-[#080d19] shadow-inner p-2.5">
+                    <div class="border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden bg-slate-100/90 dark:bg-[#080d19] shadow-inner p-1.5 sm:p-2.5">
                         <!-- Weekday Headers -->
-                        <div class="grid grid-cols-7 mb-2 text-[11px] font-extrabold uppercase tracking-wider py-1 text-center select-none">
+                        <div class="grid grid-cols-7 mb-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider py-1 text-center select-none">
                             <div class="text-[#4a5568] dark:text-slate-300">Mon</div>
                             <div class="text-[#4a5568] dark:text-slate-300">Tue</div>
                             <div class="text-[#4a5568] dark:text-slate-300">Wed</div>
@@ -1075,33 +1075,33 @@
                         </div>
 
                         <!-- Days Grid (Sleek SaaS elevated cards with clean outlines and drop shadows) -->
-                        <div class="grid grid-cols-7 gap-1.5">
+                        <div class="grid grid-cols-7 gap-1 sm:gap-1.5">
                             @foreach($calendarDays as $cell)
-                                <div @click="selectedDay = {{ json_encode($cell) }}; $nextTick(() => window.lucide && lucide.createIcons())"
+                                <div @click="selectedDay = {{ json_encode($cell) }}; if (window.innerWidth < 640) dayModalOpen = true; $nextTick(() => window.lucide && lucide.createIcons())"
                                      @dblclick="dayModalOpen = true"
                                      :class="selectedDay && selectedDay.date === '{{ $cell['date'] }}' ? '!border-blue-500 dark:!border-blue-400 ring-2 ring-blue-500/20 shadow-md z-10' : ''"
-                                     class="min-h-[92px] sm:min-h-[100px] p-2 rounded-xl flex flex-col justify-between transition-all duration-150 cursor-pointer relative group border shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-md hover:-translate-y-0.5
+                                     class="min-h-[54px] sm:min-h-[100px] p-1 sm:p-2 rounded-lg sm:rounded-xl flex flex-col justify-between max-sm:items-center transition-all duration-150 cursor-pointer relative group border shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-md hover:-translate-y-0.5
                                      {{ !$cell['is_current_month'] ? 'bg-slate-100/50 dark:bg-[#090e1c]/50 border-slate-200/60 dark:border-slate-800/50 shadow-none' : '' }}
                                      {{ $cell['is_current_month'] && $cell['is_today'] ? 'bg-white dark:bg-[#111927] border-blue-500/60 dark:border-blue-400/50 ring-1 ring-blue-500/20 shadow-xs' : '' }}
                                      {{ $cell['is_current_month'] && !$cell['is_today'] && $cell['is_weekend'] ? 'bg-slate-50/90 dark:bg-[#0d1526] border-slate-200/80 dark:border-[#1a2947] hover:bg-slate-100 dark:hover:bg-[#121c32]' : '' }}
                                      {{ $cell['is_current_month'] && !$cell['is_today'] && !$cell['is_weekend'] ? 'bg-white dark:bg-[#111927] border-slate-200/90 dark:border-slate-800 hover:bg-slate-50/80 dark:hover:bg-[#162544] hover:border-blue-300 dark:hover:border-blue-500/70' : '' }}
                                 ">
                                     <!-- Day Header: Date Number & Badges -->
-                                    <div class="flex items-center justify-between mb-1.5">
+                                    <div class="flex items-center justify-between mb-1 sm:mb-1.5 max-sm:justify-center">
                                         @if($cell['is_today'] && $cell['is_current_month'])
                                             <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">{{ $cell['day'] }}</span>
-                                            <span class="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Today</span>
+                                            <span class="hidden sm:inline text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Today</span>
                                         @elseif(!$cell['is_current_month'])
-                                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 pl-0.5">{{ $cell['day'] }}</span>
+                                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:pl-0.5">{{ $cell['day'] }}</span>
                                         @elseif($cell['is_weekend'])
-                                            <span class="text-xs sm:text-sm font-semibold text-rose-500 dark:text-rose-400 pl-0.5">{{ $cell['day'] }}</span>
+                                            <span class="text-xs sm:text-sm font-semibold text-rose-500 dark:text-rose-400 sm:pl-0.5">{{ $cell['day'] }}</span>
                                         @else
-                                            <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 pl-0.5">{{ $cell['day'] }}</span>
+                                            <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 sm:pl-0.5">{{ $cell['day'] }}</span>
                                         @endif
                                     </div>
 
                                      <!-- Events Stack (Unified Minimal Chips with Category Indicator Dots) -->
-                                     <div class="flex-1 flex flex-col justify-end gap-1 overflow-hidden">
+                                     <div class="flex-1 flex flex-col justify-end gap-1 overflow-hidden max-sm:flex-row max-sm:flex-wrap max-sm:justify-center max-sm:items-end max-sm:gap-0.5">
                                          @if($cell['is_current_month'])
                                              <!-- Holiday Pill -->
                                              @if($cell['holiday'])
@@ -1109,18 +1109,18 @@
                                                      $isCompany = $cell['holiday']->type === 'Company';
                                                      $hTitle = $cell['holiday']->title;
                                                  @endphp
-                                                 <div class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/[0.08] text-[10px] font-medium text-slate-700 dark:text-[#E2E8F0] flex items-center gap-1.5 leading-tight min-w-0" title="{{ $hTitle }} ({{ $cell['holiday']->category ?? $cell['holiday']->type }})">
+                                                 <div class="max-sm:p-0 max-sm:border-0 max-sm:bg-transparent dark:max-sm:bg-transparent px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/[0.08] text-[10px] font-medium text-slate-700 dark:text-[#E2E8F0] flex items-center gap-1.5 leading-tight min-w-0" title="{{ $hTitle }} ({{ $cell['holiday']->category ?? $cell['holiday']->type }})">
                                                      <span class="w-1.5 h-1.5 rounded-full {{ $isCompany ? 'bg-rose-500' : 'bg-amber-400' }} shrink-0"></span>
-                                                     <span class="truncate block min-w-0 font-medium">{{ $hTitle }}</span>
+                                                     <span class="max-sm:hidden truncate block min-w-0 font-medium">{{ $hTitle }}</span>
                                                  </div>
                                              @endif
 
                                              <!-- Birthday Pill -->
                                              @if(isset($cell['birthdays']) && count($cell['birthdays']) > 0)
                                                  @foreach($cell['birthdays'] as $bdayName)
-                                                     <div class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/[0.08] text-[10px] font-medium text-slate-700 dark:text-[#E2E8F0] flex items-center gap-1.5 leading-tight min-w-0 tracking-tight" title="🎂 {{ $bdayName }}'s Birthday">
+                                                     <div class="max-sm:p-0 max-sm:border-0 max-sm:bg-transparent dark:max-sm:bg-transparent px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/[0.08] text-[10px] font-medium text-slate-700 dark:text-[#E2E8F0] flex items-center gap-1.5 leading-tight min-w-0 tracking-tight" title="🎂 {{ $bdayName }}'s Birthday">
                                                          <i data-lucide="cake" class="w-3 h-3 text-purple-500 dark:text-purple-400 shrink-0"></i>
-                                                         <span class="truncate block min-w-0 font-medium">{{ $bdayName }}</span>
+                                                         <span class="max-sm:hidden truncate block min-w-0 font-medium">{{ $bdayName }}</span>
                                                      </div>
                                                  @endforeach
                                              @endif
@@ -1142,9 +1142,9 @@
                                                          ? ($myFirstLeave['employee_name'] ?? 'My Leave') 
                                                          : ($myFirstLeave->employee?->user?->name ?? 'My Leave');
                                                  @endphp
-                                                 <div class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/[0.08] text-[10px] font-medium text-slate-700 dark:text-[#E2E8F0] flex items-center gap-1.5 leading-tight min-w-0" title="{{ $myLeaveTitle }} (On Leave)">
+                                                 <div class="max-sm:p-0 max-sm:border-0 max-sm:bg-transparent dark:max-sm:bg-transparent px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] border border-slate-200/60 dark:border-white/[0.08] text-[10px] font-medium text-slate-700 dark:text-[#E2E8F0] flex items-center gap-1.5 leading-tight min-w-0" title="{{ $myLeaveTitle }} (On Leave)">
                                                      <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
-                                                     <span class="truncate block min-w-0 font-medium">{{ $myLeaveTitle }}</span>
+                                                     <span class="max-sm:hidden truncate block min-w-0 font-medium">{{ $myLeaveTitle }}</span>
                                                  </div>
                                              @endif
                                          @endif
@@ -1289,7 +1289,7 @@
             </div>
 
             <!-- Pending Appraisals Card (Shown if employee has pending self-evaluations) -->
-            @if(isset($pendingSelfAppraisals) && $pendingSelfAppraisals->isNotEmpty())
+            @if(is_performance_enabled() && isset($pendingSelfAppraisals) && $pendingSelfAppraisals->isNotEmpty())
                 <div class="bg-white dark:bg-[#111927] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.08),0_2px_4px_-1px_rgba(15,23,42,0.04)] flex flex-col space-y-3">
                     <div class="flex items-center justify-between shrink-0">
                         <div class="flex items-center gap-2">

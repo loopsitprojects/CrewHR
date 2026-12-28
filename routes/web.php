@@ -17,6 +17,30 @@ use Modules\Payroll\Http\Controllers\LoanController;
 use Modules\Payroll\Http\Controllers\OvertimeController;
 use Modules\Payroll\Http\Controllers\SalaryAdvanceController;
 
+// Web app manifest, so phones can install the portal to the home screen (public: browsers fetch it without cookies).
+Route::get('/manifest.webmanifest', function () {
+    $name = app_setting('company_name', 'Loops HR');
+
+    return response()->json([
+        'name' => $name,
+        'short_name' => \Illuminate\Support\Str::words($name, 2, ''),
+        'description' => 'Leave, attendance and HR self-service.',
+        'id' => '/',
+        'start_url' => route('dashboard', [], false),
+        'scope' => '/',
+        'display' => 'standalone',
+        'orientation' => 'portrait',
+        'background_color' => '#EEF2F6',
+        'theme_color' => '#0b132b',
+        'icons' => [
+            ['src' => asset('pwa/icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => asset('pwa/icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => asset('pwa/icon-maskable-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable'],
+            ['src' => asset('pwa/icon-maskable-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+        ],
+    ])->header('Content-Type', 'application/manifest+json');
+})->name('pwa.manifest');
+
 Route::middleware(['auth'])->group(function () {
 // Notification System API
 Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -168,43 +192,45 @@ Route::put('/settings/module/{key}', [SettingsController::class, 'updateModule']
 Route::delete('/settings/module/{key}', [SettingsController::class, 'destroyModule'])->name('settings.module.destroy');
 Route::post('/role/switch', [SettingsController::class, 'switchRole'])->name('role.switch');
 
-// Appraisal System
-Route::get('/appraisal-system', [AppraisalController::class, 'index'])->name('appraisal.index');
-Route::get('/review-appraisals', [AppraisalController::class, 'reviewAppraisals'])->name('appraisal.review');
-Route::get('/appraisal/{id}', [AppraisalController::class, 'show'])->name('appraisal.show');
-Route::post('/appraisal/{id}/draft', [AppraisalController::class, 'saveDraft'])->name('appraisal.draft');
-Route::post('/appraisal/{id}/submit-self', [AppraisalController::class, 'submitSelfEvaluation'])->name('appraisal.submit-self');
-Route::post('/appraisal/{id}/submit-manager', [AppraisalController::class, 'submitManagerEvaluation'])->name('appraisal.submit-manager');
-Route::post('/appraisal/{id}/submit-hod', [AppraisalController::class, 'submitHodEvaluation'])->name('appraisal.submit-hod');
-Route::post('/appraisal/{id}/increment-promotion', [AppraisalController::class, 'updateIncrementPromotion'])->name('appraisal.increment-promotion');
-Route::post('/appraisal/{id}/request-change', [AppraisalController::class, 'requestChange'])->name('appraisal.request-change');
-Route::post('/appraisal/{id}/unlock', [AppraisalController::class, 'unlockAppraisal'])->name('appraisal.unlock');
+// Appraisal System (closed while a Super Admin has Performance switched off)
+Route::middleware(\App\Http\Middleware\EnsurePerformanceEnabled::class)->group(function () {
+    Route::get('/appraisal-system', [AppraisalController::class, 'index'])->name('appraisal.index');
+    Route::get('/review-appraisals', [AppraisalController::class, 'reviewAppraisals'])->name('appraisal.review');
+    Route::get('/appraisal/{id}', [AppraisalController::class, 'show'])->name('appraisal.show');
+    Route::post('/appraisal/{id}/draft', [AppraisalController::class, 'saveDraft'])->name('appraisal.draft');
+    Route::post('/appraisal/{id}/submit-self', [AppraisalController::class, 'submitSelfEvaluation'])->name('appraisal.submit-self');
+    Route::post('/appraisal/{id}/submit-manager', [AppraisalController::class, 'submitManagerEvaluation'])->name('appraisal.submit-manager');
+    Route::post('/appraisal/{id}/submit-hod', [AppraisalController::class, 'submitHodEvaluation'])->name('appraisal.submit-hod');
+    Route::post('/appraisal/{id}/increment-promotion', [AppraisalController::class, 'updateIncrementPromotion'])->name('appraisal.increment-promotion');
+    Route::post('/appraisal/{id}/request-change', [AppraisalController::class, 'requestChange'])->name('appraisal.request-change');
+    Route::post('/appraisal/{id}/unlock', [AppraisalController::class, 'unlockAppraisal'])->name('appraisal.unlock');
 
-// Change Requests Center
-Route::get('/appraisal-change-requests', [AppraisalController::class, 'changeRequestsIndex'])->name('appraisal.change-requests.index');
-Route::post('/appraisal-change-requests/{id}/action', [AppraisalController::class, 'actionChangeRequest'])->name('appraisal.change-requests.action');
+    // Change Requests Center
+    Route::get('/appraisal-change-requests', [AppraisalController::class, 'changeRequestsIndex'])->name('appraisal.change-requests.index');
+    Route::post('/appraisal-change-requests/{id}/action', [AppraisalController::class, 'actionChangeRequest'])->name('appraisal.change-requests.action');
 
-// Templates Management
-Route::get('/appraisal-templates', [AppraisalController::class, 'templatesIndex'])->name('appraisal.templates.index');
-Route::post('/appraisal-templates', [AppraisalController::class, 'storeTemplate'])->name('appraisal.templates.store');
-Route::put('/appraisal-templates/{id}', [AppraisalController::class, 'updateTemplate'])->name('appraisal.templates.update');
-Route::delete('/appraisal-templates/{id}', [AppraisalController::class, 'destroyTemplate'])->name('appraisal.templates.destroy');
-Route::post('/appraisal-templates/{id}/toggle', [AppraisalController::class, 'toggleTemplate'])->name('appraisal.templates.toggle');
+    // Templates Management
+    Route::get('/appraisal-templates', [AppraisalController::class, 'templatesIndex'])->name('appraisal.templates.index');
+    Route::post('/appraisal-templates', [AppraisalController::class, 'storeTemplate'])->name('appraisal.templates.store');
+    Route::put('/appraisal-templates/{id}', [AppraisalController::class, 'updateTemplate'])->name('appraisal.templates.update');
+    Route::delete('/appraisal-templates/{id}', [AppraisalController::class, 'destroyTemplate'])->name('appraisal.templates.destroy');
+    Route::post('/appraisal-templates/{id}/toggle', [AppraisalController::class, 'toggleTemplate'])->name('appraisal.templates.toggle');
 
-// Cycles Management
-Route::post('/appraisal-cycles', [AppraisalController::class, 'storeCycle'])->name('appraisal.cycles.store');
-Route::post('/appraisal-cycles/quick-send', [AppraisalController::class, 'quickSendCycle'])->name('appraisal.cycles.quick-send');
-Route::post('/appraisal-cycles/{id}/toggle-status', [AppraisalController::class, 'toggleCycleStatus'])->name('appraisal.cycles.toggle-status');
+    // Cycles Management
+    Route::post('/appraisal-cycles', [AppraisalController::class, 'storeCycle'])->name('appraisal.cycles.store');
+    Route::post('/appraisal-cycles/quick-send', [AppraisalController::class, 'quickSendCycle'])->name('appraisal.cycles.quick-send');
+    Route::post('/appraisal-cycles/{id}/toggle-status', [AppraisalController::class, 'toggleCycleStatus'])->name('appraisal.cycles.toggle-status');
 
-// Letters & E-Signatures
-Route::post('/appraisal/{id}/generate-letter', [AppraisalController::class, 'generateLetter'])->name('appraisal.generate-letter');
-Route::post('/appraisal-letters/{id}/sign', [AppraisalController::class, 'signLetter'])->name('appraisal.letters.sign');
-Route::post('/appraisal-letters/{id}/acknowledge', [AppraisalController::class, 'acknowledgeLetter'])->name('appraisal.letters.acknowledge');
-Route::get('/appraisal-letters/{id}/pdf', [AppraisalController::class, 'downloadLetterPdf'])->name('appraisal.letters.pdf');
+    // Letters & E-Signatures
+    Route::post('/appraisal/{id}/generate-letter', [AppraisalController::class, 'generateLetter'])->name('appraisal.generate-letter');
+    Route::post('/appraisal-letters/{id}/sign', [AppraisalController::class, 'signLetter'])->name('appraisal.letters.sign');
+    Route::post('/appraisal-letters/{id}/acknowledge', [AppraisalController::class, 'acknowledgeLetter'])->name('appraisal.letters.acknowledge');
+    Route::get('/appraisal-letters/{id}/pdf', [AppraisalController::class, 'downloadLetterPdf'])->name('appraisal.letters.pdf');
 
-// Reminders & Analytics
-Route::post('/appraisal/reminders/send', [AppraisalController::class, 'sendReminder'])->name('appraisal.reminders.send');
-Route::get('/appraisal-analytics', [AppraisalController::class, 'analytics'])->name('appraisal.analytics');
+    // Reminders & Analytics
+    Route::post('/appraisal/reminders/send', [AppraisalController::class, 'sendReminder'])->name('appraisal.reminders.send');
+    Route::get('/appraisal-analytics', [AppraisalController::class, 'analytics'])->name('appraisal.analytics');
+});
 });
 
 require __DIR__.'/auth.php';

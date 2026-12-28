@@ -139,11 +139,47 @@ class Setting extends Model
     /**
      * Check if a settings module is enabled in navigation and settings hub.
      */
+    public static function isGoogleLoginEnabled(): bool
+    {
+        // Off unless a Super Admin switches it on.
+        return filter_var(static::get('google_login_enabled', '0'), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * Performance & Appraisal is switched on and off through modules_statuses.json,
+     * the same file that decides whether the module and its sidebar section load.
+     */
+    public static function isPerformanceModuleEnabled(): bool
+    {
+        $path = base_path('modules_statuses.json');
+        $statuses = file_exists($path) ? (json_decode(file_get_contents($path), true) ?: []) : [];
+
+        return (bool) ($statuses['Performance'] ?? false);
+    }
+
+    public static function setPerformanceModuleEnabled(bool $enabled): void
+    {
+        $path = base_path('modules_statuses.json');
+        $statuses = file_exists($path) ? (json_decode(file_get_contents($path), true) ?: []) : [];
+        $statuses['Performance'] = $enabled;
+        file_put_contents($path, json_encode($statuses, JSON_PRETTY_PRINT));
+
+        \Illuminate\Support\Facades\DB::table('settings')->updateOrInsert(
+            ['key' => 'module_performance_enabled'],
+            ['value' => $enabled ? '1' : '0', 'updated_at' => now()]
+        );
+    }
+
     public static function isSettingsModuleEnabled(string $module): bool
     {
         // Organization & System is core and always enabled
         if ($module === 'organization' || $module === 'system' || $module === 'general') {
             return true;
+        }
+
+        // Performance settings disappear along with the Performance section itself.
+        if ($module === 'performance' && !static::isPerformanceModuleEnabled()) {
+            return false;
         }
 
         $setting = static::get('settings_module_' . $module);

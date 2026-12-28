@@ -6,6 +6,6 @@
     "Attendance": true,
     "Payroll": false,
     "Recruitment": false,
-    "Performance": true,
+    "Performance": false,
     "Organization": false
 }

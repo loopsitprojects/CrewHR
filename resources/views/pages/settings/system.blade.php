@@ -25,6 +25,10 @@
                      if (navLink) {
                          navLink.style.display = enabled ? '' : 'none';
                      }
+                     // The Performance section lives in the sidebar and menus, so reload to show or hide it everywhere.
+                     if (key === 'performance_module') {
+                         setTimeout(() => window.location.reload(), 900);
+                     }
                  } else {
                      this.toastType = 'error';
                      this.toastMsg = data.message || 'Failed to update setting.';
@@ -51,6 +55,77 @@
     </div>
 
 
+
+    @php
+        $isSuperAdminUser = in_array(session('current_role', auth()->user()?->employee?->system_role ?? 'Employee'), ['Super (Admin)', 'Super Admin']);
+        $featureSwitches = [
+            [
+                'key' => 'google_login',
+                'name' => 'Sign in with Google',
+                'desc' => 'Show the "Sign in with Google" button on the login page. When off, the Google sign-in links stop working too.',
+                'icon' => 'ph-google-logo',
+                'color' => 'blue',
+                'enabled' => is_google_login_enabled(),
+            ],
+            [
+                'key' => 'performance_module',
+                'name' => 'Performance & Appraisal',
+                'desc' => 'Show the Performance section (appraisals, templates, change requests, analytics) to everyone. When off, its pages are closed.',
+                'icon' => 'ph-award',
+                'color' => 'orange',
+                'enabled' => is_performance_enabled(),
+            ],
+        ];
+    @endphp
+
+    @if($isSuperAdminUser)
+    <!-- 1. Super Admin Feature Switches -->
+    <div class="bg-white dark:bg-[#152038] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900/60 shrink-0">
+                    <i class="ph ph-sliders-horizontal text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="text-sm font-black text-slate-900 dark:text-white">Feature Switches</h2>
+                    <p class="text-[11px] font-semibold text-slate-400">Turn sign-in options and whole sections on or off for everyone. Only Super Admins can see and change these.</p>
+                </div>
+            </div>
+            <span class="hidden sm:inline-block shrink-0 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-blue-200/60 dark:border-blue-900/60">Super Admin</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            @foreach($featureSwitches as $feature)
+                <div class="p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-[#101726]/60 flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-{{ $feature['color'] }}-50 dark:bg-{{ $feature['color'] }}-950/60 text-{{ $feature['color'] }}-600 dark:text-{{ $feature['color'] }}-400 flex items-center justify-center shrink-0">
+                            <i class="ph {{ $feature['icon'] }} text-lg"></i>
+                        </div>
+                        <div class="space-y-1 min-w-0">
+                            <h4 class="text-xs font-black text-slate-900 dark:text-white">{{ $feature['name'] }}</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-relaxed">{{ $feature['desc'] }}</p>
+                        </div>
+                    </div>
+                    <div class="shrink-0 pt-0.5">
+                        <label class="relative inline-flex items-center cursor-pointer"
+                               x-data="{ isChecked: {{ $feature['enabled'] ? 'true' : 'false' }} }">
+                            <input type="checkbox" value="1"
+                                   aria-label="{{ $feature['name'] }}"
+                                   {{ $feature['enabled'] ? 'checked' : '' }}
+                                   @change="isChecked = $el.checked; toggleSetting('{{ $feature['key'] }}', $el.checked)"
+                                   class="sr-only">
+                            <div class="w-11 h-6 rounded-full transition-colors duration-200 relative p-0.5 shadow-inner cursor-pointer"
+                                 :class="isChecked ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'">
+                                <div class="w-5 h-5 bg-white rounded-full transition-transform duration-200 shadow-xs"
+                                     :class="isChecked ? 'translate-x-5' : 'translate-x-0'"></div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
 
     <!-- 2. Settings Modules & Navigation Switcher -->
     <div class="bg-white dark:bg-[#152038] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-5">

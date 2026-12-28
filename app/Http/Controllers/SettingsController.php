@@ -490,8 +490,14 @@ class SettingsController extends Controller
                 'Organization' => 'module_organization_enabled',
             ];
 
+            $isSuperAdmin = in_array($userRole, ['Super (Admin)', 'Super Admin']);
             $statuses = [];
             foreach ($moduleMap as $modName => $reqKey) {
+                // Only a Super Admin can switch Performance on or off; anyone else saving keeps its current state.
+                if ($modName === 'Performance' && !$isSuperAdmin) {
+                    $statuses[$modName] = \App\Models\Setting::isPerformanceModuleEnabled();
+                    continue;
+                }
                 $statuses[$modName] = $request->has($reqKey);
                 $val = $request->has($reqKey) ? '1' : '0';
                 DB::table('settings')->updateOrInsert(['key' => $reqKey], ['value' => $val, 'updated_at' => now()]);
@@ -584,7 +590,7 @@ class SettingsController extends Controller
     {
         $this->authorizeAdminOrHr();
         $module = $request->input('module');
-        $valid = ['leave', 'roles', 'attendance', 'payroll', 'recruitment', 'performance', 'profile', 'developer_mode', 'debug_logging_enabled'];
+        $valid = ['leave', 'roles', 'attendance', 'payroll', 'recruitment', 'performance', 'profile', 'developer_mode', 'debug_logging_enabled', 'google_login', 'performance_module'];
 
         if (!in_array($module, $valid)) {
             if ($request->wantsJson() || $request->ajax()) {
@@ -594,8 +600,26 @@ class SettingsController extends Controller
         }
 
         $enabled = $request->boolean('enabled');
-        
-        if (in_array($module, ['developer_mode', 'debug_logging_enabled'])) {
+
+        // Feature switches only a Super Admin may flip.
+        if (in_array($module, ['google_login', 'performance_module'])) {
+            $userRole = session('current_role', auth()->user()?->employee?->system_role ?? 'Employee');
+            if (!in_array($userRole, ['Super (Admin)', 'Super Admin'])) {
+                $message = 'Only a Super Admin can change this feature.';
+                if ($request->wantsJson() || $request->ajax()) {
+                    return response()->json(['success' => false, 'message' => $message], 403);
+                }
+                return redirect()->back()->with('error', $message);
+            }
+        }
+
+        if ($module === 'google_login') {
+            \App\Models\Setting::set('google_login_enabled', $enabled ? '1' : '0');
+            $label = 'Sign in with Google';
+        } elseif ($module === 'performance_module') {
+            \App\Models\Setting::setPerformanceModuleEnabled($enabled);
+            $label = 'Performance & Appraisal';
+        } elseif (in_array($module, ['developer_mode', 'debug_logging_enabled'])) {
             \App\Models\Setting::set($module, $enabled ? '1' : '0');
             $label = $module === 'developer_mode' ? 'Developer Mode' : 'Verbose Audit & Debug Logging';
         } else {

@@ -19,6 +19,7 @@
         </p>
     </div>
 
+    @if(is_google_login_enabled())
     <!-- Google Work Email SSO Button -->
     <div class="space-y-3">
         <a href="{{ route('auth.google') }}" 
@@ -40,6 +41,7 @@
             <div class="border-t border-slate-200/80 dark:border-slate-800 w-full"></div>
         </div>
     </div>
+    @endif
 
     <form method="POST" action="{{ route('login') }}" x-data="{ loginVal: 'admin', showPass: false }" class="space-y-4">
         @csrf

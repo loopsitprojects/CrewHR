@@ -31,6 +31,7 @@ class AppraisalModuleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->enablePerformanceModule();
 
         $dept = Department::firstOrCreate(['name' => 'Engineering']);
         $desigStaff = Designation::firstOrCreate(['name' => 'Software Engineer']);

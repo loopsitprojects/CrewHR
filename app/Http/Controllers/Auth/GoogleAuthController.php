@@ -22,6 +22,10 @@ class GoogleAuthController extends Controller
      */
     public function redirectToGoogle()
     {
+        if (!\App\Models\Setting::isGoogleLoginEnabled()) {
+            return redirect()->route('login')->with('error', 'Google sign-in is turned off. Please sign in with your email or username.');
+        }
+
         $clientId = config('services.google.client_id');
         $clientSecret = config('services.google.client_secret');
 
@@ -49,6 +53,10 @@ class GoogleAuthController extends Controller
      */
     public function handleGoogleCallback(Request $request): RedirectResponse
     {
+        if (!\App\Models\Setting::isGoogleLoginEnabled()) {
+            return redirect()->route('login')->with('error', 'Google sign-in is turned off. Please sign in with your email or username.');
+        }
+
         if ($request->has('error')) {
             return redirect()->route('login')->with(
                 'error',

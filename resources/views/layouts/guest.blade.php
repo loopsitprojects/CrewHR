@@ -18,7 +18,7 @@
         <!-- Favicon & Icons -->
         <link rel="icon" type="image/x-icon" href="{{ app_icon() }}">
         <link rel="icon" type="image/png" href="{{ app_icon() }}">
-        <link rel="apple-touch-icon" href="{{ app_icon() }}">
+        @include('partials.pwa-head')
 
         <!-- Fonts: Plus Jakarta Sans -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

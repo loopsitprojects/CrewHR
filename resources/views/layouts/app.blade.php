@@ -18,7 +18,7 @@
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/x-icon" href="{{ app_icon() }}">
     <link rel="icon" type="image/png" href="{{ app_icon() }}">
-    <link rel="apple-touch-icon" href="{{ app_icon() }}">
+    @include('partials.pwa-head')
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -969,6 +969,19 @@
                         {{ strtoupper($firstName) }}
                     </span>
                 </div>
+
+                <!-- Install as an app (shown only when the browser offers it) -->
+                <button type="button"
+                        x-data="{ canInstall: !!window.__pwaInstallPrompt }"
+                        x-show="canInstall" x-cloak
+                        @pwa-installable.window="canInstall = true"
+                        @pwa-installed.window="canInstall = false"
+                        @click="const p = window.__pwaInstallPrompt; if (!p) return; p.prompt(); p.userChoice.finally(() => { window.__pwaInstallPrompt = null; canInstall = false; })"
+                        class="inline-flex items-center gap-1.5 p-2 sm:px-3 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95"
+                        title="Install Loops HR as an app" aria-label="Install app">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Install app</span>
+                </button>
 
                 <!-- Dark / Light Mode Toggle Button -->
                 <button @click="toggleTheme()" 
