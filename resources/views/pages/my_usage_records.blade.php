@@ -14,7 +14,7 @@
                 My Usage Records
             @endif
         </h1>
-        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 tracking-wide uppercase tabular-nums shrink-0">
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 tracking-wide uppercase tabular-nums shrink-0">
             {{ $year }} Leave Cycle
         </span>
     </div>

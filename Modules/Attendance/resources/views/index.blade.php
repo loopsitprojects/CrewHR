@@ -111,7 +111,7 @@
 
     <!-- Multi-View Navigation Tabs -->
     <div class="flex flex-wrap items-center justify-between border-b border-slate-200 dark:border-slate-800 gap-2">
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 max-w-full overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             @if(!$isEmployeeRole)
                 <a href="{{ route('attendance.index', ['tab' => 'daily', 'date' => $date, 'department_id' => $deptFilter]) }}" 
                     class="px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all flex items-center gap-2 border-b-2 {{ $tab === 'daily' ? 'border-blue-600 text-blue-600 dark:text-blue-400 bg-white dark:bg-[#111927] font-black' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}">

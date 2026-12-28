@@ -67,7 +67,19 @@
       x-data="{ 
           role: '{{ session('current_role', 'Super (Admin)') }}', 
           theme: localStorage.getItem('theme') || 'light',
-          sidebarCollapsed: localStorage.getItem('sidebarCollapsed') !== null ? (localStorage.getItem('sidebarCollapsed') === 'true') : false,
+          desktopCollapsed: localStorage.getItem('sidebarCollapsed') === 'true',
+          isMobile: window.innerWidth < 1024,
+          mobileNavOpen: false,
+          // Phones and tablets always get the full-width drawer, never the icon-only rail.
+          get sidebarCollapsed() { return this.isMobile ? false : this.desktopCollapsed; },
+          onResize() {
+              const mobile = window.innerWidth < 1024;
+              if (mobile !== this.isMobile) {
+                  this.isMobile = mobile;
+                  this.mobileNavOpen = false;
+                  this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+              }
+          },
           activeContext: '{{ request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'attendance.*', 'approvals.index', 'analytics.index') ? 'leave' : (request()->routeIs('appraisal.*') ? 'appraisal' : (request()->routeIs('employee.*', 'departments.*', 'designations.*', 'settings.department.*', 'payroll.*', 'recruitment.*') ? 'employees' : 'none')) }}',
           openModules: {
               leave: {{ request()->routeIs('dashboard', 'leave.*', 'my-leaves.*', 'my-usage-records.*', 'attendance.*', 'approvals.index', 'analytics.index') ? 'true' : 'false' }},
@@ -92,17 +104,33 @@
               this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
           },
           toggleSidebar() {
-              this.sidebarCollapsed = !this.sidebarCollapsed;
-              localStorage.setItem('sidebarCollapsed', this.sidebarCollapsed);
+              if (this.isMobile) {
+                  this.mobileNavOpen = !this.mobileNavOpen;
+                  this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+                  return;
+              }
+              this.desktopCollapsed = !this.desktopCollapsed;
+              localStorage.setItem('sidebarCollapsed', this.desktopCollapsed);
               this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
           }
       }"
-      x-init="if (theme === 'dark') document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark');">
+      x-init="if (theme === 'dark') document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark');"
+      @resize.window.debounce.150ms="onResize()"
+      @keydown.escape.window="mobileNavOpen = false">
 
 <div class="h-screen flex overflow-hidden">
 
+    <!-- Mobile drawer backdrop -->
+    <div x-show="isMobile && mobileNavOpen" x-cloak
+         x-transition.opacity.duration.200ms
+         @click="mobileNavOpen = false"
+         class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+         aria-hidden="true"></div>
+
     <!-- Collapsible Sidebar with Lucide Icons (Dual Theme: Light & Dark Mode Support) -->
-    <aside :class="sidebarCollapsed ? 'w-16' : 'w-64'" class="bg-[#0b132b] dark:bg-[#070e1b] border-r border-slate-800/80 flex flex-col justify-between h-screen shrink-0 z-20 shadow-2xl transition-all duration-300 ease-in-out">
+    <aside :class="[sidebarCollapsed ? 'lg:w-16' : 'lg:w-64', mobileNavOpen ? 'max-lg:!translate-x-0' : '']"
+           @click="if (isMobile && $event.target.closest('a[href]')) mobileNavOpen = false"
+           class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] max-lg:-translate-x-full lg:static lg:z-20 lg:max-w-none bg-[#0b132b] dark:bg-[#070e1b] border-r border-slate-800/80 flex flex-col justify-between h-dvh lg:h-screen shrink-0 shadow-2xl transition-all duration-300 ease-in-out">
         <div class="flex-1 flex flex-col min-h-0 overflow-y-auto">
             <!-- Sidebar Brand Header (Logo Click Navigates to Home Dashboard) -->
             <div class="h-16 flex items-center justify-center px-4 border-b border-slate-800/80 transition-all duration-300">
@@ -713,11 +741,12 @@
 @endphp
 
         <!-- Header Bar (Apple Liquid Glass Header) -->
-        <header class="h-16 bg-white/95 dark:bg-[#0B101D]/85 backdrop-blur-xl border-b border-slate-200/90 dark:border-white/[0.08] px-5 flex items-center justify-between shrink-0 z-10 transition-colors duration-200 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] dark:shadow-none">
+        <header class="h-16 bg-white/95 dark:bg-[#0B101D]/85 backdrop-blur-xl border-b border-slate-200/90 dark:border-white/[0.08] px-2.5 sm:px-5 gap-2 flex items-center justify-between shrink-0 z-10 transition-colors duration-200 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] dark:shadow-none">
             <!-- Left Controls: Sidebar Toggle Button & Page Title -->
-            <div class="flex items-center gap-3.5 min-w-0">
-                <button @click="toggleSidebar()" class="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/10 rounded-xl transition-all active:scale-95 cursor-pointer shrink-0" title="Toggle Sidebar">
-                    <i data-lucide="panel-left" class="w-5 h-5"></i>
+            <div class="flex items-center gap-2 sm:gap-3.5 min-w-0">
+                <button @click="toggleSidebar()" :aria-expanded="isMobile ? mobileNavOpen.toString() : (!sidebarCollapsed).toString()" aria-label="Open menu" class="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/10 rounded-xl transition-all active:scale-95 cursor-pointer shrink-0" title="Toggle Sidebar">
+                    <i data-lucide="panel-left" class="w-5 h-5 hidden lg:block"></i>
+                    <i data-lucide="menu" class="w-5 h-5 lg:hidden"></i>
                 </button>
 
                 @if($isInnerPage)
@@ -742,9 +771,9 @@
             </div>
 
             <!-- Right Toolbar Controls: User Avatar + Bell + Theme + Sign Out -->
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
                 @hasSection('header_actions')
-                    <div class="flex items-center gap-2.5 border-r border-slate-200 dark:border-white/[0.08] pr-4 mr-4">
+                    <div class="flex items-center gap-1.5 sm:gap-2.5 border-r border-slate-200 dark:border-white/[0.08] pr-2 mr-1 sm:pr-4 sm:mr-4">
                         @yield('header_actions')
                     </div>
                 @endif
@@ -832,7 +861,7 @@
                                  x-transition:leave-start="translate-x-0"
                                  x-transition:leave-end="translate-x-full"
                                  x-cloak 
-                                 class="fixed inset-y-0 right-0 w-80 sm:w-[420px] bg-white dark:bg-[#111827] shadow-2xl z-[1000] flex flex-col border-l border-slate-200/90 dark:border-white/[0.08] overflow-hidden">
+                                 class="fixed inset-y-0 right-0 w-full max-w-[420px] sm:w-[420px] bg-white dark:bg-[#111827] shadow-2xl z-[1000] flex flex-col border-l border-slate-200/90 dark:border-white/[0.08] overflow-hidden">
                                 
                                 <!-- Drawer Top Header -->
                                 <div class="px-5 py-4 bg-slate-50 dark:bg-[#0B101D] text-slate-900 dark:text-white flex items-center justify-between shrink-0 border-b border-slate-200/80 dark:border-white/[0.08]">
@@ -926,7 +955,7 @@
                 @endphp
 
                 <!-- User Profile: Profile Picture & First Name Only -->
-                <div class="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-white/10" title="{{ $fullName }}">
+                <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-white/10" title="{{ $fullName }}">
                     @if($userAvatar)
                         <img src="{{ str_starts_with($userAvatar, 'http') ? $userAvatar : asset($userAvatar) }}" 
                              class="w-8 h-8 rounded-full object-cover ring-2 ring-blue-500/20 shrink-0 shadow-xs" 
@@ -963,7 +992,7 @@
 
         <!-- Notification Banner -->
         @if(session('success'))
-            <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4000)" x-show="show" x-transition.opacity.duration.300ms class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-6 py-2.5 text-xs font-extrabold flex items-center justify-between shrink-0 shadow-sm">
+            <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4000)" x-show="show" x-transition.opacity.duration.300ms class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-3 sm:px-6 py-2.5 text-xs font-extrabold flex items-center justify-between shrink-0 shadow-sm">
                 <div class="flex items-center gap-2">
                     <i data-lucide="check-circle" class="w-5 h-5"></i>
                     <span>{{ session('success') }}</span>
@@ -973,7 +1002,7 @@
         @endif
 
         @if(session('error'))
-            <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.opacity.duration.300ms class="bg-gradient-to-r from-rose-500 to-red-600 text-white px-6 py-2.5 text-xs font-extrabold flex items-center justify-between shrink-0 shadow-sm">
+            <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.opacity.duration.300ms class="bg-gradient-to-r from-rose-500 to-red-600 text-white px-3 sm:px-6 py-2.5 text-xs font-extrabold flex items-center justify-between shrink-0 shadow-sm">
                 <div class="flex items-center gap-2">
                     <i data-lucide="alert-circle" class="w-5 h-5"></i>
                     <span>{{ session('error') }}</span>
@@ -983,7 +1012,7 @@
         @endif
 
         <!-- Main Content Body (Instant Zero-Lag Entrance) -->
-        <main class="flex-1 overflow-y-auto p-3.5 md:p-5 min-h-0 flex flex-col">
+        <main class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-3.5 md:p-5 min-h-0 flex flex-col">
             {{ $slot ?? '' }}
             @yield('content')
         </main>

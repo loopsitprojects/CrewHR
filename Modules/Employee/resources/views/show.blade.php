@@ -38,7 +38,7 @@
 @section('header_left')
     <div class="h-5 w-px bg-slate-200 dark:bg-white/10 hidden sm:block shrink-0"></div>
     <div class="flex items-center gap-2 min-w-0">
-        <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-none shrink-0">
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-none truncate sm:shrink-0">
             {{ $employee->user->name ?? 'Employee Profile' }}
         </h1>
         <span class="text-slate-300 dark:text-slate-600 hidden sm:inline">&bull;</span>
@@ -50,9 +50,9 @@
 
 @section('header_actions')
     @if($isHrOrAdmin || Auth::id() === $employee->user_id)
-    <a href="{{ route('employee.edit', $employee->id) }}" class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#0071E3] hover:bg-[#0077ED] active:scale-95 text-white rounded-lg text-xs font-semibold shadow-sm shadow-blue-500/25 transition-all cursor-pointer">
+    <a href="{{ route('employee.edit', $employee->id) }}" aria-label="Edit Profile" title="Edit Profile" class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 bg-[#0071E3] hover:bg-[#0077ED] active:scale-95 text-white rounded-lg text-xs font-semibold shadow-sm shadow-blue-500/25 transition-all cursor-pointer">
         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-        <span>Edit Profile</span>
+        <span class="hidden sm:inline">Edit Profile</span>
     </a>
     @endif
 @endsection

@@ -1020,3 +1020,12 @@ a.cursor-pointer:not([class*="no-press"]):active {
 }
 
 
+
+/* Phones: iOS Safari zooms the page when a focused field's text is under 16px. */
+@media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}

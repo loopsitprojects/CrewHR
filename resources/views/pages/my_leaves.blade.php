@@ -10,7 +10,7 @@
         <!-- Filter Tabs & Search Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 shrink-0 pb-3 border-b border-slate-100 dark:border-slate-800">
             <!-- Status Tabs -->
-            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-full text-xs font-bold overflow-x-auto border border-slate-200/60 dark:border-slate-700/60">
+            <div class="flex items-center gap-1 max-w-full bg-slate-100 dark:bg-slate-800/90 p-1 rounded-full text-xs font-bold overflow-x-auto border border-slate-200/60 dark:border-slate-700/60">
                 <a href="{{ route('my-leaves.index', ['status' => 'all', 'search' => $search, 'leave_type_id' => $leaveTypeId, 'year' => $year, 'month' => $month]) }}" 
                    class="px-3.5 py-1.5 rounded-full transition-all whitespace-nowrap {{ $status === 'all' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-xs font-black' : 'text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white' }}">
                     All ({{ $counts['all'] }})
@@ -30,12 +30,12 @@
             </div>
 
             <!-- Search Form -->
-            <form action="{{ route('my-leaves.index') }}" method="GET" class="flex items-center gap-2">
+            <form action="{{ route('my-leaves.index') }}" method="GET" class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                 <input type="hidden" name="status" value="{{ $status }}">
                 
-                <div class="relative">
+                <div class="relative w-full sm:w-auto">
                     <input type="text" name="search" value="{{ $search }}" placeholder="Search leave type, REQ#, reason..." 
-                           class="w-56 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-full text-xs font-bold py-1.5 pl-8 pr-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                           class="w-full sm:w-56 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-full text-xs font-bold py-1.5 pl-8 pr-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 dark:text-slate-300 absolute left-3 top-2.5"></i>
                 </div>
 

@@ -65,7 +65,7 @@
     </div>
 
     <!-- Tabbed Navigation Bar -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-sm flex items-center gap-1.5 text-xs font-bold text-slate-600">
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-sm flex items-center gap-1.5 text-xs font-bold text-slate-600 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button @click="activeTab = 'active'" :class="activeTab === 'active' ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20' : 'hover:text-slate-900 hover:bg-slate-100'" class="px-4 py-2 rounded-xl transition-all flex items-center gap-2">
             <i class="ph ph-list-checks text-base"></i>
             <span>Active & Historical Loans ({{ $activeLoans->count() }})</span>

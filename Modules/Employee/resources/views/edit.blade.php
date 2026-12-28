@@ -200,7 +200,8 @@ document.addEventListener('DOMContentLoaded', () => {
     </a>
     <button form="editEmployeeForm" type="submit" class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#0071E3] hover:bg-[#0077ED] active:scale-95 text-white rounded-lg text-xs font-semibold shadow-sm shadow-blue-500/25 transition-all cursor-pointer">
         <i class="ph ph-floppy-disk text-sm"></i>
-        <span>Update Profile & Save</span>
+        <span class="sm:hidden">Save</span>
+        <span class="hidden sm:inline">Update Profile & Save</span>
     </button>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
