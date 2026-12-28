@@ -890,30 +890,14 @@
                 $cardData = $code === 'SHORT'
                     ? $shortData
                     : $getQuotaData($code, (int)($lt->days ?? 0), 'days');
-                if ($code === 'LIEU') {
-                    $lieuAllDash = isset($employee) ? \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $employee->id)
-                        ->whereNotIn('status', ['Cancelled', 'Canceled'])
-                        ->where(fn($q) => $q->whereNull('reason')->orWhere(fn($sq) => $sq->where('reason', 'not like', '%night%')->where('reason', 'not like', '%recovery%')))
-                        ->get() : collect();
-                    $lieuAvail = (float) $lieuAllDash->whereNull('leave_request_id')->sum('days_earned');
-                    $lieuUsed = (float) $lieuAllDash->whereNotNull('leave_request_id')->sum('days_earned');
-                    $lieuTotal = $lieuAvail + $lieuUsed;
-                    $cardData['available'] = $lieuAvail;
-                    $cardData['used'] = $lieuUsed;
-                    $cardData['pct'] = $lieuTotal > 0 ? round(($lieuAvail / $lieuTotal) * 100) : 0;
-                    $unitLabel = 'days left';
-                } elseif ($code === 'NIGHT_SHIFT_RECOVERY') {
-                    $nrAllDash = isset($employee) ? \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $employee->id)
-                        ->whereNotIn('status', ['Cancelled', 'Canceled'])
-                        ->where(fn($q) => $q->where('reason', 'like', '%night%')->orWhere('reason', 'like', '%recovery%'))
-                        ->get() : collect();
-                    $nrAvail = $nrAllDash->whereNull('leave_request_id')->count();
-                    $nrUsed = $nrAllDash->whereNotNull('leave_request_id')->count();
-                    $nrTotal = $nrAvail + $nrUsed;
-                    $cardData['available'] = $nrAvail;
-                    $cardData['used'] = $nrUsed;
-                    $cardData['pct'] = $nrTotal > 0 ? round(($nrAvail / $nrTotal) * 100) : 0;
-                    $unitLabel = 'slots left';
+                if ($code === 'LIEU' || $code === 'NIGHT_SHIFT_RECOVERY') {
+                    $claimSummary = isset($employee)
+                        ? \Modules\Leave\Models\LieuLeaveClaim::summaryFor($employee->id, $code === 'NIGHT_SHIFT_RECOVERY')
+                        : ['available' => 0, 'used' => 0, 'pct' => 0];
+                    $cardData['available'] = $claimSummary['available'];
+                    $cardData['used'] = $claimSummary['used'];
+                    $cardData['pct'] = $claimSummary['pct'];
+                    $unitLabel = $code === 'LIEU' ? 'days left' : 'slots left';
                 } else {
                     $unitLabel = $code === 'SHORT' ? '/ month' : 'days left';
                 }
@@ -2007,7 +1991,8 @@
                             $nrClaims = isset($employee) ? \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $employee->id)
                                 ->where('status', 'Approved')
                                 ->whereNull('leave_request_id')
-                                ->where(fn($q) => $q->where('reason', 'like', '%night%')->orWhere('reason', 'like', '%recovery%'))
+                                ->where('is_used', false)
+                                ->nightRecovery()
                                 ->get() : collect();
                             $nrBucketData = [
                                 '1h' => ['label' => '1 Hour Off', 'time' => '21:45', 'items' => $nrClaims->filter(fn($c) => (float)$c->days_earned <= 0.15)],

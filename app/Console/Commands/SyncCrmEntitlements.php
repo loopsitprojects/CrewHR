@@ -237,6 +237,12 @@ class SyncCrmEntitlements extends Command
         $existing = LieuLeaveClaim::where('external_reference_id', $ref)->lockForUpdate()->first();
 
         if ($existing) {
+            // An expired claim stays expired: reviving it would put it back on the cards, and
+            // the daily expiry job would then deduct its days from the balance a second time.
+            if ($existing->status === 'Expired') {
+                return;
+            }
+
             // A cancelled claim had its days taken off the balance, so a re-approval adds them all back.
             $oldDays = $existing->status === 'Cancelled' ? 0.0 : (float) $existing->credit_days;
             $diff = $creditDays - $oldDays;

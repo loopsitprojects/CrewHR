@@ -229,11 +229,13 @@ class MyUsageRecordsController extends Controller
                 } elseif ($code === 'NIGHT_SHIFT_RECOVERY') {
                     $nrAll = \Modules\Leave\Models\LieuLeaveClaim::where('employee_id', $targetEmployee->id)
                         ->whereNotIn('status', ['Cancelled', 'Canceled'])
-                        ->where(fn($q) => $q->where('reason', 'like', '%night%')->orWhere('reason', 'like', '%recovery%'))
+                        ->nightRecovery()
                         ->get();
+                    $nrSummary = \Modules\Leave\Models\LieuLeaveClaim::summaryFor($targetEmployee->id, true);
                     $eligibleNum = $nrAll->count();
-                    $takenNum = $nrAll->whereNotNull('leave_request_id')->count();
-                    $balanceNum = max(0, $eligibleNum - $takenNum);
+                    $takenNum = $nrSummary['used'];
+                    // Expired recoveries are not available any more.
+                    $balanceNum = $nrSummary['available'];
                     $unit = 'Slots';
                     $eligibleLabel = $eligibleNum . ' Slots';
                     $conditionBadge = 'Shift Rule Concession';
