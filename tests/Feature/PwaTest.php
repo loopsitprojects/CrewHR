@@ -24,3 +24,11 @@ test('the login page links the manifest and registers the service worker', funct
     expect(file_exists(public_path('sw.js')))->toBeTrue()
         ->and(file_exists(public_path('offline.html')))->toBeTrue();
 });
+
+test('page titles never fall back to the framework name', function () {
+    config(['app.name' => 'Laravel']); // what a server with the default .env would have
+
+    $this->get(route('login'))->assertOk()
+        ->assertSee('<title>Loops HR', false)
+        ->assertDontSee('<title>Laravel', false);
+});
