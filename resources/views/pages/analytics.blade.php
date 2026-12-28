@@ -1090,13 +1090,13 @@
             <!-- Slide-Over Drawer Container -->
             <div x-show="methodologyOpen" 
                  x-transition:enter="transition transform ease-out duration-300"
-                 x-transition:enter-start="translate-x-full"
-                 x-transition:enter-end="translate-x-0"
+                 x-transition:enter-start="translate-x-full max-sm:translate-x-0 max-sm:translate-y-full"
+                 x-transition:enter-end="translate-x-0 max-sm:translate-y-0"
                  x-transition:leave="transition transform ease-in duration-200"
-                 x-transition:leave-start="translate-x-0"
-                 x-transition:leave-end="translate-x-full"
+                 x-transition:leave-start="translate-x-0 max-sm:translate-y-0"
+                 x-transition:leave-end="translate-x-full max-sm:translate-x-0 max-sm:translate-y-full"
                  x-cloak 
-                 class="fixed inset-y-0 right-0 w-full sm:w-[480px] bg-white dark:bg-[#0f172a] shadow-2xl z-[1000] flex flex-col border-l border-slate-200/90 dark:border-slate-800 overflow-hidden">
+                 class="sheet-side fixed inset-y-0 right-0 max-sm:top-auto max-sm:h-[88dvh] max-sm:rounded-t-3xl max-sm:border-l-0 w-full sm:w-[480px] bg-white dark:bg-[#0f172a] shadow-2xl z-[1000] flex flex-col border-l border-slate-200/90 dark:border-slate-800 overflow-hidden">
                 
                 <!-- Drawer Header -->
                 <div class="px-6 py-5 bg-slate-900 text-white flex items-center justify-between shrink-0 border-b border-slate-800">

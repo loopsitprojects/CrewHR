@@ -463,8 +463,8 @@
     </div>
 
     <!-- MODAL 2: EPF / ETF Monthly Remittance Statement (C-Form Central Bank Format) -->
-    <div x-show="cformModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white w-full max-w-4xl rounded-3xl border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-6 relative" @click.outside="cformModal = false">
+    <div x-show="cformModal" class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="sheet bg-white w-full max-w-4xl rounded-3xl border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-6 relative" @click.outside="cformModal = false">
             <button @click="cformModal = false" class="absolute top-6 right-6 p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
                 <i class="ph ph-x text-lg"></i>
             </button>
@@ -531,8 +531,8 @@
     </div>
 
     <!-- MODAL 3: Balanced Double-Entry Accounting Journal Voucher -->
-    <div x-show="journalModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white w-full max-w-4xl rounded-3xl border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-6 relative" @click.outside="journalModal = false">
+    <div x-show="journalModal" class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="sheet bg-white w-full max-w-4xl rounded-3xl border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-6 relative" @click.outside="journalModal = false">
             <button @click="journalModal = false" class="absolute top-6 right-6 p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
                 <i class="ph ph-x text-lg"></i>
             </button>
@@ -615,8 +615,8 @@
     </div>
 
     <!-- MODAL 4: Issue Staff Loan -->
-    <div x-show="loanModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl p-6 relative" @click.outside="loanModal = false">
+    <div x-show="loanModal" class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="sheet bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl p-6 relative" @click.outside="loanModal = false">
             <button @click="loanModal = false" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
                 <i class="ph ph-x text-lg"></i>
             </button>
@@ -671,8 +671,8 @@
     </div>
 
     <!-- MODAL 5: Salary Advance Request -->
-    <div x-show="advanceModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl p-6 relative" @click.outside="advanceModal = false">
+    <div x-show="advanceModal" class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="sheet bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl p-6 relative" @click.outside="advanceModal = false">
             <button @click="advanceModal = false" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
                 <i class="ph ph-x text-lg"></i>
             </button>

@@ -1510,7 +1510,7 @@
         <template x-teleport="body">
     <div x-show="dayModalOpen" 
          x-cloak 
-         class="fixed inset-0 !m-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 dark:bg-black/80 backdrop-blur-md overflow-hidden"
+         class="sheet-backdrop fixed inset-0 !m-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 dark:bg-black/80 backdrop-blur-md overflow-hidden"
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
@@ -1519,7 +1519,7 @@
          x-transition:leave-end="opacity-0"
          @keydown.escape.window="dayModalOpen = false">
         <div @click.away="dayModalOpen = false" 
-             class="bg-white dark:bg-[#161b22] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 border border-slate-100 dark:border-[#30363d]"
+             class="sheet bg-white dark:bg-[#161b22] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 border border-slate-100 dark:border-[#30363d]"
              x-transition:enter="transition cubic-bezier(0.16, 1, 0.3, 1) duration-300 transform"
              x-transition:enter-start="opacity-0 scale-95 translate-y-3"
              x-transition:enter-end="opacity-100 scale-100 translate-y-0"
@@ -2261,7 +2261,7 @@
         <template x-teleport="body">
     <div x-show="addCompanyLeaveModal" 
          x-cloak 
-         class="fixed inset-0 !m-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 dark:bg-black/80 backdrop-blur-md overflow-hidden"
+         class="sheet-backdrop fixed inset-0 !m-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 dark:bg-black/80 backdrop-blur-md overflow-hidden"
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
@@ -2269,7 +2269,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @keydown.escape.window="addCompanyLeaveModal = false">
-        <div class="bg-white dark:bg-[#161b22] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100 dark:border-[#30363d]" 
+        <div class="sheet bg-white dark:bg-[#161b22] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100 dark:border-[#30363d]" 
              @click.away="addCompanyLeaveModal = false"
              x-transition:enter="transition cubic-bezier(0.16, 1, 0.3, 1) duration-300 transform"
              x-transition:enter-start="opacity-0 scale-95 translate-y-3"
@@ -2325,7 +2325,7 @@
         <template x-teleport="body">
     <div x-show="quotaModalOpen" 
          x-cloak 
-         class="fixed inset-0 !m-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 dark:bg-black/80 backdrop-blur-md overflow-hidden"
+         class="sheet-backdrop fixed inset-0 !m-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 dark:bg-black/80 backdrop-blur-md overflow-hidden"
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
@@ -2334,7 +2334,7 @@
          x-transition:leave-end="opacity-0"
          @keydown.escape.window="quotaModalOpen = false">
         <div @click.away="quotaModalOpen = false" 
-             class="bg-white dark:bg-[#161b22] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-[#30363d] space-y-5 overflow-hidden flex flex-col"
+             class="sheet bg-white dark:bg-[#161b22] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-[#30363d] space-y-5 overflow-hidden flex flex-col"
              x-transition:enter="transition cubic-bezier(0.16, 1, 0.3, 1) duration-300 transform"
              x-transition:enter-start="opacity-0 scale-95 translate-y-3"
              x-transition:enter-end="opacity-100 scale-100 translate-y-0"
@@ -2443,7 +2443,7 @@
         <template x-teleport="body">
     <div x-show="lieuClaimModalOpen" 
          x-cloak 
-         class="fixed inset-0 !m-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 dark:bg-black/80 backdrop-blur-md overflow-hidden"
+         class="sheet-backdrop fixed inset-0 !m-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 dark:bg-black/80 backdrop-blur-md overflow-hidden"
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
@@ -2453,7 +2453,7 @@
          @keydown.escape.window="lieuClaimModalOpen = false">
         
         <div @click.away="lieuClaimModalOpen = false" 
-             class="bg-white dark:bg-[#111927] rounded-2xl max-w-lg w-full border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+             class="sheet bg-white dark:bg-[#111927] rounded-2xl max-w-lg w-full border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
              x-transition:enter="transition cubic-bezier(0.16, 1, 0.3, 1) duration-300 transform"
              x-transition:enter-start="opacity-0 scale-95 translate-y-3"
              x-transition:enter-end="opacity-100 scale-100 translate-y-0"

@@ -903,7 +903,7 @@
     <!-- ============================================================== -->
     <div x-show="applyModalOpen" 
          x-cloak 
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+         class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
@@ -913,7 +913,7 @@
          @keydown.escape.window="applyModalOpen = false">
         
         <div @click.away="applyModalOpen = false" 
-             class="bg-white/95 dark:bg-[#111827]/95 backdrop-blur-2xl rounded-3xl max-w-xl w-full p-6 sm:p-7 border border-black/[0.08] dark:border-white/[0.1] shadow-2xl space-y-5 overflow-hidden flex flex-col max-h-[92vh]"
+             class="sheet bg-white/95 dark:bg-[#111827]/95 backdrop-blur-2xl rounded-3xl max-w-xl w-full p-6 sm:p-7 border border-black/[0.08] dark:border-white/[0.1] shadow-2xl space-y-5 overflow-hidden flex flex-col max-h-[92vh]"
              x-transition:enter="transition cubic-bezier(0.16, 1, 0.3, 1) duration-300 transform"
              x-transition:enter-start="opacity-0 scale-95 translate-y-3"
              x-transition:enter-end="opacity-100 scale-100 translate-y-0"

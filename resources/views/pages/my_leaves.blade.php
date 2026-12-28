@@ -217,8 +217,8 @@
     </div>
 
     <!-- VIEW LEAVE REQUEST DETAIL MODAL -->
-    <div x-show="viewModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div @click.away="viewModalOpen = false" class="bg-white dark:bg-[#111927] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200 dark:border-slate-800">
+    <div x-show="viewModalOpen" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div @click.away="viewModalOpen = false" class="sheet bg-white dark:bg-[#111927] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200 dark:border-slate-800">
             <template x-if="selectedRequest">
                 <div class="space-y-4 text-xs font-semibold">
                     <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">

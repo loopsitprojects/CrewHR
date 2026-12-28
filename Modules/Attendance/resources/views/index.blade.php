@@ -917,8 +917,8 @@
     @endif
 
     <!-- MODAL 1: MANUAL ATTENDANCE RECORD (CREATE / EDIT) -->
-    <div x-show="manualModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4" @click.away="manualModalOpen = false">
+    <div x-show="manualModalOpen" x-cloak class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="sheet bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4" @click.away="manualModalOpen = false">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-black text-slate-800" x-text="manualEditMode ? 'Edit Attendance Record' : 'Log Manual Attendance'"></h3>
                 <button @click="manualModalOpen = false" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-base"></i></button>
@@ -966,8 +966,8 @@
     </div>
 
     <!-- MODAL 2: REQUEST REGULARIZATION -->
-    <div x-show="adjustmentModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4" @click.away="adjustmentModalOpen = false">
+    <div x-show="adjustmentModalOpen" x-cloak class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="sheet bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4" @click.away="adjustmentModalOpen = false">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-black text-slate-800">Submit Attendance Regularization Request</h3>
                 <button @click="adjustmentModalOpen = false" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-base"></i></button>
@@ -1017,8 +1017,8 @@
     </div>
 
     <!-- MODAL 3: REVIEW REGULARIZATION (APPROVE / REJECT) -->
-    <div x-show="reviewModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4" @click.away="reviewModalOpen = false">
+    <div x-show="reviewModalOpen" x-cloak class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="sheet bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4" @click.away="reviewModalOpen = false">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-black text-slate-800">Review Regularization Request</h3>
                 <button @click="reviewModalOpen = false" class="text-slate-400 hover:text-slate-600"><i class="ph ph-x text-base"></i></button>
@@ -1062,8 +1062,8 @@
     </div>
 
     <!-- MODAL 4: UPLOAD MACHINE CSV -->
-    <div x-show="importModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4" @click.away="importModalOpen = false">
+    <div x-show="importModalOpen" x-cloak class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="sheet bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4" @click.away="importModalOpen = false">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -1138,8 +1138,8 @@
 </div>
 
 <!-- Individual Employee Timesheet Modal -->
-<div id="employeeTimesheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+<div id="employeeTimesheetModal" class="sheet-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="sheet bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
             <div>
                 <h3 id="empModalName" class="text-base font-extrabold text-slate-900">Employee</h3>

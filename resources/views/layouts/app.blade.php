@@ -855,13 +855,13 @@
                             <!-- Slide-Over Drawer (Sliding Smoothly from Right Edge) -->
                             <div x-show="notificationsOpen" 
                                  x-transition:enter="transition transform ease-out duration-300"
-                                 x-transition:enter-start="translate-x-full"
-                                 x-transition:enter-end="translate-x-0"
+                                 x-transition:enter-start="translate-x-full max-sm:translate-x-0 max-sm:translate-y-full"
+                                 x-transition:enter-end="translate-x-0 max-sm:translate-y-0"
                                  x-transition:leave="transition transform ease-in duration-200"
-                                 x-transition:leave-start="translate-x-0"
-                                 x-transition:leave-end="translate-x-full"
+                                 x-transition:leave-start="translate-x-0 max-sm:translate-y-0"
+                                 x-transition:leave-end="translate-x-full max-sm:translate-x-0 max-sm:translate-y-full"
                                  x-cloak 
-                                 class="fixed inset-y-0 right-0 w-full max-w-[420px] sm:w-[420px] bg-white dark:bg-[#111827] shadow-2xl z-[1000] flex flex-col border-l border-slate-200/90 dark:border-white/[0.08] overflow-hidden">
+                                 class="sheet-side fixed inset-y-0 right-0 max-sm:top-auto max-sm:h-[88dvh] max-sm:rounded-t-3xl max-sm:border-l-0 w-full max-w-[420px] sm:w-[420px] bg-white dark:bg-[#111827] shadow-2xl z-[1000] flex flex-col border-l border-slate-200/90 dark:border-white/[0.08] overflow-hidden">
                                 
                                 <!-- Drawer Top Header -->
                                 <div class="px-5 py-4 bg-slate-50 dark:bg-[#0B101D] text-slate-900 dark:text-white flex items-center justify-between shrink-0 border-b border-slate-200/80 dark:border-white/[0.08]">
@@ -1147,8 +1147,8 @@
 </script>
 
 <!-- Global Delete Confirmation Modal -->
-<div id="globalDeleteConfirmModal" class="hidden fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#1a2234] rounded-2xl border border-slate-200 dark:border-slate-700/80 w-full max-w-sm p-5 space-y-4 shadow-2xl">
+<div id="globalDeleteConfirmModal" class="sheet-backdrop hidden fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="sheet bg-white dark:bg-[#1a2234] rounded-2xl border border-slate-200 dark:border-slate-700/80 w-full max-w-sm p-5 space-y-4 shadow-2xl">
         <div class="flex items-start gap-3">
             <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>

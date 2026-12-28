@@ -232,8 +232,8 @@
     </div>
 
     <!-- MODAL: Add Allowance Type -->
-    <div x-show="addAllowanceModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white dark:bg-[#152038] w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 relative" @click.outside="addAllowanceModal = false">
+    <div x-show="addAllowanceModal" class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="sheet bg-white dark:bg-[#152038] w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 relative" @click.outside="addAllowanceModal = false">
             <button @click="addAllowanceModal = false" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
                 <i class="ph ph-x text-lg"></i>
             </button>
@@ -282,8 +282,8 @@
     </div>
 
     <!-- MODAL: Edit Allowance Type -->
-    <div x-show="editAllowanceModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white dark:bg-[#152038] w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 relative" @click.outside="editAllowanceModal = false">
+    <div x-show="editAllowanceModal" class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="sheet bg-white dark:bg-[#152038] w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 relative" @click.outside="editAllowanceModal = false">
             <button @click="editAllowanceModal = false" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
                 <i class="ph ph-x text-lg"></i>
             </button>

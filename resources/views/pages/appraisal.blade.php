@@ -348,8 +348,8 @@
 
     <!-- SEND APPRAISAL MODAL (HR / ADMIN) -->
     @if($isHrOrAdmin)
-        <div x-show="showSendModal" x-cloak class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div @click.away="showSendModal = false" class="bg-white dark:bg-[#111927] rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg p-6 space-y-4 shadow-2xl">
+        <div x-show="showSendModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div @click.away="showSendModal = false" class="sheet bg-white dark:bg-[#111927] rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg p-6 space-y-4 shadow-2xl">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">Send Appraisal</h3>
                     <button type="button" @click="showSendModal = false" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>

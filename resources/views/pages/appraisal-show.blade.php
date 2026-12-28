@@ -531,8 +531,8 @@
                                 </button>
 
                                 <!-- Submit Target Modal (Reporting Manager vs HOD) -->
-                                <div x-show="showSubmitTargetModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-                                    <div @click.away="showSubmitTargetModal = false" class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+                                <div x-show="showSubmitTargetModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+                                    <div @click.away="showSubmitTargetModal = false" class="sheet bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
                                         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                                             <h3 class="text-sm font-black text-slate-900 dark:text-white">Submit Self-Evaluation To</h3>
                                             <button type="button" @click="showSubmitTargetModal = false" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="ph ph-x text-base"></i></button>
@@ -981,8 +981,8 @@
     <!-- ========================================== -->
     <!-- MODAL: REQUEST CHANGE -->
     <!-- ========================================== -->
-    <div x-show="showChangeRequestModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div @click.away="showChangeRequestModal = false" class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-w-lg w-full shadow-2xl space-y-4">
+    <div x-show="showChangeRequestModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div @click.away="showChangeRequestModal = false" class="sheet bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-w-lg w-full shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div class="flex items-center gap-2">
                     <i class="ph ph-arrow-counter-clockwise text-lg text-amber-500"></i>
@@ -1018,8 +1018,8 @@
     <!-- ========================================== -->
     <!-- MODAL: HR DIRECT UNLOCK -->
     <!-- ========================================== -->
-    <div x-show="showUnlockModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div @click.away="showUnlockModal = false" class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4">
+    <div x-show="showUnlockModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div @click.away="showUnlockModal = false" class="sheet bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div class="flex items-center gap-2">
                     <i class="ph ph-lock-key-open text-lg text-rose-600"></i>
@@ -1077,8 +1077,8 @@
     <!-- ========================================== -->
     <!-- MODAL: GENERATE LETTER -->
     <!-- ========================================== -->
-    <div x-show="showLetterModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div @click.away="showLetterModal = false" class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4">
+    <div x-show="showLetterModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div @click.away="showLetterModal = false" class="sheet bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div class="flex items-center gap-2">
                     <i class="ph ph-file-plus text-lg text-blue-600"></i>
@@ -1119,7 +1119,7 @@
     <!-- ========================================== -->
     <!-- MODAL: DIGITAL E-SIGNATURE PAD -->
     <!-- ========================================== -->
-    <div x-show="showSignModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+    <div x-show="showSignModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
          x-init="
             $watch('showSignModal', value => {
                 if (value) {
@@ -1131,14 +1131,19 @@
                         ctx.lineWidth = 2;
                         let drawing = false;
 
-                        canvas.onmousedown = (e) => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
-                        canvas.onmousemove = (e) => { if(drawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } };
-                        window.onmouseup = () => { drawing = false; };
+                        // Pointer events cover mouse, finger and stylus; scale for the canvas being shrunk on phones.
+                        const pos = (e) => {
+                            const r = canvas.getBoundingClientRect();
+                            return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height];
+                        };
+                        canvas.onpointerdown = (e) => { drawing = true; canvas.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); };
+                        canvas.onpointermove = (e) => { if(drawing) { ctx.lineTo(...pos(e)); ctx.stroke(); } };
+                        canvas.onpointerup = canvas.onpointercancel = () => { drawing = false; };
                     });
                 }
             });
          ">
-        <div @click.away="showSignModal = false" class="bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4">
+        <div @click.away="showSignModal = false" class="sheet bg-white dark:bg-[#111927] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div class="flex items-center gap-2">
                     <i class="ph ph-pen-nib text-lg text-blue-600"></i>
@@ -1157,7 +1162,7 @@
                 <p class="text-slate-400 font-normal">Draw your official signature in the box below to authenticate this letter.</p>
 
                 <div class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-1 bg-slate-50 dark:bg-slate-900 flex justify-center">
-                    <canvas id="signaturePad" width="360" height="150" class="cursor-crosshair bg-white dark:bg-slate-800 rounded-xl"></canvas>
+                    <canvas id="signaturePad" width="360" height="150" class="w-full max-w-[360px] h-auto touch-none cursor-crosshair bg-white dark:bg-slate-800 rounded-xl"></canvas>
                 </div>
 
                 <div class="flex items-center justify-between">

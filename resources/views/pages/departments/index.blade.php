@@ -75,8 +75,8 @@
 </div>
 
 <!-- Add Department Modal -->
-<div id="addDeptModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#1a2234] rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-5 space-y-4 shadow-xl">
+<div id="addDeptModal" class="sheet-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="sheet bg-white dark:bg-[#1a2234] rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-5 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
             <h2 class="text-sm font-black text-slate-900 dark:text-white">Add Department</h2>
             <button onclick="document.getElementById('addDeptModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer">✕</button>
@@ -117,8 +117,8 @@
 </div>
 
 <!-- Edit Department Modal -->
-<div id="editDeptModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#1a2234] rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-5 space-y-4 shadow-xl">
+<div id="editDeptModal" class="sheet-backdrop hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="sheet bg-white dark:bg-[#1a2234] rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-5 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
             <h2 class="text-sm font-black text-slate-900 dark:text-white">Edit Department</h2>
             <button onclick="document.getElementById('editDeptModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer">✕</button>

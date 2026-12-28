@@ -274,8 +274,8 @@
             </div>
 
             <!-- MODAL 1: Edit / Custom Holiday Title Modal for a specific date -->
-            <div x-show="editModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-                <div class="bg-white dark:bg-[#152038] w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4" @click.outside="editModal = false">
+            <div x-show="editModal" class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+                <div class="sheet bg-white dark:bg-[#152038] w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4" @click.outside="editModal = false">
                     <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                         <div class="flex items-center gap-2">
                             <i class="ph ph-calendar-plus text-lg text-blue-600 dark:text-blue-400"></i>
@@ -334,8 +334,8 @@
             </div>
 
             <!-- MODAL 2: Add New Day Type Modal -->
-            <div x-show="addDayTypeModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-                <div class="bg-white dark:bg-[#152038] w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4" @click.outside="addDayTypeModal = false">
+            <div x-show="addDayTypeModal" class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+                <div class="sheet bg-white dark:bg-[#152038] w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4" @click.outside="addDayTypeModal = false">
                     <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                         <div class="flex items-center gap-2">
                             <i class="ph ph-plus-circle text-lg text-blue-600 dark:text-blue-400"></i>
@@ -381,8 +381,8 @@
             </div>
 
             <!-- MODAL 3: Edit Day Type Modal -->
-            <div x-show="editDayTypeModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-                <div class="bg-white dark:bg-[#152038] w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4" @click.outside="editDayTypeModal = false">
+            <div x-show="editDayTypeModal" class="sheet-backdrop fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+                <div class="sheet bg-white dark:bg-[#152038] w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4" @click.outside="editDayTypeModal = false">
                     <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                         <div class="flex items-center gap-2">
                             <i class="ph ph-pencil-simple text-lg text-blue-600 dark:text-blue-400"></i>

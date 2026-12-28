@@ -1029,3 +1029,55 @@ a.cursor-pointer:not([class*="no-press"]):active {
         font-size: 16px !important;
     }
 }
+
+/* Phones: pop-ups marked .sheet slide up from the bottom as a bottom sheet. */
+@media (max-width: 639px) {
+    .sheet-backdrop {
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 !important;
+    }
+    .sheet {
+        position: relative;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        max-height: 92dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        /* keeps content clear of the iPhone home indicator; the panel background fills it */
+        border-bottom: env(safe-area-inset-bottom, 0px) solid transparent !important;
+        animation: sheet-up 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .sheet-side {
+        border-bottom: env(safe-area-inset-bottom, 0px) solid transparent !important;
+    }
+    .sheet::before,
+    .sheet-side::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        width: 40px;
+        height: 4px;
+        margin-left: -20px;
+        border-radius: 9999px;
+        background: rgb(203 213 225 / 0.95);
+        z-index: 10;
+        pointer-events: none;
+    }
+    .dark .sheet::before,
+    .dark .sheet-side::before {
+        background: rgb(71 85 105);
+    }
+}
+
+@keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet { animation: none; }
+}

@@ -223,8 +223,8 @@
     </div>
 
     <!-- Modal: Log Overtime Claim -->
-    <div x-show="claimModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-        <div class="bg-white dark:bg-[#152038] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full p-6 space-y-4" @click.away="claimModal = false">
+    <div x-show="claimModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="sheet bg-white dark:bg-[#152038] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full p-6 space-y-4" @click.away="claimModal = false">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/80 text-amber-600 flex items-center justify-center">
@@ -300,8 +300,8 @@
     </div>
 
     <!-- Modal: Reject Overtime Claim -->
-    <div x-show="rejectModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-        <div class="bg-white dark:bg-[#152038] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4" @click.away="rejectModal = false">
+    <div x-show="rejectModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="sheet bg-white dark:bg-[#152038] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4" @click.away="rejectModal = false">
             <h3 class="text-base font-black text-rose-600">Reject Overtime Claim</h3>
             <p class="text-xs text-slate-500">Please provide a valid explanation for rejecting this overtime request.</p>
 

@@ -306,8 +306,8 @@
     </div>
 
     <!-- Apply for Loan Modal -->
-    <div x-show="applyModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200" @click.away="applyModal = false">
+    <div x-show="applyModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="sheet bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200" @click.away="applyModal = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
                     <i class="ph ph-plus-circle text-purple-600 text-xl"></i>
@@ -368,8 +368,8 @@
     </div>
 
     <!-- Configure Loan Type Modal -->
-    <div x-show="typeModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200" @click.away="typeModal = false">
+    <div x-show="typeModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="sheet bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200" @click.away="typeModal = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
                     <i class="ph ph-gear text-purple-600 text-xl"></i>
@@ -421,8 +421,8 @@
     </div>
 
     <!-- Record Extra Payment Modal -->
-    <div x-show="paymentModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200" @click.away="paymentModal = false">
+    <div x-show="paymentModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="sheet bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200" @click.away="paymentModal = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
                     <i class="ph ph-receipt text-purple-600 text-xl"></i>
@@ -468,8 +468,8 @@
     </div>
 
     <!-- Loan Repayment Ledger Modal -->
-    <div x-show="ledgerModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 border border-slate-200 max-h-[85vh] overflow-y-auto" @click.away="ledgerModal = false">
+    <div x-show="ledgerModal" x-cloak class="sheet-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="sheet bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 border border-slate-200 max-h-[85vh] overflow-y-auto" @click.away="ledgerModal = false">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
                     <i class="ph ph-receipt text-purple-600 text-xl"></i>
