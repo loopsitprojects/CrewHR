@@ -170,15 +170,40 @@ class AttendanceController extends Controller
         ];
     }
 
+    /**
+     * Sync results ("Synced N records…") are only shown to Super Admins.
+     */
+    private function isSuperAdmin(): bool
+    {
+        return in_array($this->getActiveRole(), ['Super Admin', 'Super (Admin)'], true);
+    }
+
     public function syncFromHub(Request $request)
+    {
+        $result = $this->runHubSync(
+            (int) $request->input('month', now()->month),
+            (int) $request->input('year', now()->year)
+        );
+
+        if (!$this->isSuperAdmin()) {
+            return back();
+        }
+
+        return back()->with($result['ok'] ? 'success' : 'error', $result['message']);
+    }
+
+    /**
+     * Pull a month of attendance from Attendance Hub.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    private function runHubSync(int $month, int $year): array
     {
         $token = env('ATTHUB_API_TOKEN');
         if (!$token) {
-            return back()->with('error', 'ATTHUB_API_TOKEN is not configured in .env on the server.');
+            return ['ok' => false, 'message' => 'ATTHUB_API_TOKEN is not configured in .env on the server.'];
         }
 
-        $month = (int) $request->input('month', now()->month);
-        $year = (int) $request->input('year', now()->year);
         $monthStr = sprintf('%04d-%02d', $year, $month);
         $baseUrl = rtrim(env('ATTHUB_API_URL', 'https://uat.loopsintegrated.co/atthub/api/attendance/summary'), '/');
 
@@ -192,7 +217,7 @@ class AttendanceController extends Controller
                 ->get($baseUrl, ['month' => $monthStr, 'page' => $page]);
 
             if (!$response->successful()) {
-                return back()->with('error', 'Attendance Hub sync failed: HTTP ' . $response->status());
+                return ['ok' => false, 'message' => 'Attendance Hub sync failed: HTTP ' . $response->status()];
             }
 
             $json = $response->json();
@@ -228,7 +253,7 @@ class AttendanceController extends Controller
             $page++;
         } while ($page <= $lastPage && !empty($employees));
 
-        return back()->with('success', "Synced {$totalProcessed} attendance records from Attendance Hub for {$monthStr}.");
+        return ['ok' => true, 'message' => "Synced {$totalProcessed} attendance records from Attendance Hub for {$monthStr}."];
     }
 
     private function pushEditToHub(Attendance $attendance, ?string $reason = null): void
@@ -268,7 +293,11 @@ class AttendanceController extends Controller
             if (!\Illuminate\Support\Facades\Cache::has($cacheKey)) {
                 \Illuminate\Support\Facades\Cache::put($cacheKey, true, 60);
                 try {
-                    $this->syncFromHub(new Request(['month' => $syncMonth, 'year' => $syncYear]));
+                    $result = $this->runHubSync($syncMonth, $syncYear);
+                    // Only on this page, and only for Super Admins.
+                    if ($this->isSuperAdmin()) {
+                        session()->now($result['ok'] ? 'success' : 'error', $result['message']);
+                    }
                 } catch (\Throwable $e) {
                     // Fail silently so page still loads if Attendance Hub is unreachable
                 }
