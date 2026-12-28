@@ -48,10 +48,13 @@ class SyncCrmEntitlements extends Command
 
         $recoveries = (array) $response->json('data.late_work_recoveries', []);
         $lieuLeaves = (array) $response->json('data.lieu_leaves', []);
+        $cancellations = (array) $response->json('data.cancelled', []);
 
         $activeRefs = [];
+        $cancelledCount = 0;
+        $usedRefs = [];
 
-        DB::transaction(function () use ($recoveries, $lieuLeaves, $from, $to, &$activeRefs) {
+        DB::transaction(function () use ($recoveries, $lieuLeaves, $cancellations, $from, $to, &$activeRefs, &$cancelledCount, &$usedRefs) {
             foreach ($lieuLeaves as $item) {
                 $ref = (string) ($item['reference_number'] ?? '');
                 if (!$ref) continue;
@@ -131,6 +134,28 @@ class SyncCrmEntitlements extends Command
                 );
             }
 
+            // Requests the CRM reports as deleted or un-approved. This covers claims from the
+            // webhook too, and shifts older than the sync window. A reference that is listed
+            // as active again was re-approved after the cancellation, so it is kept.
+            foreach ($cancellations as $item) {
+                $ref = (string) ($item['reference_number'] ?? '');
+                if (!$ref || in_array($ref, $activeRefs, true)) continue;
+
+                $claim = LieuLeaveClaim::where('external_reference_id', $ref)
+                    ->where('status', 'Approved')
+                    ->lockForUpdate()
+                    ->first();
+                if (!$claim) continue;
+
+                if ($claim->is_used) {
+                    $usedRefs[] = $ref;
+                    continue;
+                }
+
+                $this->cancelClaim($claim);
+                $cancelledCount++;
+            }
+
             // Cancel any previously synced CRM records in [from, to] that are no longer listed
             $toCancel = LieuLeaveClaim::where('external_source', 'crm_entitlements')
                 ->whereBetween('worked_date', [$from, $to])
@@ -140,15 +165,25 @@ class SyncCrmEntitlements extends Command
                 ->get();
 
             foreach ($toCancel as $stale) {
-                $leaveTypeCode = str_starts_with((string) $stale->claim_number, 'NSR-EXT-') ? 'NIGHT_SHIFT_RECOVERY' : 'LIEU';
-                $this->adjustBalance($stale->employee_id, Carbon::parse($stale->worked_date)->year, $leaveTypeCode, -(float) $stale->credit_days);
-                $stale->update(['status' => 'Cancelled']);
+                $this->cancelClaim($stale);
+                $cancelledCount++;
             }
         });
 
-        $this->info('CRM sync complete: ' . count($lieuLeaves) . ' lieu leave(s), ' . count($recoveries) . ' late work recovery(ies).');
+        $this->info('CRM sync complete: ' . count($lieuLeaves) . ' lieu leave(s), ' . count($recoveries) . ' late work recovery(ies), ' . $cancelledCount . ' cancelled.');
+
+        foreach (array_unique($usedRefs) as $ref) {
+            $this->warn("CRM cancelled {$ref}, but the employee has already used it; left for HR to review.");
+        }
 
         return self::SUCCESS;
+    }
+
+    protected function cancelClaim(LieuLeaveClaim $claim): void
+    {
+        $leaveTypeCode = str_starts_with((string) $claim->claim_number, 'NSR-EXT-') ? 'NIGHT_SHIFT_RECOVERY' : 'LIEU';
+        $this->adjustBalance($claim->employee_id, Carbon::parse($claim->worked_date)->year, $leaveTypeCode, -(float) $claim->credit_days);
+        $claim->update(['status' => 'Cancelled']);
     }
 
     protected function resolveEmployee(array $empData): ?Employee
@@ -202,7 +237,8 @@ class SyncCrmEntitlements extends Command
         $existing = LieuLeaveClaim::where('external_reference_id', $ref)->lockForUpdate()->first();
 
         if ($existing) {
-            $oldDays = (float) $existing->credit_days;
+            // A cancelled claim had its days taken off the balance, so a re-approval adds them all back.
+            $oldDays = $existing->status === 'Cancelled' ? 0.0 : (float) $existing->credit_days;
             $diff = $creditDays - $oldDays;
 
             $existing->update([
