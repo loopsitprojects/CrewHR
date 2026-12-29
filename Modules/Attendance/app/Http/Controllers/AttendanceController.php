@@ -201,7 +201,7 @@ class AttendanceController extends Controller
     {
         $token = env('ATTHUB_API_TOKEN');
         if (!$token) {
-            return ['ok' => false, 'message' => 'ATTHUB_API_TOKEN is not configured in .env on the server.'];
+            return ['ok' => false, 'message' => 'Sync Now can\'t reach Attendance Hub: ATTHUB_API_TOKEN is missing from the server\'s .env. Attendance sent by the webhook still arrives.'];
         }
 
         $monthStr = sprintf('%04d-%02d', $year, $month);

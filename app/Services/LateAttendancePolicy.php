@@ -105,6 +105,7 @@ class LateAttendancePolicy
         return LeaveRequest::with('leaveType')
             ->where('employee_id', $employeeId)
             ->where('status', 'Approved')
+            ->whereNull('late_mark_deduction_id') // short leave taken *as* a late-mark deduction is no excuse
             ->whereDate('start_date', '<=', $date)
             ->whereDate('end_date', '>=', $date)
             ->whereHas('leaveType', fn ($q) => $q->whereIn('code', $codes))

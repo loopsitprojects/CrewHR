@@ -14,12 +14,6 @@
         </button>
     </div>
 
-    @if(session('success'))
-        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">{{ session('success') }}</div>
-    @endif
-    @if(session('error'))
-        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">{{ session('error') }}</div>
-    @endif
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3">
         @forelse($departments as $dept)

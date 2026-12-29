@@ -12,3 +12,5 @@ Schedule::command('lieu:expire-claims')->daily();
 Schedule::command('crm:sync-entitlements')->everyMinute()->withoutOverlapping();
 // Picks up short/duty leave and concessions approved after the day was marked.
 Schedule::command('attendance:apply-late-policy')->hourly()->withoutOverlapping();
+// Month-end late marks: drafts for HR to review on the 1st (nothing is applied automatically).
+Schedule::command('attendance:count-late-marks')->monthlyOn(1, '03:00');

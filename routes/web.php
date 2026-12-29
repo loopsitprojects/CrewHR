@@ -68,6 +68,14 @@ Route::get('/my-usage-records', [MyUsageRecordsController::class, 'index'])->nam
 Route::resource('employees', EmployeeController::class)->names('employee');
 
 // Departments Submodule
+// Late Attendance policy: month-end late marks and deductions (HR review)
+Route::get('/late-marks', [\App\Http\Controllers\LateMarksController::class, 'index'])->name('late_marks.index');
+Route::post('/late-marks/calculate', [\App\Http\Controllers\LateMarksController::class, 'calculate'])->name('late_marks.calculate');
+Route::post('/late-marks/apply-all', [\App\Http\Controllers\LateMarksController::class, 'applyAll'])->name('late_marks.apply_all');
+Route::post('/late-marks/effective-date', [\App\Http\Controllers\LateMarksController::class, 'saveEffectiveDate'])->name('late_marks.effective_date');
+Route::put('/late-marks/{deduction}', [\App\Http\Controllers\LateMarksController::class, 'update'])->name('late_marks.update');
+Route::post('/late-marks/{deduction}/apply', [\App\Http\Controllers\LateMarksController::class, 'apply'])->name('late_marks.apply');
+
 Route::get('/departments', [\App\Http\Controllers\DepartmentController::class, 'index'])->name('departments.index');
 Route::post('/departments', [\App\Http\Controllers\DepartmentController::class, 'store'])->name('departments.store');
 Route::put('/departments/{id}', [\App\Http\Controllers\DepartmentController::class, 'update'])->name('departments.update');

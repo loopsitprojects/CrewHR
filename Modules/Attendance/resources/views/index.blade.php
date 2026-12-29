@@ -89,15 +89,7 @@
 
     <!-- Alert Banners -->
 
-    @if(session('error'))
-        <div class="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-2xl flex items-center justify-between text-xs font-extrabold shadow-sm">
-            <div class="flex items-center gap-2">
-                <i class="ph ph-warning-circle text-rose-600 text-lg"></i>
-                <span>{{ session('error') }}</span>
-            </div>
-            <button onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700"><i class="ph ph-x text-base"></i></button>
-        </div>
-    @endif
+    {{-- Success and error messages come from the main layout's banner. --}}
 
     @if(session('info'))
         <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-2xl flex items-center justify-between text-xs font-extrabold shadow-sm">
@@ -146,6 +138,14 @@
                     class="px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all flex items-center gap-2 border-b-2 {{ $tab === 'import' ? 'border-blue-600 text-blue-600 dark:text-blue-400 bg-white dark:bg-[#111927] font-black' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}">
                     <i class="ph ph-upload-simple text-base"></i>
                     <span>Biometric Import</span>
+                </a>
+            @endif
+
+            @if(is_late_policy_enabled() && in_array($role, ['Super Admin', 'Super (Admin)', 'HR Admin', 'HR Manager', 'HR Lead'], true))
+                <a href="{{ route('late_marks.index') }}"
+                    class="px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all flex items-center gap-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+                    <i class="ph ph-alarm text-base"></i>
+                    <span>Late Marks</span>
                 </a>
             @endif
         </div>
