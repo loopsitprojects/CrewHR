@@ -209,3 +209,91 @@ test('HR can review, adjust and apply on the page; employees cannot open it', fu
     expect($row->fresh()->status)->toBe('applied')
         ->and(LeaveRequest::where('late_mark_deduction_id', $row->id)->count())->toBe(2);
 });
+
+test('with auto-deduct on, a finished month is applied without HR', function () {
+    ($this->mark)(9);
+    Setting::set('late_policy_auto_deduct', '1');
+
+    $this->artisan('attendance:count-late-marks')->assertSuccessful(); // counts Dec (finished) and Jan
+
+    $row = LateMarkDeduction::where(['employee_id' => $this->emp->id, 'year' => 2026, 'month' => 12])->first();
+    expect($row->status)->toBe('applied')->and($row->applied_by)->toBeNull()
+        ->and(LeaveRequest::where('late_mark_deduction_id', $row->id)->count())->toBe(3);
+});
+
+test('auto-deduct leaves alone: a switched-off setting, the month in progress and the record-only month', function () {
+    ($this->mark)(9);
+    $this->service->generate(2026, 12);
+    expect($this->service->autoApply(2026, 12))->toBe(0); // switch off
+
+    Setting::set('late_policy_auto_deduct', '1');
+    expect($this->service->autoApply(2027, 1))->toBe(0); // January isn't over
+
+    Setting::set('late_policy_effective_date', '2026-12-01');
+    LateMarkDeduction::query()->update(['record_only' => true]);
+    expect($this->service->autoApply(2026, 12))->toBe(0)
+        ->and(LateMarkDeduction::first()->status)->toBe('draft');
+});
+
+test('reverting gives the leave back, and auto-deduct does not apply it again', function () {
+    ($this->mark)(9);
+    Setting::set('late_policy_auto_deduct', '1');
+    $this->service->generate(2026, 12);
+    $this->service->autoApply(2026, 12);
+    $row = LateMarkDeduction::first();
+    $casualUsed = fn () => (float) EmployeeLeaveBalance::where(['employee_id' => $this->emp->id, 'leave_type_id' => $this->casual->id, 'year' => 2026])->value('used');
+    expect($casualUsed())->toBe(1.0);
+
+    $this->service->revert($row->fresh(), $this->user->id);
+
+    expect($row->fresh()->status)->toBe('reverted')
+        ->and(LeaveRequest::where('late_mark_deduction_id', $row->id)->count())->toBe(0)
+        ->and($casualUsed())->toBe(0.0);
+
+    $this->artisan('attendance:count-late-marks')->assertSuccessful();
+    expect($row->fresh()->status)->toBe('reverted');
+
+    // A person can still apply it again by hand
+    $this->service->apply($row->fresh(), $this->user->id);
+    expect($row->fresh()->status)->toBe('applied')->and($casualUsed())->toBe(1.0);
+});
+
+test('only a Super Admin can revert', function () {
+    ($this->mark)(9);
+    $this->service->generate(2026, 12);
+    $row = LateMarkDeduction::first();
+    $this->service->apply($row, $this->user->id);
+
+    $this->actingAs($this->user)->withSession(['current_role' => 'HR Lead'])
+        ->post(route('late_marks.revert', $row))->assertForbidden();
+    expect($row->fresh()->status)->toBe('applied');
+
+    $this->actingAs($this->user)->withSession(['current_role' => 'Super (Admin)'])
+        ->post(route('late_marks.revert_all', ['year' => 2026, 'month' => 12]))->assertRedirect();
+    expect($row->fresh()->status)->toBe('reverted');
+});
+
+test('the employee is notified when a deduction is applied and when it is reverted', function () {
+    ($this->mark)(9);
+    $this->service->generate(2026, 12);
+    $row = LateMarkDeduction::first();
+
+    $this->service->apply($row, $this->user->id);
+    $note = \App\Models\HrNotification::where('user_id', $this->emp->user_id)->latest('id')->first();
+    expect($note->title)->toBe('Late attendance deduction for December 2026')
+        ->and($note->message)->toContain('9 late mark(s)')->toContain('2 short leaves')->toContain('1 day(s) casual leave');
+
+    $this->service->revert($row->fresh(), $this->user->id);
+    expect(\App\Models\HrNotification::where('user_id', $this->emp->user_id)->latest('id')->first()->title)
+        ->toBe('Late attendance deduction reverted for December 2026');
+});
+
+test('only a Super Admin can switch automatic deduction on', function () {
+    $this->actingAs($this->user)->withSession(['current_role' => 'HR Lead'])
+        ->postJson(route('settings.module.toggle'), ['module' => 'late_auto_deduct', 'enabled' => true])->assertForbidden();
+    expect(Setting::isLateAutoDeductEnabled())->toBeFalse();
+
+    $this->actingAs($this->user)->withSession(['current_role' => 'Super (Admin)'])
+        ->postJson(route('settings.module.toggle'), ['module' => 'late_auto_deduct', 'enabled' => true])->assertOk();
+    expect(Setting::isLateAutoDeductEnabled())->toBeTrue();
+});

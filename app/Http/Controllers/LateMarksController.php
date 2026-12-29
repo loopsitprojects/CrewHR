@@ -22,6 +22,11 @@ class LateMarksController extends Controller
     {
     }
 
+    private function isSuperAdmin(): bool
+    {
+        return in_array(session('current_role', auth()->user()?->employee?->system_role ?? 'Employee'), ['Super Admin', 'Super (Admin)'], true);
+    }
+
     private function authorizeHr(): void
     {
         $role = session('current_role', auth()->user()?->employee?->system_role ?? 'Employee');
@@ -55,6 +60,8 @@ class LateMarksController extends Controller
             'periodStatus' => LateMarkDeductionService::periodStatus($year, $month),
             'effectiveDate' => LateMarkDeductionService::effectiveDate(),
             'policyEnabled' => LateAttendancePolicy::enabled(),
+            'autoDeduct' => Setting::isLateAutoDeductEnabled(),
+            'isSuperAdmin' => $this->isSuperAdmin(),
         ]);
     }
 
@@ -72,9 +79,12 @@ class LateMarksController extends Controller
         }
 
         $n = $this->service->generate($year, $month);
+        $applied = $this->service->autoApply($year, $month);
 
-        return redirect()->route('late_marks.index', compact('year', 'month'))
-            ->with('success', "Late marks counted for " . Carbon::create($year, $month, 1)->format('F Y') . ": {$n} employee(s) to review.");
+        $message = 'Late marks counted for ' . Carbon::create($year, $month, 1)->format('F Y') . ": {$n} employee(s)";
+        $message .= $applied ? ", {$applied} deduction(s) applied automatically." : '.';
+
+        return redirect()->route('late_marks.index', compact('year', 'month'))->with('success', $message);
     }
 
     public function update(Request $request, LateMarkDeduction $deduction)
@@ -125,6 +135,31 @@ class LateMarksController extends Controller
         }
 
         return back()->with('success', "Applied {$applied} deduction(s).");
+    }
+
+    public function revert(LateMarkDeduction $deduction)
+    {
+        abort_unless($this->isSuperAdmin(), 403, 'Only a Super Admin can revert a deduction.');
+        try {
+            $this->service->revert($deduction, auth()->id());
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'Deduction reverted for ' . ($deduction->employee?->user?->name ?? 'the employee') . ': the leave was removed and the days returned.');
+    }
+
+    public function revertAll(Request $request)
+    {
+        abort_unless($this->isSuperAdmin(), 403, 'Only a Super Admin can revert deductions.');
+        [$year, $month] = $this->period($request);
+
+        $rows = LateMarkDeduction::where(['year' => $year, 'month' => $month, 'status' => 'applied'])->get();
+        foreach ($rows as $row) {
+            $this->service->revert($row, auth()->id());
+        }
+
+        return back()->with('success', "Reverted {$rows->count()} deduction(s) for " . Carbon::create($year, $month, 1)->format('F Y') . '.');
     }
 
     public function saveEffectiveDate(Request $request)

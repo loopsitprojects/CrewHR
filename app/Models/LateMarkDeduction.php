@@ -17,6 +17,7 @@ class LateMarkDeduction extends Model
         'casual_days' => 'float',
         'no_pay_days' => 'float',
         'applied_at' => 'datetime',
+        'reverted_at' => 'datetime',
     ];
 
     public function employee()
@@ -37,5 +38,10 @@ class LateMarkDeduction extends Model
     public function isApplied(): bool
     {
         return $this->status === 'applied';
+    }
+
+    public function isReverted(): bool
+    {
+        return $this->status === 'reverted';
     }
 }

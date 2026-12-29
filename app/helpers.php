@@ -95,3 +95,13 @@ if (!function_exists('is_late_policy_enabled')) {
         return Setting::isLatePolicyEnabled();
     }
 }
+
+if (!function_exists('is_late_auto_deduct_enabled')) {
+    /**
+     * Whether month-end late-mark deductions are applied automatically.
+     */
+    function is_late_auto_deduct_enabled(): bool
+    {
+        return Setting::isLateAutoDeductEnabled();
+    }
+}

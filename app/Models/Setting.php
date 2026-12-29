@@ -145,6 +145,12 @@ class Setting extends Model
         return filter_var(static::get('late_policy_enabled', '0'), FILTER_VALIDATE_BOOLEAN);
     }
 
+    public static function isLateAutoDeductEnabled(): bool
+    {
+        // Apply month-end late-mark deductions without HR pressing Apply. Off until a Super Admin switches it on.
+        return filter_var(static::get('late_policy_auto_deduct', '0'), FILTER_VALIDATE_BOOLEAN);
+    }
+
     public static function isGoogleLoginEnabled(): bool
     {
         // Off unless a Super Admin switches it on.

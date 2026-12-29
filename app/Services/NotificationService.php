@@ -289,4 +289,66 @@ class NotificationService
             ]);
         }
     }
+
+    /**
+     * Tell an employee that a late-mark deduction was taken from their leave, with the breakdown.
+     */
+    public static function notifyLateMarkDeductionApplied(\App\Models\LateMarkDeduction $row): void
+    {
+        $userId = $row->employee?->user_id;
+        if (!$userId) {
+            return;
+        }
+        $period = \Carbon\Carbon::create($row->year, $row->month, 1)->format('F Y');
+        $fmt = fn ($n) => rtrim(rtrim(number_format((float) $n, 2), '0'), '.');
+
+        $parts = [];
+        if ($row->short_leaves) {
+            $parts[] = $row->short_leaves . ' short leave' . ($row->short_leaves > 1 ? 's' : '');
+        }
+        if ($row->casual_days > 0) {
+            $parts[] = $fmt($row->casual_days) . ' day(s) casual leave';
+        }
+        if ($row->no_pay_days > 0) {
+            $parts[] = $fmt($row->no_pay_days) . ' day(s) no-pay';
+        }
+
+        $marks = "{$row->totalMarks()} late mark(s)";
+        if ($row->missed_clockins) {
+            $marks .= " (including {$row->missed_clockins} day(s) with no clock-in)";
+        }
+        if ($row->half_days) {
+            $marks .= " and {$row->half_days} arrival(s) after 10:30";
+        }
+
+        HrNotification::create([
+            'user_id' => $userId,
+            'type' => 'late_mark_deduction',
+            'title' => "Late attendance deduction for {$period}",
+            'message' => "You had {$marks} in {$period}. Deducted: " . ($parts ? implode(', ', $parts) : 'nothing') . '. Please contact HR if something looks wrong.',
+            'link' => route('my-usage-records.index'),
+            'is_read' => false,
+        ]);
+    }
+
+    /**
+     * Tell an employee that a late-mark deduction was reverted and the leave given back.
+     */
+    public static function notifyLateMarkDeductionReverted(\App\Models\LateMarkDeduction $row): void
+    {
+        $userId = $row->employee?->user_id;
+        if (!$userId) {
+            return;
+        }
+        $period = \Carbon\Carbon::create($row->year, $row->month, 1)->format('F Y');
+
+        HrNotification::create([
+            'user_id' => $userId,
+            'type' => 'late_mark_deduction_reverted',
+            'title' => "Late attendance deduction reverted for {$period}",
+            'message' => "The late attendance deduction for {$period} was reverted. The leave it took has been returned to your balance.",
+            'link' => route('my-usage-records.index'),
+            'is_read' => false,
+        ]);
+    }
 }

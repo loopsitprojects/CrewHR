@@ -194,7 +194,7 @@ class LateMarkDeductionService
             $counts = array_intersect_key($calc, array_flip(['late_marks', 'missed_clockins', 'half_days', 'details']));
             $row->fill($row->adjusted ? $counts : $calc);
             $row->record_only = $recordOnly;
-            $row->status = 'draft';
+            $row->status = $row->isReverted() ? 'reverted' : 'draft'; // a reverted month waits for a person
             $row->save();
             $touched++;
         }
@@ -262,8 +262,74 @@ class LateMarkDeductionService
                 $make('NO_PAY', $row->no_pay_days);
             }
 
-            $row->forceFill(['status' => 'applied', 'applied_at' => now(), 'applied_by' => $userId])->save();
+            $row->forceFill([
+                'status' => 'applied', 'applied_at' => now(), 'applied_by' => $userId,
+                'reverted_at' => null, 'reverted_by' => null,
+            ])->save();
         });
+
+        NotificationService::notifyLateMarkDeductionApplied($row);
+    }
+
+    /**
+     * Take an applied deduction back: remove the leave it recorded and return the days
+     * to the balances. The row stays as "reverted", so automatic deduction won't apply
+     * it again; a person can still apply it later.
+     */
+    public function revert(LateMarkDeduction $row, ?int $userId): void
+    {
+        if (!$row->isApplied()) {
+            throw new RuntimeException('Only an applied deduction can be reverted.');
+        }
+
+        DB::transaction(function () use ($row, $userId) {
+            foreach (LeaveRequest::with('leaveType')->where('late_mark_deduction_id', $row->id)->get() as $leave) {
+                $code = strtoupper((string) $leave->leaveType?->code);
+                if ($code !== 'SHORT' && (float) $leave->duration > 0) {
+                    $balance = EmployeeLeaveBalance::where([
+                        'employee_id' => $row->employee_id, 'leave_type_id' => $leave->leave_type_id, 'year' => $row->year,
+                    ])->first();
+                    if ($balance) {
+                        $balance->used = max(0, (float) $balance->used - (float) $leave->duration);
+                        $balance->save();
+                    }
+                }
+                $leave->delete();
+            }
+
+            $row->forceFill([
+                'status' => 'reverted', 'applied_at' => null, 'applied_by' => null,
+                'reverted_at' => now(), 'reverted_by' => $userId,
+            ])->save();
+        });
+
+        NotificationService::notifyLateMarkDeductionReverted($row);
+    }
+
+    /**
+     * Automatic deduction: once a month is over (and past the record-only first month),
+     * apply every draft. Reverted rows are left for a person to decide.
+     *
+     * @return int how many were applied
+     */
+    public function autoApply(int $year, int $month): int
+    {
+        if (!Setting::isLateAutoDeductEnabled() || !LateAttendancePolicy::enabled()) {
+            return 0;
+        }
+        $monthEnd = Carbon::create($year, $month, 1)->endOfMonth();
+        if ($monthEnd->gte(Carbon::today()) || static::periodStatus($year, $month) !== 'deductions') {
+            return 0;
+        }
+
+        $applied = 0;
+        $rows = LateMarkDeduction::where(['year' => $year, 'month' => $month, 'status' => 'draft', 'record_only' => false])->get();
+        foreach ($rows as $row) {
+            $this->apply($row, null);
+            $applied++;
+        }
+
+        return $applied;
     }
 
     private function shortQuota(): int

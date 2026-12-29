@@ -6,6 +6,7 @@
     $monthLabel = \Carbon\Carbon::create($year, $month, 1)->format('F Y');
     $drafts = $rows->where('status', 'draft');
     $canApplyAll = $periodStatus === 'deductions' && $drafts->count() > 0;
+    $appliedRows = $rows->where('status', 'applied');
     $fmt = fn ($n) => rtrim(rtrim(number_format((float) $n, 2), '0'), '.');
     $dayList = fn (array $dates) => collect($dates)->map(fn ($d) => \Carbon\Carbon::parse($d)->format('j M'))->implode(', ');
     $reviewPayload = fn ($row) => \Illuminate\Support\Js::from([
@@ -51,6 +52,19 @@
             The Late Attendance policy is switched off, so days aren't being marked by its rules. A Super Admin can switch it on in Settings &rarr; System &rarr; Feature Switches.
         </div>
     @endif
+
+    <div class="p-3 rounded-xl border text-xs font-bold flex items-start gap-2 {{ $autoDeduct ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300' : 'bg-slate-50 dark:bg-[#111927] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300' }}">
+        <i class="ph {{ $autoDeduct ? 'ph-lightning' : 'ph-hand-pointing' }} text-base shrink-0"></i>
+        <span>
+            @if($autoDeduct)
+                Automatic deduction is on: late marks are counted every night, and when a month ends its deductions are taken from leave automatically.
+                @if($isSuperAdmin) You can revert any of them below. @else A Super Admin can revert them. @endif
+            @else
+                Late marks are counted every night. Deductions wait for HR to press Apply.
+                @if($isSuperAdmin) Automatic deduction can be switched on in Settings &rarr; System &rarr; Feature Switches. @endif
+            @endif
+        </span>
+    </div>
 
     <div class="bg-white dark:bg-[#1a2234] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <form method="POST" action="{{ route('late_marks.effective_date') }}" class="flex flex-wrap items-center gap-2">
@@ -102,6 +116,15 @@
                     </button>
                 </form>
             @endif
+            @if($isSuperAdmin && $appliedRows->count() > 0)
+                <form method="POST" action="{{ route('late_marks.revert_all', ['year' => $year, 'month' => $month]) }}" class="flex-1 sm:flex-none"
+                      onsubmit="return confirm('Revert all {{ $appliedRows->count() }} applied deduction(s) for {{ $monthLabel }}? The leave they recorded is removed and the days go back to the balances.')">
+                    @csrf
+                    <button class="w-full px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1.5">
+                        <i class="ph ph-arrow-counter-clockwise"></i> Revert all ({{ $appliedRows->count() }})
+                    </button>
+                </form>
+            @endif
         </div>
     </div>
 
@@ -129,7 +152,9 @@
                                 </div>
                             </div>
                             @if($row->isApplied())
-                                <span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 font-black text-[10px]">Applied</span>
+                                <span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 font-black text-[10px]">{{ $row->applied_by ? 'Applied' : 'Auto-applied' }}</span>
+                            @elseif($row->isReverted())
+                                <span class="shrink-0 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 font-black text-[10px]">Reverted</span>
                             @elseif($row->record_only)
                                 <span class="shrink-0 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 font-black text-[10px]">Record only</span>
                             @else
@@ -155,6 +180,12 @@
                                     </form>
                                 @endunless
                             </div>
+                        @elseif($isSuperAdmin)
+                            <form method="POST" action="{{ route('late_marks.revert', $row) }}"
+                                  onsubmit="return confirm('Revert this deduction? The leave it recorded is removed and the days go back to the balances.')">
+                                @csrf
+                                <button class="w-full px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer">Revert</button>
+                            </form>
                         @endif
                     </li>
                 @endforeach
@@ -197,8 +228,11 @@
                                 <td class="text-center px-2 py-3 font-bold {{ $row->no_pay_days > 0 ? 'text-rose-600' : '' }}">{{ $fmt($row->no_pay_days) }}</td>
                                 <td class="px-2 py-3">
                                     @if($row->isApplied())
-                                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 font-black text-[10px]">Applied</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 font-black text-[10px]">{{ $row->applied_by ? 'Applied' : 'Auto-applied' }}</span>
                                         <div class="text-[10px] text-slate-400 mt-0.5">{{ $row->applied_at?->format('j M') }}</div>
+                                    @elseif($row->isReverted())
+                                        <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 font-black text-[10px]">Reverted</span>
+                                        <div class="text-[10px] text-slate-400 mt-0.5">{{ $row->reverted_at?->format('j M') }}</div>
                                     @elseif($row->record_only)
                                         <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 font-black text-[10px]">Record only</span>
                                     @else
@@ -217,6 +251,12 @@
                                                 <button class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer">Apply</button>
                                             </form>
                                         @endunless
+                                    @elseif($isSuperAdmin)
+                                        <form method="POST" action="{{ route('late_marks.revert', $row) }}" class="inline"
+                                              onsubmit="return confirm('Revert this deduction? The leave it recorded is removed and the days go back to the balances.')">
+                                            @csrf
+                                            <button class="px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[11px] font-bold cursor-pointer">Revert</button>
+                                        </form>
                                     @endif
                                 </td>
                             </tr>

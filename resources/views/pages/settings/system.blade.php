@@ -83,6 +83,14 @@
                 'color' => 'amber',
                 'enabled' => is_late_policy_enabled(),
             ],
+            [
+                'key' => 'late_auto_deduct',
+                'name' => 'Automatic late-mark deductions',
+                'desc' => 'When a month ends, take its late-mark deductions from short, casual and no-pay leave without HR pressing Apply. A Super Admin can revert any of them on the Late Marks page. When off, HR applies each month by hand.',
+                'icon' => 'ph-lightning',
+                'color' => 'rose',
+                'enabled' => is_late_auto_deduct_enabled(),
+            ],
         ];
     @endphp
 
