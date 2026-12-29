@@ -78,25 +78,34 @@ class AttendanceWebhookController extends Controller
             }
 
             $status = $this->determineStatus($dateStr, $row, $clockIn, $shiftSettings);
+            [$status, $policyResult] = app(\App\Services\LateAttendancePolicy::class)
+                ->apply((int) $employee->id, $dateStr, $clockIn, $status);
             $hours = $this->calculateHours($dateStr, $clockIn, $clockOut, $shiftSettings);
+
+            $values = [
+                'clock_in' => $clockIn,
+                'clock_out' => $clockOut,
+                'clock_in_2' => $clockIn2,
+                'clock_out_2' => $clockOut2,
+                'total_hours' => $hours['total_hours'],
+                'regular_hours' => $hours['regular_hours'],
+                'early_ot_hours' => $hours['early_ot_hours'],
+                'late_ot_hours' => $hours['late_ot_hours'],
+                'total_ot_hours' => $hours['total_ot_hours'],
+            ];
+            // A status HR set by hand stays; only the times are refreshed.
+            $manual = Attendance::where('employee_id', $employee->id)->whereDate('date', $dateStr)->value('status_manual');
+            if (!$manual) {
+                $values['status'] = $status;
+                $values['late_policy_result'] = $policyResult;
+            }
 
             Attendance::updateOrCreate(
                 [
                     'employee_id' => $employee->id,
                     'date' => $dateStr,
                 ],
-                [
-                    'clock_in' => $clockIn,
-                    'clock_out' => $clockOut,
-                    'clock_in_2' => $clockIn2,
-                    'clock_out_2' => $clockOut2,
-                    'total_hours' => $hours['total_hours'],
-                    'regular_hours' => $hours['regular_hours'],
-                    'early_ot_hours' => $hours['early_ot_hours'],
-                    'late_ot_hours' => $hours['late_ot_hours'],
-                    'total_ot_hours' => $hours['total_ot_hours'],
-                    'status' => $status,
-                ]
+                $values
             );
 
             $processed++;

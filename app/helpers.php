@@ -85,3 +85,13 @@ if (!function_exists('is_settings_module_enabled')) {
         return Setting::isSettingsModuleEnabled($module);
     }
 }
+
+if (!function_exists('is_late_policy_enabled')) {
+    /**
+     * Whether the Late Attendance policy rules are switched on.
+     */
+    function is_late_policy_enabled(): bool
+    {
+        return Setting::isLatePolicyEnabled();
+    }
+}

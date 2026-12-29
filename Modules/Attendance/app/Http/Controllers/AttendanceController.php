@@ -629,6 +629,8 @@ class AttendanceController extends Controller
             } else {
                 $attendance->status = 'Present';
             }
+            [$attendance->status, $attendance->late_policy_result] = app(\App\Services\LateAttendancePolicy::class)
+                ->apply($activeEmp->id, $today, $now, $attendance->status);
             $attendance->save();
 
             session(['clocked_in' => true]);
@@ -672,7 +674,7 @@ class AttendanceController extends Controller
             $attendance->total_ot_hours = $totalOtHours;
             $attendance->regular_hours = $regularHours;
 
-            if ($totalHours < 4.5 && $attendance->status !== 'Late' && !$threshold['is_concession']) {
+            if ($totalHours < 4.5 && $attendance->status !== 'Late' && !$threshold['is_concession'] && !$attendance->status_manual) {
                 $attendance->status = 'Half Day';
             }
 
@@ -781,6 +783,8 @@ class AttendanceController extends Controller
             $computedStatus = $threshold['full_day_off'] ? 'On Leave' : 'Absent';
         }
 
+        [$computedStatus, $policyResult] = app(\App\Services\LateAttendancePolicy::class)
+            ->apply((int) $request->employee_id, $dateStr, $clockInDt, $computedStatus);
         $finalStatus = $request->status ?: $computedStatus;
 
         $attendance = Attendance::where('employee_id', $request->employee_id)
@@ -798,6 +802,8 @@ class AttendanceController extends Controller
             'clock_in' => $clockInDt,
             'clock_out' => $clockOutDt,
             'status' => $finalStatus,
+            'status_manual' => (bool) $request->status,
+            'late_policy_result' => $request->status ? null : $policyResult,
             'total_hours' => $totalHours,
             'regular_hours' => $regularHours,
             'early_ot_hours' => $earlyOtHours,
@@ -873,12 +879,16 @@ class AttendanceController extends Controller
             $computedStatus = $threshold['full_day_off'] ? 'On Leave' : 'Absent';
         }
 
+        [$computedStatus, $policyResult] = app(\App\Services\LateAttendancePolicy::class)
+            ->apply((int) ($request->employee_id ?: $attendance->employee_id), $dateStr, $clockInDt, $computedStatus);
         $finalStatus = $request->status ?: $computedStatus;
 
         $attendance->update([
             'clock_in' => $clockInDt,
             'clock_out' => $clockOutDt,
             'status' => $finalStatus,
+            'status_manual' => (bool) $request->status,
+            'late_policy_result' => $request->status ? null : $policyResult,
             'total_hours' => $totalHours,
             'regular_hours' => $regularHours,
             'early_ot_hours' => $earlyOtHours,
@@ -1501,6 +1511,8 @@ class AttendanceController extends Controller
                     $computedStatus = $threshold['full_day_off'] ? 'On Leave' : 'Absent';
                 }
 
+                [$computedStatus, $policyResult] = app(\App\Services\LateAttendancePolicy::class)
+                    ->apply((int) $empId, $dateKey, $clockInDt, $computedStatus);
                 $finalStatus = !empty($data['status']) ? $data['status'] : $computedStatus;
 
                 $attendance = Attendance::where('employee_id', $empId)
@@ -1520,6 +1532,7 @@ class AttendanceController extends Controller
                     'clock_in' => $clockInDt,
                     'clock_out' => $clockOutDt,
                     'status' => $finalStatus,
+                    'late_policy_result' => !empty($data['status']) ? null : $policyResult,
                     'total_hours' => $totalHours,
                     'regular_hours' => $regularHours,
                     'early_ot_hours' => $earlyOtHours,

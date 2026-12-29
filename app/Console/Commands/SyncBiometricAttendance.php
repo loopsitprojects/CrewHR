@@ -126,23 +126,32 @@ class SyncBiometricAttendance extends Command
 
             $dateStr = $entry['date'];
             $status = $this->determineStatus($dateStr, $clockIn, $shiftSettings);
+            [$status, $policyResult] = app(\App\Services\LateAttendancePolicy::class)
+                ->apply((int) $entry['employee_id'], $dateStr, $clockIn, $status);
             $hours = $this->calculateHours($dateStr, $clockIn, $clockOut, $shiftSettings);
+
+            $values = [
+                'clock_in' => $clockIn,
+                'clock_out' => $clockOut,
+                'total_hours' => $hours['total_hours'],
+                'regular_hours' => $hours['regular_hours'],
+                'early_ot_hours' => $hours['early_ot_hours'],
+                'late_ot_hours' => $hours['late_ot_hours'],
+                'total_ot_hours' => $hours['total_ot_hours'],
+            ];
+            // A status HR set by hand stays; only the times are refreshed.
+            $manual = Attendance::where('employee_id', $entry['employee_id'])->whereDate('date', $dateStr)->value('status_manual');
+            if (!$manual) {
+                $values['status'] = $status;
+                $values['late_policy_result'] = $policyResult;
+            }
 
             Attendance::updateOrCreate(
                 [
                     'employee_id' => $entry['employee_id'],
                     'date' => $dateStr,
                 ],
-                [
-                    'clock_in' => $clockIn,
-                    'clock_out' => $clockOut,
-                    'total_hours' => $hours['total_hours'],
-                    'regular_hours' => $hours['regular_hours'],
-                    'early_ot_hours' => $hours['early_ot_hours'],
-                    'late_ot_hours' => $hours['late_ot_hours'],
-                    'total_ot_hours' => $hours['total_ot_hours'],
-                    'status' => $status,
-                ]
+                $values
             );
 
             $upserted++;

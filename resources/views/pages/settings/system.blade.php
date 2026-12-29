@@ -75,6 +75,14 @@
                 'color' => 'orange',
                 'enabled' => is_performance_enabled(),
             ],
+            [
+                'key' => 'late_policy',
+                'name' => 'Late Attendance policy',
+                'desc' => 'Mark days by the first fingerprint: on time by 9:30, a late mark until 10:30, a half day after. Approved short leave, duty leave and night-shift concessions cancel the late mark. When off, the old late rules apply.',
+                'icon' => 'ph-alarm',
+                'color' => 'amber',
+                'enabled' => is_late_policy_enabled(),
+            ],
         ];
     @endphp
 

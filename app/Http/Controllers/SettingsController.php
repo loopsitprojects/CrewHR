@@ -590,7 +590,7 @@ class SettingsController extends Controller
     {
         $this->authorizeAdminOrHr();
         $module = $request->input('module');
-        $valid = ['leave', 'roles', 'attendance', 'payroll', 'recruitment', 'performance', 'profile', 'developer_mode', 'debug_logging_enabled', 'google_login', 'performance_module'];
+        $valid = ['leave', 'roles', 'attendance', 'payroll', 'recruitment', 'performance', 'profile', 'developer_mode', 'debug_logging_enabled', 'google_login', 'performance_module', 'late_policy'];
 
         if (!in_array($module, $valid)) {
             if ($request->wantsJson() || $request->ajax()) {
@@ -602,7 +602,7 @@ class SettingsController extends Controller
         $enabled = $request->boolean('enabled');
 
         // Feature switches only a Super Admin may flip.
-        if (in_array($module, ['google_login', 'performance_module'])) {
+        if (in_array($module, ['google_login', 'performance_module', 'late_policy'])) {
             $userRole = session('current_role', auth()->user()?->employee?->system_role ?? 'Employee');
             if (!in_array($userRole, ['Super (Admin)', 'Super Admin'])) {
                 $message = 'Only a Super Admin can change this feature.';
@@ -616,6 +616,13 @@ class SettingsController extends Controller
         if ($module === 'google_login') {
             \App\Models\Setting::set('google_login_enabled', $enabled ? '1' : '0');
             $label = 'Sign in with Google';
+        } elseif ($module === 'late_policy') {
+            \App\Models\Setting::set('late_policy_enabled', $enabled ? '1' : '0');
+            $label = 'Late Attendance policy';
+            if ($enabled) {
+                // Re-mark this month's (and late last month's) days under the new rules straight away.
+                \Illuminate\Support\Facades\Artisan::call('attendance:apply-late-policy');
+            }
         } elseif ($module === 'performance_module') {
             \App\Models\Setting::setPerformanceModuleEnabled($enabled);
             $label = 'Performance & Appraisal';

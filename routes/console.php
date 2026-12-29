@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 Schedule::command('lieu:expire-claims')->daily();
 Schedule::command('crm:sync-entitlements')->everyMinute()->withoutOverlapping();
+// Picks up short/duty leave and concessions approved after the day was marked.
+Schedule::command('attendance:apply-late-policy')->hourly()->withoutOverlapping();

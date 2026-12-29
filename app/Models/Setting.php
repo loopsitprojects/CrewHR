@@ -139,6 +139,12 @@ class Setting extends Model
     /**
      * Check if a settings module is enabled in navigation and settings hub.
      */
+    public static function isLatePolicyEnabled(): bool
+    {
+        // Late Attendance policy (late marks, 9:30 / 10:30 rules). Off until a Super Admin switches it on.
+        return filter_var(static::get('late_policy_enabled', '0'), FILTER_VALIDATE_BOOLEAN);
+    }
+
     public static function isGoogleLoginEnabled(): bool
     {
         // Off unless a Super Admin switches it on.

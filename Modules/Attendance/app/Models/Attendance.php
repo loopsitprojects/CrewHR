@@ -14,6 +14,7 @@ class Attendance extends Model
 
     protected $casts = [
         'date' => 'date',
+        'status_manual' => 'boolean',
         'clock_in' => 'datetime',
         'clock_out' => 'datetime',
         'total_hours' => 'float',
