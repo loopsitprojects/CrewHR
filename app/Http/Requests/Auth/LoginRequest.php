@@ -68,6 +68,14 @@ class LoginRequest extends FormRequest
             }
         }
 
+        // Someone who resigned keeps their records but can no longer sign in.
+        if (Auth::user()?->employee?->isResigned()) {
+            Auth::guard('web')->logout();
+            throw ValidationException::withMessages([
+                'login' => 'This account has been deactivated. Please contact HR.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

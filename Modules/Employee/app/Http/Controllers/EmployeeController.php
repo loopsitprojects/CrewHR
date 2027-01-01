@@ -29,8 +29,12 @@ class EmployeeController extends Controller
 
         $search = $request->query('search');
         $deptId = $request->query('department_id');
+        $statusFilter = in_array($request->query('status'), ['active', 'resigned', 'all'], true) ? $request->query('status') : 'active';
 
-        $query = Employee::with(['user', 'department', 'designation', 'reportingPerson.user']);
+        $query = Employee::with(['user', 'department', 'designation', 'reportingPerson.user'])
+            ->when($statusFilter === 'active', fn ($q) => $q->active())
+            ->when($statusFilter === 'resigned', fn ($q) => $q->resigned());
+        $resignedCount = Employee::resigned()->count();
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -56,7 +60,7 @@ class EmployeeController extends Controller
         $employees = $query->latest()->paginate(12)->withQueryString();
 
         // Deduplicate departments by name and sum counts
-        $departments = Department::withCount('employees')
+        $departments = Department::withCount(['employees' => fn ($q) => $q->active()])
             ->get()
             ->groupBy('name')
             ->map(function ($group) {
@@ -67,10 +71,12 @@ class EmployeeController extends Controller
             ->sortBy('name')
             ->values();
 
-        $totalWorkforce = Employee::count();
+        $totalWorkforce = Employee::active()->count();
 
-        // Fetch all active employees for real-time in-page search and sorting
+        // Employees for real-time in-page search and sorting (same status filter as the list)
         $allEmployees = Employee::with(['user', 'department', 'designation'])
+            ->when($statusFilter === 'active', fn ($q) => $q->active())
+            ->when($statusFilter === 'resigned', fn ($q) => $q->resigned())
             ->get()
             ->map(function ($emp) use ($isHrOrAdmin, $currentUserId) {
                 return [
@@ -90,11 +96,12 @@ class EmployeeController extends Controller
                     'delete_url' => route('employee.destroy', $emp->id),
                     'can_delete' => $isHrOrAdmin,
                     'can_edit' => $isHrOrAdmin || ($currentUserId === $emp->user_id),
+                    'resigned' => $emp->isResigned(),
                 ];
             })
             ->values();
 
-        return view('employee::index', compact('employees', 'departments', 'search', 'deptId', 'totalWorkforce', 'allEmployees'));
+        return view('employee::index', compact('employees', 'departments', 'search', 'deptId', 'totalWorkforce', 'allEmployees', 'statusFilter', 'resignedCount', 'isHrOrAdmin'));
     }
 
     private function authorizeAdminOrHr()
@@ -162,6 +169,7 @@ class EmployeeController extends Controller
             'custom_designation' => 'nullable|string|max:255',
             'profile_picture_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'password' => 'nullable|string|min:6|confirmed',
+            'residential_address' => 'nullable|string|max:1000',
         ]);
 
         $primaryEmail = $request->company_email ?: ($request->email ?: $request->personal_email);
@@ -182,7 +190,7 @@ class EmployeeController extends Controller
 
         $designationId = $this->resolveDesignationId($request);
 
-        DB::transaction(function () use ($request, $designationId, $primaryEmail) {
+        DB::transaction(function () use ($request, $designationId, $primaryEmail, $resolvedHodId) {
             $user = User::create([
                 'name' => $request->full_name,
                 'username' => $request->username ?? strtolower(str_replace(' ', '.', $request->full_name)) . rand(10, 99),
@@ -213,13 +221,14 @@ class EmployeeController extends Controller
                 'date_of_birth' => $request->date_of_birth ?? $request->dob,
                 'nic_passport' => $request->nic_passport,
                 'phone_number' => $request->phone_number,
+                'residential_address' => $request->residential_address,
                 'emergency_contact' => $emergencyContact,
 
                 'department_id' => $request->department_id,
                 'designation_id' => $designationId,
                 'system_role' => $request->system_role ?? $request->role ?? 'Employee',
                 'reporting_person_id' => $request->reporting_person_id,
-                'hod_id' => $request->hod_id ?? $employee->hod_id,
+                'hod_id' => $resolvedHodId, // chosen HOD, or the department's
                 'joined_date' => $request->joined_date ?? now()->toDateString(),
                 'epf_registration_no' => $request->epf_registration_no ?? $request->epf_number,
                 'etf_registration_no' => $request->etf_registration_no ?? $request->etf_number,
@@ -352,6 +361,7 @@ class EmployeeController extends Controller
             'custom_designation' => 'nullable|string|max:255',
             'profile_picture_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'password' => 'nullable|string|min:6|confirmed',
+            'residential_address' => 'nullable|string|max:1000',
         ]);
 
         $resolvedHodId = $request->hod_id;
@@ -405,6 +415,7 @@ class EmployeeController extends Controller
                 'date_of_birth' => $request->date_of_birth ?? $request->dob ?? $employee->date_of_birth,
                 'nic_passport' => $request->nic_passport,
                 'phone_number' => $request->phone_number,
+                'residential_address' => $request->residential_address,
                 'emergency_contact' => $emergencyContact,
 
                 'employee_id_number' => $request->employee_id_number,
@@ -526,6 +537,51 @@ class EmployeeController extends Controller
         }
 
         return redirect()->route('employee.edit', $employee->id)->with('success', 'Employee profile updated successfully!');
+    }
+
+    /**
+     * Mark an employee as resigned: they keep every record (attendance, leave, payroll,
+     * appraisals) but can no longer sign in and drop out of the everyday lists.
+     */
+    public function resign(Request $request, $id)
+    {
+        $this->authorizeAdminOrHr();
+        $employee = Employee::with('user')->findOrFail($id);
+
+        $data = $request->validate([
+            'resigned_on' => ['required', 'date'],
+            'resignation_reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        if ($employee->user_id && $employee->user_id === auth()->id()) {
+            return back()->with('error', 'You cannot deactivate your own account.');
+        }
+
+        $employee->forceFill([
+            'employment_status' => 'resigned',
+            'resigned_on' => $data['resigned_on'],
+            'resignation_reason' => $data['resignation_reason'] ?? null,
+            'deactivated_by' => auth()->id(),
+        ])->save();
+
+        return redirect()->route('employee.show', $employee->id)
+            ->with('success', ($employee->user->name ?? 'The employee') . ' was marked as resigned. Their records are kept and they can no longer sign in.');
+    }
+
+    public function reactivate($id)
+    {
+        $this->authorizeAdminOrHr();
+        $employee = Employee::with('user')->findOrFail($id);
+
+        $employee->forceFill([
+            'employment_status' => 'active',
+            'resigned_on' => null,
+            'resignation_reason' => null,
+            'deactivated_by' => null,
+        ])->save();
+
+        return redirect()->route('employee.show', $employee->id)
+            ->with('success', ($employee->user->name ?? 'The employee') . ' was reactivated and can sign in again.');
     }
 
     public function destroy($id)

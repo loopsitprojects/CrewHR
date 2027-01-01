@@ -69,8 +69,11 @@ class LateMarkDeductionService
         if ($employee->joined_date) {
             $from = $from->max(Carbon::parse($employee->joined_date)->startOfDay());
         }
-        // Only finished days: today can still change.
+        // Only finished days: today can still change. Nothing after a resigned employee's last day.
         $to = $monthStart->copy()->endOfMonth()->startOfDay()->min(Carbon::today()->subDay());
+        if ($employee->isResigned() && $employee->resigned_on) {
+            $to = $to->min(Carbon::parse($employee->resigned_on)->startOfDay());
+        }
 
         $late = $half = $missed = [];
 

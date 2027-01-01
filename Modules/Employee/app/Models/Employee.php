@@ -46,6 +46,31 @@ class Employee extends Model
         ]];
     }
 
+    public function isResigned(): bool
+    {
+        return $this->employment_status === 'resigned';
+    }
+
+    /** Employees still working here. */
+    public function scopeActive($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull('employment_status')->orWhere('employment_status', '!=', 'resigned'));
+    }
+
+    /** Employees who resigned. */
+    public function scopeResigned($query)
+    {
+        return $query->where('employment_status', 'resigned');
+    }
+
+    /** Still working on or after a date: active, or resigned with a last working day on/after it. */
+    public function scopeWorkingOnOrAfter($query, string $date)
+    {
+        return $query->where(fn ($q) => $q->whereNull('employment_status')
+            ->orWhere('employment_status', '!=', 'resigned')
+            ->orWhereDate('resigned_on', '>=', $date));
+    }
+
     public function user()
     {
         return $this->belongsTo(\App\Models\User::class);

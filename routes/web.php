@@ -65,6 +65,8 @@ Route::post('/my-leaves/{id}/cancel', [MyLeavesController::class, 'cancel'])->na
 Route::get('/my-usage-records', [MyUsageRecordsController::class, 'index'])->name('my-usage-records.index');
 
 // Employees Directory
+Route::post('/employees/{employee}/resign', [EmployeeController::class, 'resign'])->name('employee.resign');
+Route::post('/employees/{employee}/reactivate', [EmployeeController::class, 'reactivate'])->name('employee.reactivate');
 Route::resource('employees', EmployeeController::class)->names('employee');
 
 // Departments Submodule

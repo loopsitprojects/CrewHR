@@ -316,7 +316,7 @@ class AttendanceController extends Controller
         }
 
         $departments = Department::all();
-        $totalEmployeesCount = Employee::count();
+        $totalEmployeesCount = Employee::active()->count();
         $shiftSettings = $this->getShiftSettings();
 
         // Punch clock status for today
@@ -328,8 +328,11 @@ class AttendanceController extends Controller
         $date = $request->get('date', $todayStr);
         $deptFilter = $request->get('department_id');
 
+        // People who left before the day (or month) shown are left out.
+        $activeFrom = $tab === 'monthly' ? Carbon::create($syncYear, $syncMonth, 1)->toDateString() : $date;
         $employees = Employee::with(['user', 'department', 'designation'])
             ->when($deptFilter, fn($q) => $q->where('department_id', $deptFilter))
+            ->workingOnOrAfter($activeFrom)
             ->get();
 
         $attendances = Attendance::with(['employee.user', 'employee.department'])
@@ -1040,6 +1043,7 @@ class AttendanceController extends Controller
 
         $employees = Employee::with(['user', 'department'])
             ->when($deptFilter, fn($q) => $q->where('department_id', $deptFilter))
+            ->workingOnOrAfter(Carbon::create($year, $month, 1)->toDateString())
             ->get();
 
         $daysInMonth = Carbon::createFromDate($year, $month, 1)->daysInMonth;

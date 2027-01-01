@@ -645,6 +645,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     </div>
 
+                    <div>
+                        <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1.5">Current Residential Address</label>
+                        <textarea name="residential_address" rows="2" maxlength="1000" placeholder="e.g. 12 Galle Road, Colombo 03" class="w-full border border-slate-200/80 dark:border-white/10 rounded-xl text-xs font-bold bg-slate-50/70 dark:bg-slate-800/60 text-slate-900 dark:text-white px-3 py-2.5 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all">{{ old('residential_address', $employee->residential_address) }}</textarea>
+                        @error('residential_address') <span class="text-rose-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+
                     <!-- Fix 2: Structured Emergency Contact Sub-Fields -->
                     <div class="p-4 bg-slate-50/80 dark:bg-slate-800/40 rounded-xl border border-slate-200/70 dark:border-white/[0.06] space-y-3">
                         <div class="flex items-center justify-between">

@@ -62,6 +62,14 @@
                   x-text="(searchQuery.trim() || (selectedDept && selectedDept !== 'all' && selectedDept !== '') ? sortedEmployees.length : {{ $totalWorkforce ?? $employees->total() }}) + ' Employees'">
                 {{ $totalWorkforce ?? $employees->total() }} Employees
             </span>
+            @if(($resignedCount ?? 0) > 0 || ($statusFilter ?? 'active') !== 'active')
+                <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-bold" role="tablist" aria-label="Employment status">
+                    @foreach(['active' => 'Active', 'resigned' => 'Resigned (' . ($resignedCount ?? 0) . ')', 'all' => 'All'] as $key => $label)
+                        <a href="{{ request()->fullUrlWithQuery(['status' => $key, 'page' => null]) }}"
+                           class="px-2.5 py-1 rounded-md transition-colors {{ ($statusFilter ?? 'active') === $key ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200' }}">{{ $label }}</a>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -164,6 +172,7 @@
                             <h3 class="text-xs font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate" 
                                 :title="emp.name" 
                                 x-text="emp.name"></h3>
+                            <span x-show="emp.resigned" class="inline-block mt-0.5 px-1.5 py-px rounded bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[9.5px] font-bold">Resigned</span>
                             <p class="text-[10.5px] font-medium text-slate-600 dark:text-slate-300 mt-0.5 truncate">
                                 <span x-text="emp.designation"></span>
                                 <span class="text-slate-300 dark:text-slate-600 mx-0.5">•</span>
@@ -246,6 +255,7 @@
                                         </div>
                                     </template>
                                     <div class="font-semibold text-slate-900 dark:text-white" x-text="emp.name"></div>
+                                    <span x-show="emp.resigned" class="px-1.5 py-px rounded bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[9.5px] font-bold">Resigned</span>
                                 </div>
                             </td>
                             <td class="p-3 font-mono font-semibold text-blue-600 dark:text-blue-400 tabular-nums" x-text="emp.emp_no"></td>

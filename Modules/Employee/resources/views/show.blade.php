@@ -9,10 +9,11 @@
 
 @php
     $currentRole = session('current_role', Auth::user()?->employee?->system_role ?? 'Super (Admin)');
-    $isHrOrAdmin = in_array($currentRole, ['HR Lead', 'Super (Admin)']);
+    $isHrOrAdmin = in_array($currentRole, ['HR Lead', 'Super (Admin)', 'Super Admin']);
+    $canChangeStatus = $isHrOrAdmin && Auth::id() !== $employee->user_id;
     $showCompensation = $showCompensation ?? is_compensation_enabled();
 
-    // Calculate profile completion count for personal info (out of 10 fields)
+    // Calculate profile completion count for personal info
     $infoFields = [
         $employee->employee_id_number ?? null,
         $employee->user->name ?? null,
@@ -24,9 +25,10 @@
         $employee->gender ?? null,
         $employee->nic_passport ?? null,
         $employee->emergency_contact ?? null,
+        $employee->residential_address ?? null,
     ];
     $filledCount = collect($infoFields)->filter(fn($f) => !empty($f) && $f !== 'N/A')->count();
-    $totalFields = 10;
+    $totalFields = count($infoFields);
     $completionPct = round(($filledCount / $totalFields) * 100);
 
     // Calculate joined duration
@@ -55,10 +57,39 @@
         <span class="hidden sm:inline">Edit Profile</span>
     </a>
     @endif
+    @if($canChangeStatus)
+        @if($employee->isResigned())
+            <form method="POST" action="{{ route('employee.reactivate', $employee->id) }}" class="inline"
+                  onsubmit="return confirm('Reactivate {{ addslashes($employee->user->name ?? 'this employee') }}? They will be able to sign in again.')">
+                @csrf
+                <button class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg text-xs font-semibold transition-all cursor-pointer" title="Reactivate" aria-label="Reactivate">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Reactivate</span>
+                </button>
+            </form>
+        @else
+            <button type="button" x-data @click="$dispatch('open-resign')"
+                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg text-xs font-semibold transition-all cursor-pointer" title="Mark as resigned" aria-label="Mark as resigned">
+                <i data-lucide="user-x" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Mark as resigned</span>
+            </button>
+        @endif
+    @endif
 @endsection
 
 @section('content')
 <div class="w-full space-y-5 pb-12">
+
+    @if($employee->isResigned())
+        <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs font-semibold flex items-start gap-2">
+            <i data-lucide="user-x" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <div>
+                <div class="font-bold">Resigned{{ $employee->resigned_on ? ' — last working day ' . \Carbon\Carbon::parse($employee->resigned_on)->format('j M Y') : '' }}</div>
+                @if($employee->resignation_reason)<div class="mt-0.5 font-medium">{{ $employee->resignation_reason }}</div>@endif
+                <div class="mt-0.5 font-medium opacity-80">All records are kept. This person can't sign in and is hidden from the everyday employee and attendance lists.</div>
+            </div>
+        </div>
+    @endif
 
     <!-- MAIN 2-COLUMN GRID (Matching Screenshot One) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -125,6 +156,15 @@
                         <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-0.5">Phone Number</span>
                         @if(!empty($employee->phone_number) && $employee->phone_number !== 'N/A')
                             <span class="font-bold text-slate-900 dark:text-white text-xs">{{ $employee->phone_number }}</span>
+                        @else
+                            <span class="text-slate-400 dark:text-slate-500 italic font-normal">Not provided</span>
+                        @endif
+                    </div>
+
+                    <div class="col-span-full">
+                        <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-0.5">Current Residential Address</span>
+                        @if(!empty($employee->residential_address))
+                            <span class="font-bold text-slate-900 dark:text-white text-xs whitespace-pre-line break-words">{{ $employee->residential_address }}</span>
                         @else
                             <span class="text-slate-400 dark:text-slate-500 italic font-normal">Not provided</span>
                         @endif
@@ -702,7 +742,30 @@
     </div>
     @endif
 
-
+    @if($canChangeStatus && !$employee->isResigned())
+        <div x-data="{ open: {{ $errors->has('resigned_on') ? 'true' : 'false' }} }" @open-resign.window="open = true" @keydown.escape.window="open = false">
+            <div x-show="open" x-cloak class="sheet-backdrop fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" @click.self="open = false">
+                <form method="POST" action="{{ route('employee.resign', $employee->id) }}" class="sheet bg-white dark:bg-[#1a2234] rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-5 space-y-4 shadow-xl">
+                    @csrf
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Mark {{ $employee->user->name ?? 'this employee' }} as resigned</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Their attendance, leave, payroll and appraisal records are kept. They can no longer sign in, and they're hidden from the employee list (find them under <b>Resigned</b>). You can reactivate them later.</p>
+                    </div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 space-y-1.5">Last working day
+                        <input type="date" name="resigned_on" required value="{{ old('resigned_on', now()->toDateString()) }}" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111927] px-3 py-2 text-xs font-bold">
+                        @error('resigned_on') <span class="text-rose-500 text-[10px] font-bold block">{{ $message }}</span> @enderror
+                    </label>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 space-y-1.5">Reason (optional)
+                        <textarea name="resignation_reason" rows="2" maxlength="1000" placeholder="e.g. Resigned to pursue higher studies" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111927] px-3 py-2 text-xs font-medium">{{ old('resignation_reason') }}</textarea>
+                    </label>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" @click="open = false" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+                        <button class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Mark as resigned</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 
 </div>
 @endsection
